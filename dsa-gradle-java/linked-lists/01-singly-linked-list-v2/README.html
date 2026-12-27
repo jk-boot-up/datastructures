@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Singly Linked List (Recursive)</title>
+<style>
+:root,[data-theme=light]{color-scheme:light;--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--card:#fff;--line:#d5dbe5;
+--accent:#6d28d9;--code:#f1f5f9;--link:#1d4ed8}
+[data-theme=dim]{color-scheme:dark;--bg:#1f2430;--fg:#d8dee9;--muted:#a3acbf;--card:#2a3140;--line:#3d4659;
+--accent:#b4a4f5;--code:#262c39;--link:#8cb4ff}
+[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--fg:#e2e8f0;--muted:#94a3b8;--card:#1e293b;--line:#334155;
+--accent:#a78bfa;--code:#020617;--link:#93c5fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:1.45rem;margin:1.8em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:1.4em 0 .4em}
+a{color:var(--link)}
+p,ul,ol{margin:.6em 0}
+li{margin:.25em 0}
+strong{color:var(--fg)}
+code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:.86rem}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0f172a}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+footer{max-width:920px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.85rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6em 1em;margin:1em 0}
+summary{cursor:pointer;font-weight:700}
+.themes{position:fixed;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);
+border-radius:999px;background:var(--card);font-size:.8rem;z-index:10}
+.themes button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit}
+.themes button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+@media print{.themes{display:none}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("md-theme")}catch(e){}
+if(t!=="light"&&t!=="dim"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();</script>
+</head>
+<body>
+<div class="themes" role="group" aria-label="Theme">
+<button type="button" data-t="light">Light</button><button type="button" data-t="dim">Dim</button><button type="button" data-t="dark">Dark</button>
+</div>
+<script>(function(){var bs=document.querySelectorAll(".themes button");
+function show(t){document.documentElement.setAttribute("data-theme",t);
+bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")})}
+show(document.documentElement.getAttribute("data-theme"));
+bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);
+try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
+<main>
+<h1 id="singly-linked-list-recursive">Singly Linked List (Recursive)</h1>
+<p><strong>Seen recursively, a list is either empty or a node followed by a smaller list, so every operation handles one node and calls itself on node.next until the empty list or its target; changing operations return the new first node, as in node.next = deleteByKey(node.next, key); the time is the same as with loops, the extra space is one frame per node visited.</strong></p>
+<p><img alt="count(oak tree) waits for count(old well) ... down to count(null) = 0" src="docs/images/structure.png"></p>
+<p><em>count(oak tree) waits for count(old well) ... down to count(null) = 0</em></p>
+<p>A <strong>singly linked list</strong> is a chain of <strong>nodes</strong>, each holding its <strong>data</strong> and a <strong>next pointer</strong>, reached from a <strong>head</strong> pointer. This project writes every operation <strong>recursively</strong>, from the recursive view of a list: a list is either <strong>empty</strong> (<code>null</code>) or a <strong>node followed by a smaller list</strong> (<code>node.next</code>). Every operation therefore has a <strong>base case</strong>, the empty list or the node it is looking for, and a <strong>recursive case</strong> that handles one node and calls itself on <code>node.next</code>. Operations that change the list follow the textbook pattern: the private method returns the new first node of the list it was given, and the caller stores it, as in <code>node.next = deleteByKey(node.next, key)</code>. The time of every operation is the same as in the loop version, <code>singly-linked-list-v1</code>; the extra space is one call-stack <strong>frame</strong> per node visited.</p>
+<blockquote>New to data structures? Read <a href="../../START-HERE.html">Start here</a> first: it explains memory, references and counting steps in ten minutes.</blockquote>
+<h2 id="the-everyday-idea">The everyday idea</h2>
+<p>Picture the treasure hunt run by a team of finders, one per clue. You ask the first finder how many clues are left. They do not walk the trail; they say "one, plus however many the next finder counts", and wait. The next finder says the same, and waits. The finder after the last clue finds nothing and says "zero": that is the base case. Then the answers come back up the line, each finder adding one. While the question travels down, every finder asked is standing there waiting: that is the call stack.</p>
+<h2 id="the-worked-example-a-treasure-hunt-of-clues-every-operation-written-recursively">The worked example: A treasure hunt of clues, every operation written recursively</h2>
+<p>The treasure hunt from <code>singly-linked-list-v1</code>: six clues from the oak tree to the chest. The demo traces a recursive count, displays the hunt forwards and backwards, searches, gets, inserts at the end and at a position, deletes by key and at the end, reverses the list, and finally counts a million nodes recursively.</p>
+<h2 id="why-it-exists">Why it exists</h2>
+<p>Linked lists are defined recursively in most textbooks, and many list algorithms are simplest written that way: counting, printing in reverse, deleting by key without a separate <code>prev</code> pointer, and reversing. Recursion on lists is also the step between recursion on arrays and recursion on trees, where a node has two smaller structures instead of one. The cost, one frame per node, is exactly what makes long lists dangerous to recurse over.</p>
+<h2 id="new-words">New words</h2>
+<table><thead><tr><th>Word</th><th>What it means here</th></tr></thead><tbody><tr><td><strong>recursive view of a list</strong></td><td>A list is either empty (<code>null</code>) or a node followed by a smaller list, <code>node.next</code>.</td></tr><tr><td><strong>base case</strong></td><td>The input answered without another call: the empty list, or the node being looked for.</td></tr><tr><td><strong>recursive case</strong></td><td>Handle this node, and call the method again on <code>node.next</code>.</td></tr><tr><td><strong>returning the new first node</strong></td><td>A changing operation returns the first node of the list it was given, after the change; the caller stores it: <code>node.next = insertAtEnd(node.next, data)</code>.</td></tr><tr><td><strong>call stack and frame</strong></td><td>One frame per call not yet returned. A recursion over n nodes needs n frames.</td></tr><tr><td><strong>recursion depth</strong></td><td>The most frames at once: the extra space of the operation.</td></tr></tbody></table>
+<h2 id="what-you-will-see-act-by-act">What you will see, act by act</h2>
+<p>Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:</p>
+<pre><code>./gradlew run</code></pre>
+<table><thead><tr><th>Act</th><th>What it shows</th></tr></thead><tbody><tr><td>1. A list is a node followed by a smaller list</td><td>count(the oak tree) = 1 + count(rest), down to count(null) = 0: count() = 6, with 6 calls waiting at once.</td></tr><tr><td>2. Forwards and backwards</td><td>display prints before the recursive call, displayReverse after it: the same six calls, depth 6, in opposite orders.</td></tr><tr><td>3. Search and insertion, recursively</td><td>search finds the fountain with 5 comparisons at depth 5; get(3) is 3 deep; insertAtEnd goes 6 deep and the empty list at the end becomes the new node; insertAtPosition(1) is 1 deep.</td></tr><tr><td>4. Deletion and reversal, recursively</td><td>deleteByKey finds the red gate at depth 4 and returns node.next in its place; deleteAtEnd is 6 deep; reverse is 5 deep on 6 nodes.</td></tr><tr><td>5. The limit of recursion</td><td>A million nodes built with insertAtBeginning (no recursion); a recursive count() throws StackOverflowError.</td></tr></tbody></table>
+<p>Each act is drawn step by step in <a href="docs/singly-linked-list-v2-explained.html">the explained walkthrough</a> and in <a href="docs/animation.html">the animation</a>.</p>
+<h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
+<p>Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.</p>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space (call stack)</th><th>Same operation as a loop</th><th>Steps counted in the demo</th></tr></thead><tbody><tr><td>Display / display in reverse</td><td>This node, then the rest (or the rest, then this node)</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1); in reverse, O(n) for a stack</td><td>depth 6 for 6 clues</td></tr><tr><td>Count</td><td>0 for null, otherwise 1 + count(node.next)</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>6, depth 6</td></tr><tr><td>Insert at beginning / delete at beginning</td><td>Change head: no recursion needed</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>O(1)</td><td>2 and 1 pointer changes</td></tr><tr><td>Insert at end</td><td>null becomes the new node; otherwise node.next = insertAtEnd(node.next)</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 6</td></tr><tr><td>Insert at position</td><td>pos 0: new node in front; otherwise insert at pos - 1 of the rest</td><td>O(1) at 0 / O(n) / O(n)</td><td>O(pos)</td><td>O(1)</td><td>depth 1 for position 1</td></tr><tr><td>Delete at end</td><td>The last node is replaced by null</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 6 on 7 nodes</td></tr><tr><td>Delete by key</td><td>If this node matches, return node.next; otherwise delete from the rest</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>4 comparisons, depth 4</td></tr><tr><td>Search / get</td><td>Match here, or search the rest with pos + 1</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>5 comparisons, depth 5; get(3) depth 3</td></tr><tr><td>Reverse</td><td>Reverse the rest, then node.next.next = node; node.next = null</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 5 on 6 nodes</td></tr></tbody></table>
+<p>Extra space is the memory an operation needs besides the structure itself. A loop needs a fixed amount, O(1); a recursive operation needs one call-stack frame for every call still waiting, so its extra space is the depth of the recursion.</p>
+<h2 id="the-operations-in-code">The operations in code</h2>
+<h3 id="count">Count</h3>
+<pre><code>/** Count: 0 for the empty list, otherwise 1 + the count of the rest. O(n) time and stack. */
+public int count() {
+    return count(head);
+}
+
+private int count(Node node) {
+    if (node == null) {
+        return 0;                  // base case: the empty list has no nodes
+    }
+    steps.enter();
+    steps.step();
+    int c = 1 + count(node.next);
+    steps.exit();
+    return c;
+}</code></pre>
+<p>The recursive definition, word for word: the empty list has 0 nodes; any other list has 1 plus the count of the rest. The addition waits for the call, so every node's frame is on the stack at the deepest point.</p>
+<h3 id="display-in-reverse">Display in reverse</h3>
+<pre><code>/**
+ * Display in reverse: the rest of the list first, then this node. Printing after the recursive
+ * call is all it takes; a loop would need a stack of its own. O(n) time and stack.
+ */
+public String displayReverse() {
+    StringBuilder s = new StringBuilder();
+    displayReverse(head, s);
+    return s.append(&quot;(head)&quot;).toString();
+}
+
+private void displayReverse(Node node, StringBuilder s) {
+    if (node == null) {
+        return;
+    }
+    steps.enter();
+    steps.step();
+    displayReverse(node.next, s);  // the rest first ...
+    s.append(node.data).append(&quot; &lt;- &quot;);  // ... then this node, on the way back
+    steps.exit();
+}</code></pre>
+<p>The only change from <code>display</code> is the order of two lines: the recursive call comes first, and the node's data is appended afterwards, on the way back. A loop would need its own stack to do this; the call stack is that stack.</p>
+<h3 id="insertion-at-the-end">Insertion at the end</h3>
+<pre><code>/** Insertion at the end: the end of the empty list is a new node; otherwise insert into the rest. O(n). */
+public void insertAtEnd(String data) {
+    head = insertAtEnd(head, data);
+}
+
+private Node insertAtEnd(Node node, String data) {
+    if (node == null) {            // base case: reached the end
+        steps.pointer();
+        return new Node(data, null);
+    }
+    steps.enter();
+    steps.step();
+    node.next = insertAtEnd(node.next, data);
+    steps.exit();
+    return node;
+}</code></pre>
+<p>The textbook pattern for a changing operation: the method returns the first node of the list it was given. At the end, the empty list is replaced by the new node (the base case); every other call stores the result in <code>node.next</code> and returns <code>node</code> unchanged.</p>
+<h3 id="deletion-by-key">Deletion by key</h3>
+<pre><code>/**
+ * Deletion by key: if this node holds the key, the list becomes the rest; otherwise delete from
+ * the rest. O(n) time and stack.
+ *
+ * @return true if a node was deleted
+ */
+public boolean deleteByKey(String key) {
+    boolean[] found = new boolean[1];
+    head = deleteByKey(head, key, found);
+    return found[0];
+}
+
+private Node deleteByKey(Node node, String key, boolean[] found) {
+    if (node == null) {            // base case: not found
+        return null;
+    }
+    steps.enter();
+    steps.compare();
+    Node result;
+    if (node.data.equals(key)) {   // base case: skip this node
+        found[0] = true;
+        steps.pointer();
+        result = node.next;
+    } else {
+        node.next = deleteByKey(node.next, key, found);
+        result = node;
+    }
+    steps.exit();
+    return result;
+}</code></pre>
+<p>No <code>prev</code> pointer is needed. The call that finds the key returns <code>node.next</code> instead of <code>node</code>, and its caller stores that in its own <code>next</code>: the node is skipped. The earlier calls just return themselves.</p>
+<h3 id="reversal">Reversal</h3>
+<pre><code>/**
+ * Reverses the list: reverse the rest, then hang this node on the end of the reversed rest.
+ * The last node is the base case and becomes the new head. O(n) time and stack.
+ */
+public void reverse() {
+    head = reverse(head);
+    steps.pointer();
+}
+
+private Node reverse(Node node) {
+    if (node == null || node.next == null) {
+        return node;               // base case: an empty or one-node list is its own reverse
+    }
+    steps.enter();
+    Node newHead = reverse(node.next);
+    node.next.next = node;         // the node after this one now points back to it
+    node.next = null;              // and this node is, for now, the last
+    steps.pointer();
+    steps.exit();
+    return newHead;
+}</code></pre>
+<p>Reverse the rest first; its last node is <code>node.next</code>, still reachable from <code>node</code>. Then <code>node.next.next = node</code> hangs this node after it, and <code>node.next = null</code> makes it the end. The old last node, the base case, is returned all the way up as the new head.</p>
+<h2 id="compared-with-related-structures">Compared with related structures</h2>
+<p>The recursive singly linked list against the loop version and its neighbours (n nodes):</p>
+<table><thead><tr><th>Operation</th><th>Recursive singly list</th><th>Singly list (loops)</th><th>Recursive static array</th></tr></thead><tbody><tr><td>Insert / delete at the beginning</td><td>O(1), no recursion</td><td>O(1)</td><td>O(n) shifts, O(n) stack</td></tr><tr><td>Insert / delete at the end</td><td>O(n) time and stack</td><td>O(n) time, O(1) space</td><td>O(1) at the end</td></tr><tr><td>Search, count, display</td><td>O(n) time and stack</td><td>O(n) time, O(1) space</td><td>O(n) time and stack</td></tr><tr><td>Display in reverse</td><td>O(n) time and stack, natural</td><td>O(n) and an explicit stack</td><td>O(n) time and stack</td></tr><tr><td>Delete by key</td><td>no prev pointer needed</td><td>needs prev</td><td>shifts</td></tr><tr><td>A million elements</td><td>StackOverflowError</td><td>fine</td><td>StackOverflowError</td></tr></tbody></table>
+<h2 id="the-code">The code</h2>
+<pre><code>src/main/java/com/jk/explore/singlylinkedlistrecursive/
+├── Lines.java                          The demo&#x27;s printed lines, kept in one {@code StringBuilder} so the tests can check them
+├── Node.java                           A node of a singly linked list: the data it holds and a pointer to the next node
+├── RecursiveSinglyLinkedList.java      A singly linked list whose operations are written recursively
+├── RecursiveSinglyLinkedListDemo.java  Tells the story of the recursive singly linked list in five acts, printing the real counts and the real depth of every recursion
+└── StepCounter.java                    Counts what a linked-list operation costs: traversal steps (following one next pointer), comparisons (checking one node&#x27;s data against a key), and pointer changes (setting one pointer)</code></pre>
+<h2 id="test">Test</h2>
+<pre><code>./gradlew test</code></pre>
+<p>18 tests in <code>DemoRunsTest</code>, <code>RecursiveSinglyLinkedListTest</code>. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table><thead><tr><th>The mistake</th><th>What goes wrong</th><th>The fix</th></tr></thead><tbody><tr><td>Forgetting to store the returned node</td><td>Writing <code>insertAtEnd(node.next, data);</code> without <code>node.next =</code> drops the new node: it is never linked in.</td><td>Always <code>node.next = insertAtEnd(node.next, data);</code> and <code>head = insertAtEnd(head, data);</code>.</td></tr><tr><td>No base case for the empty list</td><td><code>node.next</code> on <code>null</code> throws NullPointerException.</td><td>Check <code>node == null</code> first in every recursive method.</td></tr><tr><td>In reverse, forgetting <code>node.next = null</code></td><td>The old first node still points to the second, which now points back to it: a two-node cycle.</td><td>After <code>node.next.next = node</code>, set <code>node.next = null</code>.</td></tr><tr><td>Recursing over long lists</td><td>One frame per node: a million nodes overflow the call stack.</td><td>Use loops for long lists; recursion where the depth is small.</td></tr></tbody></table>
+<h2 id="try-it-yourself">Try it yourself</h2>
+<ol><li><strong>Easy.</strong> Write a recursive <code>int countOccurrences(Node node, String key)</code>. What is its base case, and its extra space?</li><li><strong>Medium.</strong> Write a recursive <code>String getLast(Node node)</code> that returns the data of the last node. How deep does it go on the six clues?</li><li><strong>Harder.</strong> Write a recursive <code>Node insertSorted(Node node, String data)</code> that inserts into a list kept in alphabetical order, returning the new first node. Use it to build the six clues in alphabetical order.</li></ol>
+<p>The answers are in <a href="docs/exercises.html">docs/exercises.md</a>, below the questions, so they are not given away.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<ul><li>Printing a list in reverse, or any operation whose work happens on the way back.</li><li>Short lists, where the depth is small.</li><li>Learning: the same patterns are used on trees, where the depth is only the height.</li></ul>
+<h2 id="when-not-to">When not to</h2>
+<ul><li>Long lists: a million nodes overflow Java's call stack. Use the loops of <code>singly-linked-list-v1</code>.</li><li>When O(1) extra space matters.</li></ul>
+<h2 id="where-you-have-already-met-this">Where you have already met this</h2>
+<ul><li>Lisp and Haskell lists: <code>(cons head rest)</code> and <code>x : xs</code>, defined exactly this way.</li><li>The recursive reverse, a classic interview question.</li><li>Tree traversals, which recurse on two children instead of one next pointer.</li></ul>
+<h2 id="technologies-and-versions">Technologies and versions</h2>
+<table><thead><tr><th>Technology</th><th>Version</th><th>Used for</th></tr></thead><tbody><tr><td>Java</td><td>25</td><td>the code (toolchain set in <code>build.gradle</code>; Gradle fetches JDK 25 if it is missing)</td></tr><tr><td>Gradle</td><td>9.8.0 (wrapper)</td><td>build and run, nothing to install</td></tr><tr><td>JUnit</td><td>6.1.3</td><td>the tests</td></tr><tr><td>videokit</td><td>course tool</td><td>the narrated video and animation: Piper <code>en_US-amy-medium</code>, speed 0.8, longer pauses (the <code>amy-slow</code> voice)</td></tr></tbody></table>
+<h2 id="learning-material">Learning material</h2>
+<table><thead><tr><th>Document</th><th>What it is for</th></tr></thead><tbody><tr><td><a href="../../START-HERE.html">Start here</a></td><td>the ideas every project relies on</td></tr><tr><td><a href="docs/problem-statement.html">Problem statement</a></td><td>the situation and what the project must show</td></tr><tr><td><a href="docs/prerequisites.html">Prerequisites</a></td><td>what you need to know first</td></tr><tr><td><a href="docs/singly-linked-list-v2-explained.html">Singly Linked List (Recursive), explained</a></td><td>every act, picture by picture</td></tr><tr><td><a href="docs/animation.html">Animated walkthrough</a></td><td>the structure changing step by step, narrated</td></tr><tr><td><a href="docs/cheat-sheet.html">Cheat sheet</a></td><td>the whole structure on one page</td></tr><tr><td><a href="docs/exercises.html">Exercises and answers</a></td><td>practice, easy to harder</td></tr><tr><td><a href="docs/session.html">Session guide</a></td><td>a one-hour lesson</td></tr><tr><td><a href="docs/spec.html">Specification</a></td><td>what this project must be true of</td></tr></tbody></table>
+<h3 id="how-the-pieces-fit">How the pieces fit</h3>
+<p>Each public operation passes head to a private recursive method, which returns the new first node.</p>
+<p><img alt="Singly Linked List (Recursive): the pieces" src="docs/images/architecture-diagram.png"></p>
+<h3 id="the-classes">The classes</h3>
+<p>Public operations take data; the private recursive versions take a node.</p>
+<p><img alt="Singly Linked List (Recursive): the classes" src="docs/images/class-diagram.png"></p>
+<h3 id="how-the-data-moves">How the data moves</h3>
+<p>Return the rest in place of the match; otherwise store the result in node.next.</p>
+<p><img alt="Singly Linked List (Recursive): deleteByKey(node, key)" src="docs/images/data-flow-diagram.png"></p>
+<h3 id="who-calls-whom-in-order">Who calls whom, in order</h3>
+<p>Each call waits for the count of the rest; the base case answers 0.</p>
+<p><img alt="Singly Linked List (Recursive): count() on three nodes" src="docs/images/sequence-diagram.png"></p>
+<h3 id="video">Video</h3>
+<p><code>video/singly-linked-list-v2-explained.mp4</code> (with <code>.m4a</code> audio and <code>.srt</code> subtitles) is built by <code>video/build_video.sh</code>. Rendered media is not committed.</p>
+<h2 id="where-this-sits">Where this sits</h2>
+<p>Part of the <a href="../../index.html">data structures course</a>, in <em>specialised</em>.</p>
+</main>
+<footer>Generated from <code>README.md</code>; edit the Markdown, not this file.</footer>
+</body>
+</html>

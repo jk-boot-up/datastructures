@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doubly Linked List, Explained</title>
+<style>
+:root,[data-theme=light]{color-scheme:light;--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--card:#fff;--line:#d5dbe5;
+--accent:#6d28d9;--code:#f1f5f9;--link:#1d4ed8}
+[data-theme=dim]{color-scheme:dark;--bg:#1f2430;--fg:#d8dee9;--muted:#a3acbf;--card:#2a3140;--line:#3d4659;
+--accent:#b4a4f5;--code:#262c39;--link:#8cb4ff}
+[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--fg:#e2e8f0;--muted:#94a3b8;--card:#1e293b;--line:#334155;
+--accent:#a78bfa;--code:#020617;--link:#93c5fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:1.45rem;margin:1.8em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:1.4em 0 .4em}
+a{color:var(--link)}
+p,ul,ol{margin:.6em 0}
+li{margin:.25em 0}
+strong{color:var(--fg)}
+code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:.86rem}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0f172a}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+footer{max-width:920px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.85rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6em 1em;margin:1em 0}
+summary{cursor:pointer;font-weight:700}
+.themes{position:fixed;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);
+border-radius:999px;background:var(--card);font-size:.8rem;z-index:10}
+.themes button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit}
+.themes button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+@media print{.themes{display:none}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("md-theme")}catch(e){}
+if(t!=="light"&&t!=="dim"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();</script>
+</head>
+<body>
+<div class="themes" role="group" aria-label="Theme">
+<button type="button" data-t="light">Light</button><button type="button" data-t="dim">Dim</button><button type="button" data-t="dark">Dark</button>
+</div>
+<script>(function(){var bs=document.querySelectorAll(".themes button");
+function show(t){document.documentElement.setAttribute("data-theme",t);
+bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")})}
+show(document.documentElement.getAttribute("data-theme"));
+bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);
+try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
+<main>
+<h1 id="doubly-linked-list-explained">Doubly Linked List, Explained</h1>
+<h2 id="in-one-sentence">In one sentence</h2>
+<p>A doubly linked list gives every node prev and next pointers and keeps head and tail, so it walks both ways and inserts and deletes at either end, or at a node already reached, in O(1), at the price of a second pointer per node.</p>
+<h2 id="the-picture">The picture</h2>
+<p><img alt="every node has a prev and a next pointer; the list keeps head and tail" src="images/structure.png"></p>
+<p><em>every node has a prev and a next pointer; the list keeps head and tail</em></p>
+<h2 id="the-everyday-idea">The everyday idea</h2>
+<p>Think of a train. Every carriage is coupled to the one in front and the one behind. A guard in any carriage can step forwards or backwards one carriage at a time. To take a carriage out of the middle, you uncouple it from both neighbours and couple those neighbours to each other: two couplings, and the rest of the train does not move. To add one, there are four couplings to make, and forgetting one leaves a carriage that can be reached from one direction but not the other.</p>
+<h2 id="the-5-acts">The 5 acts</h2>
+<h3 id="act-1-a-viewer-with-next-pointers-only">Act 1: A viewer with next pointers only</h3>
+<p>Suppose each photo only knew the next one. Looking at "mountain" and pressing Previous, the viewer cannot step back: it must start at "beach" and walk forward until the next photo is "mountain", three steps, to find "forest". The longer the album, the longer the walk. Deleting the photo on screen has the same problem, because the photo before it must be found to point past it.</p>
+<p><img alt="One-way pointers: to go back from mountain, start again at beach" src="images/act-1-1.png"></p>
+<p><strong>One-way pointers: to go back from mountain, start again at beach</strong> Here is the one-way album. Every arrow points forward. From the mountain, there is no arrow back.</p>
+<p>What the demo printed:</p>
+<pre><code>looking at &quot;mountain&quot;, press Previous: walk from &quot;beach&quot;, 3 steps to &quot;forest&quot;
+deleting the photo on screen means finding the one before it the same way</code></pre>
+<h3 id="act-2-pointers-both-ways-and-both-ends">Act 2: Pointers both ways, and both ends</h3>
+<p>Each photo becomes a node with <code>data</code>, <code>prev</code> and <code>next</code>, and the list keeps <code>head</code> and <code>tail</code>. Building the album with <code>insertAtEnd</code> walks nowhere: the tail pointer is already at the last node, so each insertion sets three pointers, 14 pointer changes in all for five photos (the first sets just head and tail). <code>displayForward</code> follows next pointers from the head; <code>displayBackward</code> follows prev pointers from the tail, which a singly linked list cannot do.</p>
+<p><img alt="Five nodes, each linked both ways; head at beach, tail at mountain" src="images/act-2-1.png"></p>
+<p><strong>Five nodes, each linked both ways; head at beach, tail at mountain</strong> Here is the album. Each pair of neighbours is linked both ways. Head points at the beach, and tail at the mountain.</p>
+<p>What the demo printed:</p>
+<pre><code>built with insertAtEnd through tail: 0 steps, 14 pointer changes
+displayForward():  head -&gt; beach &lt;-&gt; cake &lt;-&gt; dog &lt;-&gt; forest &lt;-&gt; mountain &lt;- tail
+displayBackward(): tail -&gt; mountain &lt;-&gt; forest &lt;-&gt; dog &lt;-&gt; cake &lt;-&gt; beach &lt;- head</code></pre>
+<h3 id="act-3-insertion-and-deletion-at-both-ends-and-in-the-middle">Act 3: Insertion and deletion at both ends and in the middle</h3>
+<p>Both ends cost O(1): <code>insertAtBeginning(&quot;airport&quot;)</code> sets three pointers, and so does <code>insertAtEnd(&quot;river&quot;)</code>, with no walking. <code>insertAtPosition(3, &quot;garden&quot;)</code> walks two steps to "cake", the node before the position, and sets four pointers: the garden's prev and next, cake's next and dog's prev. <code>deleteAtEnd</code> goes through the tail, no walking, and changes two pointers: a singly linked list would have had to walk to the second-to-last node. <code>deleteByKey(&quot;cake&quot;)</code> compares three nodes, then unlinks cake by pointing its two neighbours at each other, with no separate prev pointer to keep.</p>
+<p><img alt="insertAtPosition(3, &quot;garden&quot;): four pointers join garden to cake and dog" src="images/act-3-1.png"></p>
+<p><strong>insertAtPosition(3, "garden"): four pointers join garden to cake and dog</strong> Here is the insertion. The garden's previous points to the cake, and its next to the dog. Then the cake's next and the dog's previous point to the garden. Four pointers.</p>
+<p><img alt="deleteByKey(&quot;cake&quot;): beach and garden now point at each other" src="images/act-3-2.png"></p>
+<p><strong>deleteByKey("cake"): beach and garden now point at each other</strong> And the deletion. The beach's next and the garden's previous are pointed at each other. The cake is out, with two pointer changes.</p>
+<p>What the demo printed:</p>
+<pre><code>insertAtBeginning(&quot;airport&quot;): 3 pointer changes
+insertAtEnd(&quot;river&quot;): 0 steps, 3 pointer changes
+insertAtPosition(3, &quot;garden&quot;): 2 steps, 4 pointer changes
+deleteAtEnd() removed &quot;river&quot;: 0 steps, 2 pointer changes, through tail
+deleteByKey(&quot;cake&quot;): 3 comparisons, 2 pointer changes, no prev pointer to keep
+head -&gt; airport &lt;-&gt; beach &lt;-&gt; garden &lt;-&gt; dog &lt;-&gt; forest &lt;-&gt; mountain &lt;- tail</code></pre>
+<h3 id="act-4-the-pointer-nobody-set">Act 4: The pointer nobody set</h3>
+<p>An insertion in the middle needs four pointers. Inserting "garden" after "beach" but forgetting the fourth, <code>cake.prev</code>, leaves the list half-joined: walking forwards reaches six photos, beach, garden, cake, dog, forest, mountain, but walking backwards from the tail reaches only five, because cake's prev still points to beach and skips the garden. A bug like this goes unnoticed until someone presses Previous. At the other extreme, deleting the only photo must set both <code>head</code> and <code>tail</code> to null.</p>
+<p><img alt="The garden is reachable forwards, but cake.prev still points to beach" src="images/act-4-1.png"></p>
+<p><strong>The garden is reachable forwards, but cake.prev still points to beach</strong> Here is the broken list. Forwards, beach, garden, cake. Backwards from the cake, the arrow goes straight to the beach, skipping the garden.</p>
+<p>What the demo printed:</p>
+<pre><code>insert &quot;garden&quot; after &quot;beach&quot;, setting 3 of the 4 pointers
+forwards:  [beach &lt;-&gt; garden &lt;-&gt; cake &lt;-&gt; dog &lt;-&gt; forest &lt;-&gt; mountain], 6 photos
+backwards: 5 photos; &quot;cake&quot;.prev still points to &quot;beach&quot;
+delete the only photo: head is null, tail is null</code></pre>
+<h3 id="act-5-reversal-and-the-bill">Act 5: Reversal, and the bill</h3>
+<p>Reversing a doubly linked list needs no three-pointer dance: every node already points both ways, so each node's <code>prev</code> and <code>next</code> are simply swapped, 10 pointer changes for 5 nodes, and then <code>head</code> and <code>tail</code> are swapped, 2 more. The album now runs from mountain to beach. The bill: every node carries two pointers, one more than a singly linked list, and an insertion in the middle sets 4 pointers instead of 2. Java's <code>java.util.LinkedList</code> is a doubly linked list with head and tail.</p>
+<p><img alt="After reverse: head at mountain, tail at beach" src="images/act-5-1.png"></p>
+<p><strong>After reverse: head at mountain, tail at beach</strong> Here is the reversed album. Head now points at the mountain, and tail at the beach.</p>
+<p>What the demo printed:</p>
+<pre><code>reverse(): 12 pointer changes (prev and next swapped in 5 nodes, then head and tail)
+head -&gt; mountain &lt;-&gt; forest &lt;-&gt; dog &lt;-&gt; cake &lt;-&gt; beach &lt;- tail
+every node carries two pointers: one more pointer per photo than a singly linked list
+an insertion in the middle sets 4 pointers, where a singly linked list sets 2
+already in Java: java.util.LinkedList is a doubly linked list with head and tail</code></pre>
+<h2 id="the-operations-in-code">The operations in code</h2>
+<h3 id="insertion-at-the-end">Insertion at the end</h3>
+<pre><code>/** Insertion at the end, through the tail pointer: no traversal. O(1). */
+public Node insertAtEnd(String data) {
+    Node newNode = new Node(data);
+    if (tail == null) {
+        head = newNode;
+        tail = newNode;
+        steps.pointer(2);
+    } else {
+        newNode.prev = tail;        // the new node&#x27;s prev is the old last node
+        tail.next = newNode;        // the old last node&#x27;s next is the new node
+        tail = newNode;
+        steps.pointer(3);
+    }
+    return newNode;
+}</code></pre>
+<p>Through the <code>tail</code> pointer: the new node's <code>prev</code> is the old tail, the old tail's <code>next</code> is the new node, and <code>tail</code> moves. No walking, so O(1). An empty list is the special case: the new node is both head and tail.</p>
+<h3 id="insertion-after-a-node">Insertion after a node</h3>
+<pre><code>/**
+ * Inserts a new node after {@code node}. Four pointers: the new node&#x27;s {@code prev} and
+ * {@code next}, then {@code node.next} and the following node&#x27;s {@code prev}. O(1).
+ */
+public Node insertAfter(Node node, String data) {
+    if (node == tail) {
+        return insertAtEnd(data);
+    }
+    Node following = node.next;
+    Node newNode = new Node(data);
+    newNode.prev = node;            // 1
+    newNode.next = following;       // 2
+    node.next = newNode;            // 3
+    following.prev = newNode;       // 4
+    steps.pointer(4);
+    return newNode;
+}</code></pre>
+<p>Four pointers: the new node's <code>prev</code> and <code>next</code>, then the node before it and the node after it are pointed at the new node. Forgetting the fourth, <code>following.prev</code>, leaves a list that looks right walking forwards but skips the new node walking backwards.</p>
+<h3 id="deletion-of-a-node">Deletion of a node</h3>
+<pre><code>/**
+ * Deletes a node already reached: its predecessor&#x27;s {@code next} and its successor&#x27;s
+ * {@code prev} are set past it (or head and tail, at the ends). O(1): the node knows its
+ * predecessor, so no search is needed.
+ */
+public void deleteNode(Node node) {
+    if (node.prev == null) {
+        head = node.next;           // deleting the first node
+    } else {
+        node.prev.next = node.next;
+    }
+    if (node.next == null) {
+        tail = node.prev;           // deleting the last node
+    } else {
+        node.next.prev = node.prev;
+    }
+    steps.pointer(2);
+}</code></pre>
+<p>The node knows both neighbours, so no search is needed: the one before is pointed past it with <code>next</code>, the one after with <code>prev</code>. At the ends, <code>head</code> or <code>tail</code> moves instead. Every deletion, at the beginning, the end, a position or by key, finishes here.</p>
+<h3 id="display-backward">Display backward</h3>
+<pre><code>/** Display backward: follow prev pointers from tail to null. O(n); impossible in a singly linked list. */
+public String displayBackward() {
+    StringBuilder s = new StringBuilder(&quot;tail -&gt; &quot;);
+    for (Node current = tail; current != null; current = current.prev) {
+        s.append(current.data).append(current.prev != null ? &quot; &lt;-&gt; &quot; : &quot;&quot;);
+        steps.step();
+    }
+    return s.append(&quot; &lt;- head&quot;).toString().replace(&quot;tail -&gt;  &lt;- head&quot;, &quot;tail -&gt; null &lt;- head&quot;);
+}</code></pre>
+<p>Start at <code>tail</code> and follow <code>prev</code> pointers to <code>null</code>. A singly linked list cannot do this without first reversing itself or using a stack.</p>
+<h3 id="reversal">Reversal</h3>
+<pre><code>/**
+ * Reverses the list in place: swap every node&#x27;s prev and next, then swap head and tail. Two
+ * pointer changes per node, O(n) time, O(1) extra space.
+ */
+public void reverse() {
+    Node current = head;
+    while (current != null) {
+        Node t = current.next;
+        current.next = current.prev;
+        current.prev = t;
+        steps.pointer(2);
+        current = t;                // the old next, now stored in prev
+    }
+    Node t = head;
+    head = tail;
+    tail = t;
+    steps.pointer(2);
+}</code></pre>
+<p>Every node already has pointers both ways, so reversing only swaps each node's <code>prev</code> and <code>next</code>, then swaps <code>head</code> and <code>tail</code>. Note <code>current = t</code>: after the swap, the old next is in <code>prev</code>, so the walk continues through the saved value.</p>
+<h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space</th><th>Steps counted in the demo</th></tr></thead><tbody><tr><td>Display forward / backward</td><td>Follow next from head, or prev from tail</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>5 steps each way for 5 photos</td></tr><tr><td>Count</td><td>Traverse and count the nodes</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>one step per node</td></tr><tr><td>Insert at beginning</td><td>newNode.next = head; head.prev = newNode; head = newNode</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>3 pointer changes</td></tr><tr><td>Insert at end</td><td>newNode.prev = tail; tail.next = newNode; tail = newNode</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>0 steps, 3 pointer changes</td></tr><tr><td>Insert at position</td><td>Walk to the node before, then set 4 pointers</td><td>O(1) at the ends / O(n) / O(n)</td><td>O(1)</td><td>2 steps, 4 pointer changes</td></tr><tr><td>Delete at beginning / at end</td><td>Move head on, or tail back; clear the new end's pointer</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>0 steps, 2 pointer changes</td></tr><tr><td>Delete a node already reached</td><td>node.prev.next = node.next; node.next.prev = node.prev</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>0 steps, 2 pointer changes</td></tr><tr><td>Delete by key / at position</td><td>Walk to the node, then delete it as above</td><td>O(1) at the head / O(n) / O(n)</td><td>O(1)</td><td>3 comparisons, 2 pointer changes</td></tr><tr><td>Search / get</td><td>Compare each node's data / follow pos next pointers</td><td>O(1) / O(n) / O(n)</td><td>O(1)</td><td>one comparison per node looked at</td></tr><tr><td>Reverse</td><td>Swap prev and next in every node, then swap head and tail</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>12 pointer changes for 5 nodes</td></tr></tbody></table>
+<h2 id="compared-with-related-structures">Compared with related structures</h2>
+<p>How a doubly linked list compares with the structures it is usually weighed against (n nodes):</p>
+<table><thead><tr><th>Operation</th><th>Doubly linked list</th><th>Singly linked list</th><th>Dynamic array</th></tr></thead><tbody><tr><td>Access position i</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr><tr><td>Insert / delete at the beginning</td><td>O(1)</td><td>O(1)</td><td>O(n) shifts</td></tr><tr><td>Insert at the end</td><td>O(1) with tail</td><td>O(n) (O(1) with a tail)</td><td>O(1) amortised</td></tr><tr><td>Delete at the end</td><td>O(1): tail.prev</td><td>O(n): find the second-to-last</td><td>O(1)</td></tr><tr><td>Delete a node already reached</td><td>O(1)</td><td>O(n): find the node before</td><td>O(n) shifts</td></tr><tr><td>Walk backwards</td><td>yes</td><td>no</td><td>yes</td></tr><tr><td>Pointers per node</td><td>2 (prev, next)</td><td>1 (next)</td><td>none</td></tr><tr><td>Pointers set by an insertion in the middle</td><td>4</td><td>2</td><td>none, but O(n) shifts</td></tr></tbody></table>
+<h2 id="the-verdict">The verdict</h2>
+<p>Use a doubly linked list when you move both ways, delete nodes you already hold, or work at both ends: browser history, playlists, LRU caches, deques. If you only ever go forwards, a singly linked list is lighter.</p>
+<h2 id="how-to-recognise-it-in-code-you-did-not-write">How to recognise it in code you did not write</h2>
+<ul><li>A <code>Node</code> with <code>prev</code> and <code>next</code>, and a list with <code>head</code> and <code>tail</code>.</li><li><code>node.prev.next = node.next; node.next.prev = node.prev;</code>.</li><li>A walk from <code>tail</code> following <code>prev</code>.</li></ul>
+<h2 id="where-you-have-already-met-this">Where you have already met this</h2>
+<ul><li>A browser's Back and Forward history, a photo gallery, a music player's previous and next track.</li><li><code>java.util.LinkedList</code> is a doubly linked list with a head and a tail.</li><li>An LRU cache (later in this course) keeps a doubly linked list so it can move any entry to the front in one step.</li></ul>
+</main>
+<footer>Generated from <code>doubly-linked-list-v1-explained.md</code>; edit the Markdown, not this file.</footer>
+</body>
+</html>

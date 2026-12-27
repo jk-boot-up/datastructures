@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doubly Linked List (Generic), Explained</title>
+<style>
+:root,[data-theme=light]{color-scheme:light;--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--card:#fff;--line:#d5dbe5;
+--accent:#6d28d9;--code:#f1f5f9;--link:#1d4ed8}
+[data-theme=dim]{color-scheme:dark;--bg:#1f2430;--fg:#d8dee9;--muted:#a3acbf;--card:#2a3140;--line:#3d4659;
+--accent:#b4a4f5;--code:#262c39;--link:#8cb4ff}
+[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--fg:#e2e8f0;--muted:#94a3b8;--card:#1e293b;--line:#334155;
+--accent:#a78bfa;--code:#020617;--link:#93c5fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:1.45rem;margin:1.8em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:1.4em 0 .4em}
+a{color:var(--link)}
+p,ul,ol{margin:.6em 0}
+li{margin:.25em 0}
+strong{color:var(--fg)}
+code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:.86rem}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0f172a}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+footer{max-width:920px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.85rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6em 1em;margin:1em 0}
+summary{cursor:pointer;font-weight:700}
+.themes{position:fixed;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);
+border-radius:999px;background:var(--card);font-size:.8rem;z-index:10}
+.themes button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit}
+.themes button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+@media print{.themes{display:none}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("md-theme")}catch(e){}
+if(t!=="light"&&t!=="dim"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();</script>
+</head>
+<body>
+<div class="themes" role="group" aria-label="Theme">
+<button type="button" data-t="light">Light</button><button type="button" data-t="dim">Dim</button><button type="button" data-t="dark">Dark</button>
+</div>
+<script>(function(){var bs=document.querySelectorAll(".themes button");
+function show(t){document.documentElement.setAttribute("data-theme",t);
+bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")})}
+show(document.documentElement.getAttribute("data-theme"));
+bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);
+try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
+<main>
+<h1 id="doubly-linked-list-generic-explained">Doubly Linked List (Generic), Explained</h1>
+<h2 id="in-one-sentence">In one sentence</h2>
+<p>A generic doubly linked list is the doubly linked list with a type parameter: Node&lt;T&gt; with prev, data and next, head and tail, equals for matching, and the same O(1) work at both ends.</p>
+<h2 id="the-picture">The picture</h2>
+<p><img alt="GenericDoublyLinkedList&amp;lt;Photo&amp;gt;: each Node&amp;lt;Photo&amp;gt; has prev, data and next; head and tail at the ends" src="images/structure.png"></p>
+<p><em>GenericDoublyLinkedList&lt;Photo&gt;: each Node&lt;Photo&gt; has prev, data and next; head and tail at the ends</em></p>
+<h2 id="the-everyday-idea">The everyday idea</h2>
+<p>Picture a train whose carriages are coupled front and back, and can carry any cargo: passengers, coal, cars. The couplings work the same whatever is inside. A guard can walk either way, carriages can be added or removed at either end, and to ask whether a carriage carries "a dog photo of 610 kilobytes" you look at the cargo's description, not at the carriage.</p>
+<h2 id="the-5-acts">The 5 acts</h2>
+<h3 id="act-1-one-class-any-element-type">Act 1: One class, any element type</h3>
+<p><code>GenericDoublyLinkedList&lt;String&gt;</code> holds the five names, <code>GenericDoublyLinkedList&lt;Integer&gt;</code> the sizes in kilobytes, displayed here backward from the tail, and <code>GenericDoublyLinkedList&lt;Photo&gt;</code> records of our own. All three are built with <code>insertAtEnd</code> through the tail, and walked by the same code in either direction.</p>
+<p><img alt="Sizes as Integers, linked both ways" src="images/act-1-1.png"></p>
+<p><strong>Sizes as Integers, linked both ways</strong> Here are the sizes. Integers, linked both ways, with head and tail.</p>
+<p>What the demo printed:</p>
+<pre><code>&lt;String&gt;:  head -&gt; beach &lt;-&gt; cake &lt;-&gt; dog &lt;-&gt; forest &lt;-&gt; mountain &lt;- tail
+&lt;Integer&gt;: tail -&gt; 1200 &lt;-&gt; 930 &lt;-&gt; 610 &lt;-&gt; 540 &lt;-&gt; 820 &lt;- head
+&lt;Photo&gt;:   head -&gt; beach 820KB &lt;-&gt; ... &lt;-&gt; mountain 1200KB &lt;- tail</code></pre>
+<h3 id="act-2-node-t-prev-a-reference-to-the-data-next">Act 2: Node&lt;T&gt;: prev, a reference to the data, next</h3>
+<p>Each <code>Node&lt;Photo&gt;</code> holds three references: <code>prev</code>, <code>data</code> and <code>next</code>. The head's <code>prev</code> is <code>null</code>, and its <code>next</code> leads to the node holding the cake photo. The tail's <code>next</code> is <code>null</code>, and its <code>prev</code> leads to the forest. <code>data</code> refers to the <code>Photo</code> object itself; the node holds no copy.</p>
+<p><img alt="The ends: null before the head, null after the tail" src="images/act-2-1.png"></p>
+<p><strong>The ends: null before the head, null after the tail</strong> Here are the two ends. Nothing before the head, nothing after the tail.</p>
+<p>What the demo printed:</p>
+<pre><code>head.data = beach 820KB, head.prev = null, head.next.data = cake 540KB
+tail.data = mountain 1200KB, tail.prev.data = forest 930KB, tail.next = null</code></pre>
+<h3 id="act-3-both-ends-and-equals-in-the-middle">Act 3: Both ends, and equals in the middle</h3>
+<p>Inserting "airport" at the beginning and "river" at the end walks nowhere: 6 pointer changes through <code>head</code> and <code>tail</code>. A separately made <code>Photo(&quot;dog&quot;, 610)</code> is found at position 3 after 4 comparisons, because a record's <code>equals</code> compares name and size. <code>insertAtPosition(3, garden)</code> sets 4 pointers, and <code>deleteByKey(new Photo(&quot;cake&quot;, 540))</code> compares 3 nodes and unlinks cake with 2 pointer changes.</p>
+<p><img alt="After the changes: airport ... river, with garden in and cake out" src="images/act-3-1.png"></p>
+<p><strong>After the changes: airport ... river, with garden in and cake out</strong> Here is the album now.</p>
+<p>What the demo printed:</p>
+<pre><code>insertAtBeginning and insertAtEnd: 0 steps, 6 pointer changes
+search(new Photo(&quot;dog&quot;, 610)) = position 3: 4 comparisons; equals compares name and size
+insertAtPosition(3, garden 760KB): 4 pointer changes
+deleteByKey(new Photo(&quot;cake&quot;, 540)) = true: 3 comparisons, 2 pointer changes</code></pre>
+<h3 id="act-4-deleting-at-the-ends-through-head-and-tail">Act 4: Deleting at the ends through head and tail</h3>
+<p>Deleting "airport" at the beginning and "river" at the end uses <code>head</code> and <code>tail</code> directly: no walking, 2 pointer changes each. Deleting from an empty list is refused as an underflow.</p>
+<p><img alt="Both ends removed in O(1)" src="images/act-4-1.png"></p>
+<p><strong>Both ends removed in O(1)</strong> Here is the album without its two ends.</p>
+<p>What the demo printed:</p>
+<pre><code>deleteAtBeginning() = airport 700KB, deleteAtEnd() = river 880KB: 0 steps, 4 pointer changes
+an empty list, deleteAtBeginning(): underflow: the list is empty</code></pre>
+<h3 id="act-5-the-same-algorithm-for-every-type">Act 5: The same algorithm for every type</h3>
+<p><code>reverse</code> swaps each node's prev and next and then swaps head and tail: 12 pointer changes for five sizes, and the same 12 for five names. Generics change the element type, not the algorithm or its cost. Java's <code>LinkedList&lt;E&gt;</code> is a generic doubly linked list of exactly this kind.</p>
+<p><img alt="The reversed sizes" src="images/act-5-1.png"></p>
+<p><strong>The reversed sizes</strong> Here are the reversed sizes.</p>
+<p>What the demo printed:</p>
+<pre><code>&lt;Integer&gt; reverse(): 12 pointer changes; head -&gt; 1200 &lt;-&gt; 930 &lt;-&gt; 610 &lt;-&gt; 540 &lt;-&gt; 820 &lt;- tail
+&lt;String&gt;  reverse(): 12 pointer changes, the very same code
+already in Java: java.util.LinkedList&lt;E&gt;, a generic doubly linked list with head and tail</code></pre>
+<h2 id="the-operations-in-code">The operations in code</h2>
+<h3 id="insertion-at-the-end">Insertion at the end</h3>
+<pre><code>/** Insertion at the end, through the tail pointer: no traversal. O(1). */
+public Node&lt;T&gt; insertAtEnd(T data) {
+    Node&lt;T&gt; newNode = new Node&lt;&gt;(data);
+    if (tail == null) {
+        head = newNode;
+        tail = newNode;
+        steps.pointer(2);
+    } else {
+        newNode.prev = tail;        // the new node&#x27;s prev is the old last node
+        tail.next = newNode;        // the old last node&#x27;s next is the new node
+        tail = newNode;
+        steps.pointer(3);
+    }
+    return newNode;
+}</code></pre>
+<p><code>new Node&lt;&gt;(data)</code> needs no cast, unlike a generic array. Then the tail's three pointers, exactly as in the String-only list.</p>
+<h3 id="deletion-by-key-with-equals">Deletion by key with equals</h3>
+<pre><code>/** Deletion by key: search for the first node holding {@code key}, then unlink it. O(n). */
+public boolean deleteByKey(T key) {
+    for (Node&lt;T&gt; current = head; current != null; current = current.next) {
+        steps.compare();
+        if (current.data.equals(key)) {
+            deleteNode(current);
+            return true;
+        }
+        steps.step();
+    }
+    return false;
+}</code></pre>
+<p><code>current.data.equals(key)</code> compares contents, so a separately made <code>Photo(&quot;cake&quot;, 540)</code> is found; <code>deleteNode</code> then unlinks it with two pointer changes.</p>
+<h3 id="deletion-of-a-node">Deletion of a node</h3>
+<pre><code>/**
+ * Deletes a node already reached: its predecessor&#x27;s {@code next} and its successor&#x27;s
+ * {@code prev} are set past it (or head and tail, at the ends). O(1): the node knows its
+ * predecessor, so no search is needed.
+ */
+public void deleteNode(Node&lt;T&gt; node) {
+    if (node.prev == null) {
+        head = node.next;           // deleting the first node
+    } else {
+        node.prev.next = node.next;
+    }
+    if (node.next == null) {
+        tail = node.prev;           // deleting the last node
+    } else {
+        node.next.prev = node.prev;
+    }
+    steps.pointer(2);
+}</code></pre>
+<p>The O(1) unlink every deletion ends in: neighbours pointed at each other, <code>head</code> or <code>tail</code> moved at the ends.</p>
+<h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space</th><th>Steps counted in the demo</th></tr></thead><tbody><tr><td>Display forward / backward</td><td>Follow next from head, or prev from tail</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>5 steps each way for 5 photos</td></tr><tr><td>Insert / delete at beginning or end</td><td>Through head or tail: 3 pointers to insert, 2 to delete</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>0 steps</td></tr><tr><td>Insert at position</td><td>Walk to the node before, then set 4 pointers</td><td>O(1) at the ends / O(n) / O(n)</td><td>O(1)</td><td>4 pointer changes</td></tr><tr><td>Delete a node already reached</td><td>node.prev.next = node.next; node.next.prev = node.prev</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>2 pointer changes</td></tr><tr><td>Delete by key / search</td><td>Walk comparing with equals, then unlink</td><td>O(1) / O(n) / O(n)</td><td>O(1)</td><td>3 comparisons, 2 pointer changes</td></tr><tr><td>Count / get</td><td>Walk from head</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>one step per node</td></tr><tr><td>Reverse</td><td>Swap prev and next in every node, then head and tail</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>12 pointer changes for 5 nodes</td></tr></tbody></table>
+<h2 id="compared-with-related-structures">Compared with related structures</h2>
+<p>The generic doubly linked list against its neighbours (n nodes):</p>
+<table><thead><tr><th>Property</th><th>Generic doubly list</th><th>Doubly list of String</th><th>Generic singly list</th></tr></thead><tbody><tr><td>Element types</td><td>any T</td><td>String only</td><td>any T</td></tr><tr><td>Insert / delete at the end</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr><tr><td>Delete a node already reached</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr><tr><td>Walk backwards</td><td>yes</td><td>yes</td><td>no</td></tr><tr><td>Pointers per node</td><td>2</td><td>2</td><td>1</td></tr><tr><td>Java's own</td><td>LinkedList&lt;E&gt;</td><td>LinkedList&lt;String&gt;</td><td></td></tr></tbody></table>
+<h2 id="the-verdict">The verdict</h2>
+<p>This is <code>java.util.LinkedList&lt;E&gt;</code>, built by hand; use the library one in real code, and choose it over <code>ArrayList&lt;E&gt;</code> only for heavy work at both ends or at nodes already reached.</p>
+<h2 id="how-to-recognise-it-in-code-you-did-not-write">How to recognise it in code you did not write</h2>
+<ul><li><code>class Node&lt;T&gt; { Node&lt;T&gt; prev; T data; Node&lt;T&gt; next; }</code>.</li><li><code>head</code> and <code>tail</code> fields in a generic list class.</li></ul>
+<h2 id="where-you-have-already-met-this">Where you have already met this</h2>
+<ul><li><code>java.util.LinkedList&lt;E&gt;</code> and <code>Deque&lt;E&gt;</code>.</li><li>Browser history and music playlists holding page or track objects.</li></ul>
+</main>
+<footer>Generated from <code>doubly-linked-list-v3-explained.md</code>; edit the Markdown, not this file.</footer>
+</body>
+</html>

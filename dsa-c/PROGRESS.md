@@ -14,7 +14,7 @@ tools/dskit/dskit.sh build <slug>             # docs, make test + make run, thum
 ```
 
 Per project: write `src/<module>.[ch]` (pure textbook code), `src/demo.c` (a `main` that prints the
-five acts with `printf`), `tests/test_<module>.c` (`void run_tests(void)` with `RUN(...)` and
+story with `printf`), `tests/test_<module>.c` (`void run_tests(void)` with `RUN(...)` and
 `CHECK...`), then record the golden output with `make build/demo && ./build/demo >
 tests/expected-output.txt` (use `ulimit -s 8192` first for recursive projects), and write
 `ds.toml`. A project is **done** when `docs/youtube.md` exists.
@@ -30,19 +30,10 @@ tests/expected-output.txt` (use `ulimit -s 8192` first for recursive projects), 
 - Textbook snake_case names without prefixes; status codes (`STATUS_OVERFLOW`, ...), never printing
   from the structure except in `traverse`/`display`.
 
-## Status (first batch: 10 projects, then pause for review)
+## Status
 
-| Project | State |
-| --- | --- |
-| static-array, -recursive, -generic, -generic-recursive | built |
-| dynamic-array, -recursive, -generic | built |
-| dynamic-array-generic-recursive | code and demo written; next: tests, `tests/expected-output.txt`, ds.toml, build |
-| singly-linked-list, -recursive | not started; they complete the first batch of 10 |
-
-After the C batch: rework the Java course (`../gradle-java`) the same way: remove `Lines` and
-`StepCounter`, print with `System.out.println`, and check the demo against a golden
-`src/test/resources/expected-output.txt`.
-
-Nothing in `dsa-c/` has been committed yet.
+Code is being written first for every project, in the Java, C++ and C courses together; documents, animations and
+videos come later. [index.md](index.md) shows which projects have code. The eight array projects still tell their
+story in numbered acts, and `dynamic-array-v4` has a demo but no tests yet.
 
 HTML: every .md has a themed (Light / Dim / Dark) .html twin; `tools/dskit/dskit.sh html-all` regenerates them all.

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doubly Linked List (Recursive)</title>
+<style>
+:root,[data-theme=light]{color-scheme:light;--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--card:#fff;--line:#d5dbe5;
+--accent:#6d28d9;--code:#f1f5f9;--link:#1d4ed8}
+[data-theme=dim]{color-scheme:dark;--bg:#1f2430;--fg:#d8dee9;--muted:#a3acbf;--card:#2a3140;--line:#3d4659;
+--accent:#b4a4f5;--code:#262c39;--link:#8cb4ff}
+[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--fg:#e2e8f0;--muted:#94a3b8;--card:#1e293b;--line:#334155;
+--accent:#a78bfa;--code:#020617;--link:#93c5fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:1.45rem;margin:1.8em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:1.4em 0 .4em}
+a{color:var(--link)}
+p,ul,ol{margin:.6em 0}
+li{margin:.25em 0}
+strong{color:var(--fg)}
+code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:.86rem}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0f172a}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+footer{max-width:920px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.85rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6em 1em;margin:1em 0}
+summary{cursor:pointer;font-weight:700}
+.themes{position:fixed;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);
+border-radius:999px;background:var(--card);font-size:.8rem;z-index:10}
+.themes button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit}
+.themes button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+@media print{.themes{display:none}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("md-theme")}catch(e){}
+if(t!=="light"&&t!=="dim"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();</script>
+</head>
+<body>
+<div class="themes" role="group" aria-label="Theme">
+<button type="button" data-t="light">Light</button><button type="button" data-t="dim">Dim</button><button type="button" data-t="dark">Dark</button>
+</div>
+<script>(function(){var bs=document.querySelectorAll(".themes button");
+function show(t){document.documentElement.setAttribute("data-theme",t);
+bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")})}
+show(document.documentElement.getAttribute("data-theme"));
+bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);
+try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
+<main>
+<h1 id="doubly-linked-list-recursive">Doubly Linked List (Recursive)</h1>
+<p><strong>The recursive doubly linked list walks by calling itself on node.next, or on node.prev from the tail; it finds nodes recursively and then links or unlinks them in O(1), and works at both ends with no recursion at all; each walk costs one call-stack frame per node visited.</strong></p>
+<p><img alt="displayBackward: each call prints its node, then recurses on prev, down to null" src="docs/images/structure.png"></p>
+<p><em>displayBackward: each call prints its node, then recurses on prev, down to null</em></p>
+<p>A <strong>doubly linked list</strong> gives every node a <strong>prev</strong> and a <strong>next</strong> pointer and keeps <strong>head</strong> and <strong>tail</strong>. This project writes its walks <strong>recursively</strong>. Forwards, a list is empty or a node followed by the list from <code>node.next</code>; backwards, the same with <code>node.prev</code>, starting at the tail. So the same recursive shape displays the list in either direction. Finding a node is recursive; linking it in or unlinking it is the usual O(1) pointer work, because a doubly linked list can change a node without searching for its predecessor. Insertion and deletion at the ends need no walk and no recursion. The time of every operation is that of <code>doubly-linked-list-v1</code>; a recursive walk costs one call-stack <strong>frame</strong> per node.</p>
+<blockquote>New to data structures? Read <a href="../../START-HERE.html">Start here</a> first: it explains memory, references and counting steps in ten minutes.</blockquote>
+<h2 id="the-everyday-idea">The everyday idea</h2>
+<p>Picture a guard on a train asked how many carriages are behind them. They do not walk the train; they ask the guard in the next carriage back and wait, and so on to the last carriage, where the answer is "none behind me". The answers come back up, each guard adding one. The same could be done towards the front. Taking a carriage out, once the right one is found, is still just uncoupling two neighbours.</p>
+<h2 id="the-worked-example-a-photo-viewer-whose-walks-are-recursive-forwards-and-backwards">The worked example: A photo viewer whose walks are recursive, forwards and backwards</h2>
+<p>The photo album from <code>doubly-linked-list-v1</code>: beach, cake, dog, forest and mountain. The demo traces a recursive backward display, displays forward, inserts and deletes at the ends, counts, searches, inserts at a position and deletes by key, reverses the list recursively, and finally counts a million photos.</p>
+<h2 id="why-it-exists">Why it exists</h2>
+<p>A doubly linked list shows that recursion is about the walk, not the structure: the same recursion runs along <code>next</code> or along <code>prev</code>. It also separates the two costs of an operation, finding and changing, and shows that only the finding needs recursion here. The call stack is the price: one frame per node on every recursive walk.</p>
+<h2 id="new-words">New words</h2>
+<table><thead><tr><th>Word</th><th>What it means here</th></tr></thead><tbody><tr><td><strong>prev and next</strong></td><td>The pointers to the node before and after; a recursion can follow either.</td></tr><tr><td><strong>base case</strong></td><td><code>null</code>: past the tail going forwards, past the head going backwards; or the node being looked for.</td></tr><tr><td><strong>find, then link</strong></td><td>The recursive part finds a node; the pointer changes are then O(1), with no recursion.</td></tr><tr><td><strong>recursion depth</strong></td><td>The most frames on the call stack at once: one per node walked.</td></tr></tbody></table>
+<h2 id="what-you-will-see-act-by-act">What you will see, act by act</h2>
+<p>Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:</p>
+<pre><code>./gradlew run</code></pre>
+<table><thead><tr><th>Act</th><th>What it shows</th></tr></thead><tbody><tr><td>1. The same recursion in both directions</td><td>displayBackward starts at the tail and recurses on prev, 5 calls deep; displayForward does the same on next from the head.</td></tr><tr><td>2. Both ends need no recursion</td><td>Inserting at both ends and deleting at the end: depth 0, through head and tail; count() recurses 6 deep.</td></tr><tr><td>3. Find recursively, link in O(1)</td><td>search("forest") is 5 comparisons at depth 5; insertAtPosition(3) finds the node before at depth 2 and sets 4 pointers; deleteByKey("cake") finds it at depth 3 and changes 2.</td></tr><tr><td>4. Reversal, recursively</td><td>reverse swaps each node's prev and next and recurses on the old next: depth 5, 12 pointer changes with head and tail.</td></tr><tr><td>5. The limit of recursion</td><td>A million photos inserted at the end with no recursion; counting them recursively throws StackOverflowError.</td></tr></tbody></table>
+<p>Each act is drawn step by step in <a href="docs/doubly-linked-list-v2-explained.html">the explained walkthrough</a> and in <a href="docs/animation.html">the animation</a>.</p>
+<h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
+<p>Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.</p>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space (call stack)</th><th>Same operation as a loop</th><th>Steps counted in the demo</th></tr></thead><tbody><tr><td>Display forward / backward</td><td>This node, then recurse on next (or prev, from the tail)</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 5 each way for 5 photos</td></tr><tr><td>Count</td><td>0 for null, otherwise 1 + count(node.next)</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>6, depth 6</td></tr><tr><td>Insert / delete at beginning or end</td><td>Change head or tail and one neighbour: no walk</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>O(1)</td><td>depth 0; 3 pointers per insertion</td></tr><tr><td>Insert at position</td><td>Find the node before recursively, then set 4 pointers</td><td>O(1) at 0 / O(n) / O(n)</td><td>O(pos)</td><td>O(1)</td><td>depth 2, 4 pointers</td></tr><tr><td>Delete by key</td><td>Find the node recursively, then unlink it with 2 pointers</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 3, 2 pointers</td></tr><tr><td>Search / get</td><td>Match here, or recurse on node.next</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>5 comparisons, depth 5</td></tr><tr><td>Reverse</td><td>Swap prev and next here, recurse on the old next; then swap head and tail</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 5, 12 pointer changes</td></tr></tbody></table>
+<p>Extra space is the memory an operation needs besides the structure itself. A loop needs a fixed amount, O(1); a recursive operation needs one call-stack frame for every call still waiting, so its extra space is the depth of the recursion.</p>
+<h2 id="the-operations-in-code">The operations in code</h2>
+<h3 id="display-backward">Display backward</h3>
+<pre><code>/** Display backward: the same recursion, starting at the tail and following prev. O(n) time and stack. */
+public String displayBackward() {
+    StringBuilder s = new StringBuilder(&quot;tail -&gt; &quot;);
+    if (tail == null) {
+        s.append(&quot;null&quot;);
+    }
+    displayBackward(tail, s);
+    return s.append(&quot; &lt;- head&quot;).toString();
+}
+
+private void displayBackward(Node node, StringBuilder s) {
+    if (node == null) {            // base case: past the head
+        return;
+    }
+    steps.enter();
+    steps.step();
+    s.append(node.data).append(node.prev != null ? &quot; &lt;-&gt; &quot; : &quot;&quot;);
+    displayBackward(node.prev, s);
+    steps.exit();
+}</code></pre>
+<p>The public method starts at <code>tail</code>; the private one appends this node and recurses on <code>node.prev</code>. It is <code>displayForward</code> with <code>next</code> replaced by <code>prev</code>: the recursion does not care which way the pointers go.</p>
+<h3 id="delete-by-key-find-recursively-unlink-in-o-1">Delete by key: find recursively, unlink in O(1)</h3>
+<pre><code>/** Deletion by key: find the node recursively, then unlink it in O(1). O(n) time and stack. */
+public boolean deleteByKey(String key) {
+    Node node = find(head, key);
+    if (node == null) {
+        return false;
+    }
+    deleteNode(node);
+    return true;
+}
+
+private Node find(Node node, String key) {
+    if (node == null) {
+        return null;               // base case: not found
+    }
+    steps.enter();
+    steps.compare();
+    Node result = node.data.equals(key) ? node : find(node.next, key);
+    steps.exit();
+    return result;
+}</code></pre>
+<p><code>find</code> is recursive: the empty list or a match is the base case. Once the node is found, <code>deleteNode</code> points its two neighbours at each other, with no predecessor search and no recursion.</p>
+<h3 id="reversal">Reversal</h3>
+<pre><code>/**
+ * Reverses the list: swap this node&#x27;s prev and next, then reverse from the old next; finally
+ * swap head and tail. O(n) time and stack.
+ */
+public void reverse() {
+    reverse(head);
+    Node t = head;
+    head = tail;
+    tail = t;
+    steps.pointer(2);
+}
+
+private void reverse(Node node) {
+    if (node == null) {            // base case: past the old tail
+        return;
+    }
+    steps.enter();
+    Node oldNext = node.next;
+    node.next = node.prev;
+    node.prev = oldNext;
+    steps.pointer(2);
+    reverse(oldNext);
+    steps.exit();
+}</code></pre>
+<p>Each call swaps its node's <code>prev</code> and <code>next</code>, then recurses on the old next, saved before the swap. When the recursion runs past the old tail, the public method swaps <code>head</code> and <code>tail</code>.</p>
+<h2 id="compared-with-related-structures">Compared with related structures</h2>
+<p>The recursive doubly linked list against the loop version and the recursive singly list (n nodes):</p>
+<table><thead><tr><th>Operation</th><th>Recursive doubly list</th><th>Doubly list (loops)</th><th>Recursive singly list</th></tr></thead><tbody><tr><td>Insert / delete at both ends</td><td>O(1), no recursion</td><td>O(1)</td><td>O(1) at the beginning; O(n) time and stack at the end</td></tr><tr><td>Display backward</td><td>O(n) time and stack, from tail</td><td>O(n) time, O(1) space</td><td>O(n) time and stack, after the call</td></tr><tr><td>Delete by key</td><td>find O(n) stack, unlink O(1)</td><td>O(n) time, O(1) space</td><td>O(n) time and stack</td></tr><tr><td>Reverse</td><td>O(n) time and stack</td><td>O(n) time, O(1) space</td><td>O(n) time and stack</td></tr><tr><td>A million nodes</td><td>StackOverflowError</td><td>fine</td><td>StackOverflowError</td></tr></tbody></table>
+<h2 id="the-code">The code</h2>
+<pre><code>src/main/java/com/jk/explore/doublylinkedlistrecursive/
+├── Lines.java                          The demo&#x27;s printed lines, kept in one {@code StringBuilder} so the tests can check them
+├── Node.java                           A node of a doubly linked list: its data, a pointer to the previous node and a pointer to the next node, as {@code struct node { data; struct node prev, next; }} in a C textbook
+├── RecursiveDoublyLinkedList.java      A doubly linked list whose walks are written recursively
+├── RecursiveDoublyLinkedListDemo.java  Tells the story of the recursive doubly linked list in five acts, printing the real counts and the real depth of every recursion
+└── StepCounter.java                    Counts what a doubly-linked-list operation costs: traversal steps (following one next or prev pointer), comparisons (checking one node&#x27;s data against a key), and pointer changes (setting one head, tail, next or prev pointer), and the deepest recursion reached: the most call-stack frames alive at once, which is the extra space a recursive operation uses</code></pre>
+<h2 id="test">Test</h2>
+<pre><code>./gradlew test</code></pre>
+<p>15 tests in <code>DemoRunsTest</code>, <code>RecursiveDoublyLinkedListTest</code>. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table><thead><tr><th>The mistake</th><th>What goes wrong</th><th>The fix</th></tr></thead><tbody><tr><td>Recursing on node.next after swapping in reverse</td><td>After the swap, <code>node.next</code> is the old prev, so the recursion walks backwards and stops.</td><td>Save the old next before the swap and recurse on it.</td></tr><tr><td>Recursing to reach the tail</td><td>An O(n) walk and O(n) stack for something the tail pointer gives in O(1).</td><td>Use <code>tail</code> for work at the end.</td></tr><tr><td>Forgetting to update head or tail when unlinking at an end</td><td><code>head</code> or <code>tail</code> keeps pointing at a deleted node.</td><td><code>deleteNode</code> moves <code>head</code> when <code>prev</code> is null and <code>tail</code> when <code>next</code> is null.</td></tr><tr><td>Recursing over long lists</td><td>One frame per node: a million overflow.</td><td>Use loops for long lists.</td></tr></tbody></table>
+<h2 id="try-it-yourself">Try it yourself</h2>
+<ol><li><strong>Easy.</strong> Write a recursive <code>int countBackward(Node node)</code> that counts from the tail using <code>prev</code>. Does it give the same answer as <code>count()</code>?</li><li><strong>Medium.</strong> Write a recursive <code>boolean isPalindrome(Node front, Node back)</code> that compares the data from both ends inward. What are its base cases?</li><li><strong>Harder.</strong> Write a recursive <code>Node nodeAtFromNearerEnd(int pos, int size)</code> that recurses from the head for the first half and from the tail for the second. What is its worst-case depth?</li></ol>
+<p>The answers are in <a href="docs/exercises.html">docs/exercises.md</a>, below the questions, so they are not given away.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<ul><li>Learning how recursion follows pointers in either direction.</li><li>Short lists, where the recursion depth is small.</li></ul>
+<h2 id="when-not-to">When not to</h2>
+<ul><li>Long lists: a million nodes overflow the call stack. Use the loops of <code>doubly-linked-list-v1</code>.</li></ul>
+<h2 id="where-you-have-already-met-this">Where you have already met this</h2>
+<ul><li><code>doubly-linked-list-v1</code>, the same structure with loops.</li><li><code>singly-linked-list-v2</code>, the same recursions on one direction only.</li></ul>
+<h2 id="technologies-and-versions">Technologies and versions</h2>
+<table><thead><tr><th>Technology</th><th>Version</th><th>Used for</th></tr></thead><tbody><tr><td>Java</td><td>25</td><td>the code (toolchain set in <code>build.gradle</code>; Gradle fetches JDK 25 if it is missing)</td></tr><tr><td>Gradle</td><td>9.8.0 (wrapper)</td><td>build and run, nothing to install</td></tr><tr><td>JUnit</td><td>6.1.3</td><td>the tests</td></tr><tr><td>videokit</td><td>course tool</td><td>the narrated video and animation: Piper <code>en_US-amy-medium</code>, speed 0.8, longer pauses (the <code>amy-slow</code> voice)</td></tr></tbody></table>
+<h2 id="learning-material">Learning material</h2>
+<table><thead><tr><th>Document</th><th>What it is for</th></tr></thead><tbody><tr><td><a href="../../START-HERE.html">Start here</a></td><td>the ideas every project relies on</td></tr><tr><td><a href="docs/problem-statement.html">Problem statement</a></td><td>the situation and what the project must show</td></tr><tr><td><a href="docs/prerequisites.html">Prerequisites</a></td><td>what you need to know first</td></tr><tr><td><a href="docs/doubly-linked-list-v2-explained.html">Doubly Linked List (Recursive), explained</a></td><td>every act, picture by picture</td></tr><tr><td><a href="docs/animation.html">Animated walkthrough</a></td><td>the structure changing step by step, narrated</td></tr><tr><td><a href="docs/cheat-sheet.html">Cheat sheet</a></td><td>the whole structure on one page</td></tr><tr><td><a href="docs/exercises.html">Exercises and answers</a></td><td>practice, easy to harder</td></tr><tr><td><a href="docs/session.html">Session guide</a></td><td>a one-hour lesson</td></tr><tr><td><a href="docs/spec.html">Specification</a></td><td>what this project must be true of</td></tr></tbody></table>
+<h3 id="how-the-pieces-fit">How the pieces fit</h3>
+<p>Walks recurse along next or prev; linking is O(1) pointer work.</p>
+<p><img alt="Doubly Linked List (Recursive): the pieces" src="docs/images/architecture-diagram.png"></p>
+<h3 id="the-classes">The classes</h3>
+<p>Public operations; the recursive walks take a Node.</p>
+<p><img alt="Doubly Linked List (Recursive): the classes" src="docs/images/class-diagram.png"></p>
+<h3 id="how-the-data-moves">How the data moves</h3>
+<p>Swap, then recurse on the saved old next.</p>
+<p><img alt="Doubly Linked List (Recursive): reverse(node)" src="docs/images/data-flow-diagram.png"></p>
+<h3 id="who-calls-whom-in-order">Who calls whom, in order</h3>
+<p>Three find calls, then two pointer changes.</p>
+<p><img alt="Doubly Linked List (Recursive): deleteByKey(&quot;cake&quot;)" src="docs/images/sequence-diagram.png"></p>
+<h3 id="video">Video</h3>
+<p><code>video/doubly-linked-list-v2-explained.mp4</code> (with <code>.m4a</code> audio and <code>.srt</code> subtitles) is built by <code>video/build_video.sh</code>. Rendered media is not committed.</p>
+<h2 id="where-this-sits">Where this sits</h2>
+<p>Part of the <a href="../../index.html">data structures course</a>, in <em>specialised</em>.</p>
+</main>
+<footer>Generated from <code>README.md</code>; edit the Markdown, not this file.</footer>
+</body>
+</html>

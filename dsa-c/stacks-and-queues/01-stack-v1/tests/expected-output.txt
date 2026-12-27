@@ -1,0 +1,35 @@
+An editor that undoes the wrong thing
+  edits so far: type (, type a, bold, type ]
+  taking the oldest edit first would undo "type ("
+  undo has to take back the newest edit first: "type ]"
+
+Keeping the edits on a stack
+  an empty stack: top = -1, capacity 5
+  after 4 pushes: [type (, type a, bold, type ] <- top]
+  top = 3: the index of the newest edit
+
+Undo, and undo again
+  pop gives type ]: top is now 2
+  peek gives type a: nothing is removed
+  undo stack: [type (, type a <- top]
+
+Changing your mind: redo
+  each undone edit was pushed on a second stack: [type ], bold <- top]
+  redo pops it there and pushes it back here: [type (, type a, bold <- top]
+
+Nothing left to undo, and no room for more
+  pop on an empty stack: underflow
+  push on a full stack: overflow
+
+Are the brackets in the document right?
+  (a[1] + b) balanced: true
+  (a] balanced: false
+  ((a) balanced: false
+  a) balanced: false
+  the last bracket opened must be the first one closed: a stack again
+
+Good days and bad days
+  push, pop and peek: 1 step in the best, average and worst case
+  search among 1,000: best 1, average 500.5, worst 1000 looks; a stack is not made for searching
+  space: one array of the capacity, O(n), whether the stack is full or empty
+  already in C: nothing; the standard library has no stack, so C programs write this one

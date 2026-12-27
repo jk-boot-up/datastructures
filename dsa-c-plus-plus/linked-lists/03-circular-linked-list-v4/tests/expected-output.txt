@@ -1,0 +1,35 @@
+After the last player
+  Ann, Ben, Cat, Dan; and after Dan it is Ann's turn again
+  a straight list ends at Dan: every turn needs a check for null, and a jump back to the start
+
+Joining the two ends
+  a table for one points back at itself: Ann 7 -> (back to Ann 7)
+  Ann 7 -> Ben 4 -> Cat 9 -> Dan 6 -> (back to Ann 7)
+  six turns: Ann 7, Ben 4, Cat 9, Dan 6, Ann 7, Ben 4
+  each turn moves one pointer, and nothing special happens after Dan
+
+Joining and leaving the game
+  two turns into the second round: Cat 9 -> Dan 6 -> Ann 7 -> Ben 4 -> (back to Cat 9)
+  Eve joins and will play last: Cat 9 -> Dan 6 -> Ann 7 -> Ben 4 -> Eve 0 -> (back to Cat 9)
+  Ann leaves: Cat 9 -> Dan 6 -> Ben 4 -> Eve 0 -> (back to Cat 9)
+  search(Dan) = 1: that many turns to wait; search(Ann) = -1
+
+Last one standing
+  five players, and every third one is out: Cat 9 -> Dan 6 -> Ben 4 -> Eve 0 -> Ann 7 -> (back to Cat 9)
+  out: Ben 4, Cat 9, Ann 7, Dan 6; the winner is Eve 0
+  delete_at_end() = Eve 0, and now nobody is left
+  one more turn: underflow: the list is empty
+
+How deep the calls go
+  there is no null to stop at: the base case is the last node of the lap
+  a lap of 1,000,000 players: the call stack overflowed and the operating system stopped the process
+
+One list, any type
+  CircularLinkedList<char> for a traffic light: R -> G -> Y -> (back to R)
+
+Good days and bad days
+  next turn, insert at either end, delete at the beginning: 1 step in every case
+  search, and delete by key, among 1,000: best 1, average 500.5, worst 1000 nodes
+  delete at the end: a whole lap to find the node before the last, O(n), every time
+  space: one node and one pointer for each element, O(n); and O(n) of call stack for each lap
+  already in C++: nothing circular; a std::list goes back to begin() by hand

@@ -3,7 +3,7 @@
 # The rule here is that anything a build or a render can regenerate stays out
 # of git: the scripts are committed, their output is not. Patterns are written
 # to match at any depth rather than being listed project by project, so a new
-# project under dsa-java-gradle/ or dsa-java-maven/ is covered the moment it
+# project under dsa-misc-java-gradle/ or dsa-java-maven/ is covered the moment it
 # is created.
 
 # ---------------------------------------------------------------- media
@@ -27,7 +27,7 @@
 videos/
 # This project keeps its video scripts in videos/; its own .gitignore
 # excludes the rendered output.
-!/dsa-java-gradle/linked-lists/singly-linked-list/videos/
+!/dsa-misc-java-gradle/linked-lists/singly-linked-list/videos/
 demo-videos/
 video/build/
 video/poster.png
@@ -61,3 +61,7 @@ bin/
 # ---------------------------------------------------------------- os
 .DS_Store
 Thumbs.db
+
+# ---------------------------------------------------------------- python
+__pycache__/
+*.pyc

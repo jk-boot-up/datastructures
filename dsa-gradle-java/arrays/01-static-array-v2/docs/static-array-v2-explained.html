@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Static Array (Recursive), Explained</title>
+<style>
+:root,[data-theme=light]{color-scheme:light;--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--card:#fff;--line:#d5dbe5;
+--accent:#6d28d9;--code:#f1f5f9;--link:#1d4ed8}
+[data-theme=dim]{color-scheme:dark;--bg:#1f2430;--fg:#d8dee9;--muted:#a3acbf;--card:#2a3140;--line:#3d4659;
+--accent:#b4a4f5;--code:#262c39;--link:#8cb4ff}
+[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--fg:#e2e8f0;--muted:#94a3b8;--card:#1e293b;--line:#334155;
+--accent:#a78bfa;--code:#020617;--link:#93c5fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:1.45rem;margin:1.8em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:1.4em 0 .4em}
+a{color:var(--link)}
+p,ul,ol{margin:.6em 0}
+li{margin:.25em 0}
+strong{color:var(--fg)}
+code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:.86rem}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0f172a}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+footer{max-width:920px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.85rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6em 1em;margin:1em 0}
+summary{cursor:pointer;font-weight:700}
+.themes{position:fixed;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);
+border-radius:999px;background:var(--card);font-size:.8rem;z-index:10}
+.themes button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit}
+.themes button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+@media print{.themes{display:none}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("md-theme")}catch(e){}
+if(t!=="light"&&t!=="dim"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();</script>
+</head>
+<body>
+<div class="themes" role="group" aria-label="Theme">
+<button type="button" data-t="light">Light</button><button type="button" data-t="dim">Dim</button><button type="button" data-t="dark">Dark</button>
+</div>
+<script>(function(){var bs=document.querySelectorAll(".themes button");
+function show(t){document.documentElement.setAttribute("data-theme",t);
+bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")})}
+show(document.documentElement.getAttribute("data-theme"));
+bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);
+try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
+<main>
+<h1 id="static-array-recursive-explained">Static Array (Recursive), Explained</h1>
+<h2 id="in-one-sentence">In one sentence</h2>
+<p>A recursive array operation handles one element, or one half, and calls itself for the rest until a base case; it does the same work as the loop but keeps one stack frame per waiting call, so its extra space is the recursion depth: O(n) for linear passes and O(log n) for binary search.</p>
+<h2 id="the-picture">The picture</h2>
+<p><img alt="sum(0) waits for sum(1), which waits for sum(2) ... down to the base case sum(7) = 0" src="images/structure.png"></p>
+<p><em>sum(0) waits for sum(1), which waits for sum(2) ... down to the base case sum(7) = 0</em></p>
+<h2 id="the-everyday-idea">The everyday idea</h2>
+<p>Picture a queue of seven people, and you want the total of the money in their pockets. You ask the first person. They do not count everyone; they ask the person behind them "what is the total from you to the end?", and wait. That person asks the next, and waits too. The last person has nobody behind, so they answer straight away with their own amount: that is the base case. Then the answers travel back up the queue, each person adding their own amount before passing it on. While the question travels down, everyone is standing there waiting: seven people waiting is seven frames on the call stack.</p>
+<h2 id="the-5-acts">The 5 acts</h2>
+<h3 id="act-1-thinking-recursively">Act 1: Thinking recursively</h3>
+<p>The sum of the week can be defined in terms of a smaller sum: the sum from index i is <code>arr[i]</code> plus the sum from index i + 1. That definition needs a place to stop, the <strong>base case</strong>: when i reaches n there are no elements left, and their sum is 0. The demo prints each call as it happens: <code>sum(0) = 21 + sum(1)</code>, <code>sum(1) = 23 + sum(2)</code>, and so on until <code>sum(7) = 0</code>. Only then can the additions happen, from the bottom back up: 20 + 0, 22 + 20, and so on, to 154.</p>
+<p><img alt="Going down: each call handles one element and asks for the sum of the rest" src="images/act-1-1.png"></p>
+<p><strong>Going down: each call handles one element and asks for the sum of the rest</strong> Here are the calls going down. Sum of zero is twenty one, plus sum of one. But it cannot add yet. It must wait for sum of one. Sum of one waits for sum of two, and so on.</p>
+<p><img alt="The base case: sum(7) = 0, because no elements are left" src="images/act-1-2.png"></p>
+<p><strong>The base case: sum(7) = 0, because no elements are left</strong> At index seven there are no elements left. So sum of seven returns zero, without another call. That is the base case, and it is what stops the recursion. Now the answers travel back up, and each call adds its own element.</p>
+<p>What the demo printed:</p>
+<pre><code>sum(0) = 21 + sum(1)
+  sum(1) = 23 + sum(2) ... sum(6) = 20 + sum(7)
+    sum(7) = 0   &lt;- base case: no elements left
+sum() = 154, after 7 calls waiting on the stack at once</code></pre>
+<h3 id="act-2-the-call-stack">Act 2: The call stack</h3>
+<p>Every call that has not returned keeps a <strong>stack frame</strong>: its own <code>i</code> and its own place in the code. Traversal visits <code>arr[i]</code> and calls itself for i + 1, so when it reaches the end, 7 frames are on the stack: the <strong>recursion depth</strong> is 7, one frame per element. That is the memory cost of recursion: O(n) extra space, where the loop used O(1). <code>findMax</code> shows the other direction of work: its base case is the last element, which is its own maximum, and each call compares its element with the maximum of the rest <strong>as the calls return</strong>. It finds 25 C at index 3, with 6 comparisons at depth 6.</p>
+<p><img alt="Seven frames on the call stack, the newest on top" src="images/act-2-1.png"></p>
+<p><strong>Seven frames on the call stack, the newest on top</strong> Here is the call stack. The first call is at the bottom. Each new call is pushed on top. Seven calls, seven frames. When the top one returns, it is popped, and the one below continues.</p>
+<p>What the demo printed:</p>
+<pre><code>traverse: [21, 23, 19, 25, 24, 22, 20]
+call-stack depth 7: one frame per element, each waiting for the rest
+findMax = index 3 (25 C): depth 6, 6 comparisons on the way back up</code></pre>
+<h3 id="act-3-searching-recursively">Act 3: Searching recursively</h3>
+<p>Linear search written recursively: if the element at i is the key, return i; otherwise search from i + 1; if i reaches n, return -1. Finding 24 at index 4 takes 5 comparisons and 5 frames. Binary search is naturally recursive: compare with the middle element, then search only the half that can hold the key; an empty range, <code>low &gt; high</code>, is the base case. On the sorted week [19, 20, 21, 23, 24, 25, 26] it compares with 23, then 25, then 24: 3 comparisons, 3 frames. Binary search's depth is its number of comparisons, about log2(n).</p>
+<p><img alt="Recursive binary search for 24: search(0..6) at 23, search(4..6) at 25, search(4..4) finds it" src="images/act-3-1.png"></p>
+<p><strong>Recursive binary search for 24: search(0..6) at 23, search(4..6) at 25, search(4..4) finds it</strong> Binary search for twenty four. The first call looks at the middle, twenty three. Too small, so it calls itself on the right half. The second call looks at twenty five. Too big, so it calls itself on the left part. The third call finds twenty four. Three calls deep.</p>
+<p>What the demo printed:</p>
+<pre><code>linearSearch(24) = index 4: 5 comparisons, depth 5
+sorted [19, 20, 21, 23, 24, 25, 26]: binarySearch(24) = index 4, 3 comparisons, depth 3</code></pre>
+<h3 id="act-4-insertion-deletion-and-reversal-recursively">Act 4: Insertion, deletion and reversal, recursively</h3>
+<p>Shifting can be recursive too. <code>insertAt(2, 18)</code> calls <code>shiftRight(6, 2)</code>, which moves <code>arr[6]</code> one place right and calls <code>shiftRight(5, 2)</code>, and so on down to index 2; the base case is an index below the insertion position. Starting from the end keeps every element safe from being overwritten: 5 shifts at depth 5, and 18 is stored at index 2. <code>deleteAt(0)</code> calls <code>shiftLeft(0)</code>, moving each later element one place left: 7 shifts at depth 7. <code>reverse</code> swaps the two ends and calls itself on the part between them; with 7 elements it swaps 3 pairs, 3 frames deep, and the middle element stays where it is.</p>
+<p><img alt="insertAt(2, 18): shiftRight moved indexes 6 down to 2, one call each" src="images/act-4-1.png"></p>
+<p><strong>insertAt(2, 18): shiftRight moved indexes 6 down to 2, one call each</strong> Here is the array after the insertion. Eighteen, in purple, is at index two. The five elements after it, in amber, were each moved by one call of shift right. Five calls, five frames.</p>
+<p><img alt="reverse: swap the ends, then reverse the middle; the centre element stays" src="images/act-4-2.png"></p>
+<p><strong>reverse: swap the ends, then reverse the middle; the centre element stays</strong> Here is reverse. The first call swaps the two ends. The second call swaps the next pair in. The third call swaps the pair next to the middle. The middle element has nothing to swap with. That is the base case.</p>
+<p>What the demo printed:</p>
+<pre><code>insertAt(2, 18): 5 shifts, depth 5; [21, 23, 18, 19, 25, 24, 22, 20]
+deleteAt(0): 7 shifts, depth 7; [23, 18, 19, 25, 24, 22, 20]
+reverse: 3 swaps, depth 3; [20, 22, 24, 25, 19, 18, 23]</code></pre>
+<h3 id="act-5-the-limit-of-recursion">Act 5: The limit of recursion</h3>
+<p>The depth decides whether recursion is safe. On a sorted array of a million elements, recursive binary search needs 20 comparisons and 20 frames, because each call halves the range: O(log n) depth is always safe. Recursive linear search on the same array needs one frame per element, a million frames, and the call stack runs out first: Java throws a real <code>StackOverflowError</code>. The loop in the <code>static-array-v1</code> project searches the million with O(1) extra space and finishes. Java does not remove tail calls, so even a tail-recursive method keeps every frame. The rule: recurse when the depth is logarithmic; loop over long linear passes.</p>
+<p><img alt="Depth 20 against depth 1,000,000: the call stack holds the first, not the second" src="images/act-5-1.png"></p>
+<p><strong>Depth 20 against depth 1,000,000: the call stack holds the first, not the second</strong> Here are the two depths side by side. Binary search, twenty frames. Linear search, a million frames, far more than the call stack can hold. The work is similar in style. The depth is what matters.</p>
+<p>What the demo printed:</p>
+<pre><code>binarySearch on 1,000,000: 20 comparisons, depth 20: halving keeps the stack small
+linearSearch on 1,000,000: StackOverflowError, one frame per element
+the same loop in the static-array-v1 project needs O(1) extra space and finishes
+Java does not remove tail calls, so even tail-recursive code keeps every frame</code></pre>
+<h2 id="the-operations-in-code">The operations in code</h2>
+<h3 id="sum-the-simplest-recursion">Sum: the simplest recursion</h3>
+<pre><code>/** The sum: arr[i] plus the sum of the rest. O(n) time and stack. */
+public long sum() {
+    return sum(0);
+}
+
+private long sum(int i) {
+    if (i == n) {
+        return 0;                  // base case: the sum of no elements is 0
+    }
+    steps.enter();
+    steps.read();
+    long result = arr[i] + sum(i + 1);
+    steps.exit();
+    return result;
+}</code></pre>
+<p>The base case is <code>i == n</code>: the sum of no elements is 0. The recursive case adds <code>arr[i]</code> to the sum of the rest. The addition cannot happen until <code>sum(i + 1)</code> returns, so all seven calls wait on the stack together: depth 7, O(n) extra space, where the loop needed one variable.</p>
+<h3 id="traversal">Traversal</h3>
+<pre><code>/** Traversal: element i, then the rest from i + 1. O(n) time, O(n) stack. */
+public String traverse() {
+    StringBuilder s = new StringBuilder(&quot;[&quot;);
+    traverse(0, s);
+    return s.append(&#x27;]&#x27;).toString();
+}
+
+private void traverse(int i, StringBuilder s) {
+    if (i == n) {                  // base case: no elements left
+        return;
+    }
+    steps.enter();
+    steps.read();
+    if (i &gt; 0) {
+        s.append(&quot;, &quot;);
+    }
+    s.append(arr[i]);
+    traverse(i + 1, s);            // recursive case: the rest of the array
+    steps.exit();
+}</code></pre>
+<p>The same shape as sum: visit element i, then traverse the rest. The recursive call is the last statement (tail recursion), but Java still keeps every frame.</p>
+<h3 id="insertion-at-a-position">Insertion at a position</h3>
+<pre><code>/**
+ * Insertion at {@code pos}: shift arr[pos..n-1] right recursively, then store. The recursion
+ * starts at the last element, so each element is moved before its place is overwritten.
+ * O(n - pos) time and stack.
+ *
+ * @throws IllegalStateException &quot;overflow&quot; when the array is full
+ */
+public void insertAt(int pos, int value) {
+    if (isFull()) {
+        throw new IllegalStateException(&quot;overflow: the array is full (&quot; + arr.length + &quot; of &quot; + arr.length + &quot;)&quot;);
+    }
+    if (pos &lt; 0 || pos &gt; n) {
+        throw new IndexOutOfBoundsException(&quot;position &quot; + pos + &quot; outside 0..&quot; + n);
+    }
+    shiftRight(n - 1, pos);
+    arr[pos] = value;
+    steps.write();
+    n++;
+}
+
+private void shiftRight(int i, int pos) {
+    if (i &lt; pos) {                 // base case: every element from pos onwards has moved
+        return;
+    }
+    steps.enter();
+    arr[i + 1] = arr[i];
+    steps.shift();
+    shiftRight(i - 1, pos);
+    steps.exit();
+}</code></pre>
+<p><code>shiftRight(i, pos)</code> moves <code>arr[i]</code> one place right and then shifts the elements before it; it starts at the last element, <code>n - 1</code>, so every element moves before its old place is overwritten, just as the loop runs from the end. The base case is <code>i &lt; pos</code>: everything from <code>pos</code> onwards has moved. n - pos shifts, n - pos frames deep.</p>
+<h3 id="deletion-at-a-position">Deletion at a position</h3>
+<pre><code>/**
+ * Deletion at {@code pos}: shift arr[pos+1..n-1] left recursively. O(n - pos) time and stack.
+ *
+ * @return the deleted element
+ * @throws IllegalStateException &quot;underflow&quot; when the array is empty
+ */
+public int deleteAt(int pos) {
+    if (isEmpty()) {
+        throw new IllegalStateException(&quot;underflow: the array is empty&quot;);
+    }
+    checkIndex(pos);
+    int deleted = arr[pos];
+    shiftLeft(pos);
+    n--;
+    return deleted;
+}
+
+private void shiftLeft(int i) {
+    if (i &gt;= n - 1) {              // base case: reached the last element
+        return;
+    }
+    steps.enter();
+    arr[i] = arr[i + 1];
+    steps.shift();
+    shiftLeft(i + 1);
+    steps.exit();
+}</code></pre>
+<p>The mirror image: <code>shiftLeft(i)</code> moves <code>arr[i + 1]</code> into <code>arr[i]</code> and recurses on <code>i + 1</code>, stopping at the last element.</p>
+<h3 id="linear-search">Linear search</h3>
+<pre><code>/** Linear search: is the key at i? If not, search from i + 1. O(n) time, O(n) stack. */
+public int linearSearch(int key) {
+    return linearSearch(key, 0);
+}
+
+private int linearSearch(int key, int i) {
+    if (i == n) {
+        return -1;                 // base case: searched everything
+    }
+    steps.enter();
+    steps.compare();
+    int result = arr[i] == key ? i : linearSearch(key, i + 1);
+    steps.exit();
+    return result;
+}</code></pre>
+<p>Two base cases: <code>i == n</code> (searched everything, return -1), and a match (return i). Otherwise search from i + 1. Finding 24 at index 4 takes 5 calls; searching a million elements needs a million frames, and overflows.</p>
+<h3 id="binary-search">Binary search</h3>
+<pre><code>/** Binary search on a sorted array: search only the half that can hold the key. O(log n) time and stack. */
+public int binarySearch(int key) {
+    return binarySearch(key, 0, n - 1);
+}
+
+private int binarySearch(int key, int low, int high) {
+    if (low &gt; high) {
+        return -1;                 // base case: the range is empty
+    }
+    steps.enter();
+    int mid = low + (high - low) / 2;
+    steps.compare();
+    int result;
+    if (arr[mid] == key) {
+        result = mid;
+    } else if (arr[mid] &lt; key) {
+        result = binarySearch(key, mid + 1, high);
+    } else {
+        result = binarySearch(key, low, mid - 1);
+    }
+    steps.exit();
+    return result;
+}</code></pre>
+<p>The base case is an empty range, <code>low &gt; high</code>. Each call compares with the middle and calls itself on one half only, so the depth is at most about log2(n) + 1: 20 for a million elements. This is the recursion that is always safe to use.</p>
+<h3 id="find-maximum">Find maximum</h3>
+<pre><code>/** The index of the largest element: the larger of arr[i] and the largest of the rest. O(n) time and stack. */
+public int findMax() {
+    return n == 0 ? -1 : findMax(0);
+}
+
+private int findMax(int i) {
+    if (i == n - 1) {
+        return i;                  // base case: one element is its own maximum
+    }
+    steps.enter();
+    int restMax = findMax(i + 1);
+    steps.compare();
+    int result = arr[i] &gt;= arr[restMax] ? i : restMax;
+    steps.exit();
+    return result;
+}</code></pre>
+<p>The base case is the last element, which is its own maximum. Every other call first finds the maximum of the rest, then compares it with its own element on the way back up, so the comparisons happen as the calls return.</p>
+<h3 id="reversal">Reversal</h3>
+<pre><code>/** Reverses in place: swap the two ends, then reverse what is between them. O(n) time, O(n / 2) stack. */
+public void reverse() {
+    reverse(0, n - 1);
+}
+
+private void reverse(int i, int j) {
+    if (i &gt;= j) {
+        return;                    // base case: zero or one element in the middle
+    }
+    steps.enter();
+    int t = arr[i];
+    arr[i] = arr[j];
+    arr[j] = t;
+    steps.swap();
+    reverse(i + 1, j - 1);
+    steps.exit();
+}</code></pre>
+<p>Swap the two ends, then reverse the part between them. The base case is <code>i &gt;= j</code>: zero or one element left in the middle. n / 2 swaps, n / 2 frames.</p>
+<h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space (call stack)</th><th>Same operation as a loop</th><th>Steps counted in the demo</th></tr></thead><tbody><tr><td>Traverse</td><td>Visit arr[i], then traverse from i + 1</td><td>O(n) / O(n) / O(n)</td><td>O(n): depth n</td><td>O(1)</td><td>7 reads, depth 7</td></tr><tr><td>Access <code>get(i)</code></td><td>Return arr[i], by address calculation (not recursive)</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>O(1)</td><td>1 step</td></tr><tr><td>Update <code>update(i, x)</code></td><td>Replace arr[i] (not recursive)</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>O(1)</td><td>1 step</td></tr><tr><td>Insert <code>insertAt(pos, x)</code></td><td>shiftRight from the last element down to pos, then store x</td><td>O(1) at the end / O(n) / O(n) at the front</td><td>O(n - pos)</td><td>O(1)</td><td>5 shifts at depth 5 to insert at index 2 of 7</td></tr><tr><td>Delete <code>deleteAt(pos)</code></td><td>shiftLeft from pos up to the end</td><td>O(1) at the end / O(n) / O(n) at the front</td><td>O(n - pos)</td><td>O(1)</td><td>7 shifts at depth 7 to delete index 0 of 8</td></tr><tr><td>Linear search</td><td>Is the key at i? If not, search from i + 1</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>5 comparisons at depth 5 to find 24</td></tr><tr><td>Binary search (sorted)</td><td>Compare with the middle, search one half</td><td>O(1) / O(log n) / O(log n)</td><td>O(log n)</td><td>O(1)</td><td>3 comparisons at depth 3; 20 at depth 20 on 1,000,000</td></tr><tr><td>Find maximum</td><td>The larger of arr[i] and the maximum of the rest</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>6 comparisons at depth 6</td></tr><tr><td>Sum</td><td>arr[i] plus the sum of the rest; 0 when none are left</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>154 at depth 7</td></tr><tr><td>Reverse</td><td>Swap the two ends, reverse what is between them</td><td>O(n) / O(n) / O(n)</td><td>O(n / 2) = O(n)</td><td>O(1)</td><td>3 swaps at depth 3</td></tr></tbody></table>
+<h2 id="compared-with-related-structures">Compared with related structures</h2>
+<p>The recursive array against the same array written with loops (the <code>static-array-v1</code> project), and against the related structures (n elements):</p>
+<table><thead><tr><th>Operation</th><th>Recursive static array</th><th>Iterative static array</th><th>Singly linked list</th></tr></thead><tbody><tr><td>Access element i</td><td>O(1) time, O(1) space</td><td>O(1) time, O(1) space</td><td>O(n) time</td></tr><tr><td>Traverse, sum, maximum</td><td>O(n) time, O(n) stack</td><td>O(n) time, O(1) space</td><td>O(n) time</td></tr><tr><td>Linear search</td><td>O(n) time, O(n) stack</td><td>O(n) time, O(1) space</td><td>O(n) time</td></tr><tr><td>Binary search (sorted)</td><td>O(log n) time, O(log n) stack</td><td>O(log n) time, O(1) space</td><td>not possible: no middle to jump to</td></tr><tr><td>Insert or delete at the front</td><td>O(n) shifts, O(n) stack</td><td>O(n) shifts, O(1) space</td><td>O(1)</td></tr><tr><td>A million elements</td><td>linear recursion: StackOverflowError</td><td>fine</td><td>fine with loops</td></tr><tr><td>Code</td><td>matches the textbook definition</td><td>slightly longer, no stack cost</td><td></td></tr></tbody></table>
+<h2 id="the-verdict">The verdict</h2>
+<p>Learn recursion here, where it is easiest to trace, because trees, graphs and divide-and-conquer algorithms depend on it. In real code on arrays, use recursion when the depth is logarithmic, as in binary search, and loops for linear passes, which in Java would overflow the stack on large inputs.</p>
+<h2 id="how-to-recognise-it-in-code-you-did-not-write">How to recognise it in code you did not write</h2>
+<ul><li>A method that calls itself with <code>i + 1</code>, or with <code>low</code> and <code>high</code> for half the range.</li><li>An <code>if</code> at the top returning without a call: the base case.</li><li>A public method with fewer parameters that starts the recursion, such as <code>sum()</code> calling <code>sum(0)</code>.</li></ul>
+<h2 id="where-you-have-already-met-this">Where you have already met this</h2>
+<ul><li>The definition of factorial: n! = n x (n - 1)!, with 0! = 1 as the base case.</li><li>Any <code>StackOverflowError</code> from a method that called itself with no base case.</li><li>Merge sort and quicksort, which recurse on halves of an array.</li></ul>
+</main>
+<footer>Generated from <code>static-array-v2-explained.md</code>; edit the Markdown, not this file.</footer>
+</body>
+</html>

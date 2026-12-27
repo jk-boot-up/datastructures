@@ -1,0 +1,158 @@
+/** The doubly linked list's operations: every insertion and deletion goes through two small helpers. */
+#include "doubly_linked_list.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+void create(DoublyLinkedList *list) {
+    list->head = list->tail = NULL;
+}
+
+/** Links a new node between two neighbours; NULL on a side means that end of the list. O(1). */
+static Status insert_between(DoublyLinkedList *list, struct node *before, struct node *after, const char *value) {
+    struct node *node = malloc(sizeof *node);
+    if (node == NULL) {
+        return STATUS_NO_MEMORY;
+    }
+    node->data = value;
+    node->prev = before;
+    node->next = after;
+    if (before == NULL) {
+        list->head = node;
+    } else {
+        before->next = node;
+    }
+    if (after == NULL) {
+        list->tail = node;
+    } else {
+        after->prev = node;
+    }
+    return STATUS_OK;
+}
+
+/** Makes a node's neighbours point past it, then frees it. O(1): both neighbours are known. */
+static Status unlink_node(DoublyLinkedList *list, struct node *node, const char **value) {
+    if (node == NULL) {
+        return STATUS_UNDERFLOW;
+    }
+    if (node->prev == NULL) {
+        list->head = node->next;
+    } else {
+        node->prev->next = node->next;
+    }
+    if (node->next == NULL) {
+        list->tail = node->prev;
+    } else {
+        node->next->prev = node->prev;
+    }
+    *value = node->data;
+    free(node);
+    return STATUS_OK;
+}
+
+/** Frees every node. A loop in every version: a list too long for recursion must still be freed. */
+void destroy(DoublyLinkedList *list) {
+    const char *value;
+    while (delete_at_beginning(list, &value) == STATUS_OK) {
+    }
+}
+
+/** Count: visits every node once. O(n). */
+int count(const DoublyLinkedList *list) {
+    int n = 0;
+    for (const struct node *node = list->head; node != NULL; node = node->next) {
+        n++;
+    }
+    return n;
+}
+
+/** Insertion at the beginning. O(1) in every case. */
+Status insert_at_beginning(DoublyLinkedList *list, const char *value) {
+    return insert_between(list, NULL, list->head, value);
+}
+
+/** Insertion at the end: tail is already known, so there is no walk. O(1) in every case. */
+Status insert_at_end(DoublyLinkedList *list, const char *value) {
+    return insert_between(list, list->tail, NULL, value);
+}
+
+/** Insertion at a position (0 is the beginning). Best O(1), average and worst O(n). */
+Status insert_at_position(DoublyLinkedList *list, int pos, const char *value) {
+    if (pos < 0) {
+        return STATUS_OUT_OF_RANGE;
+    }
+    struct node *before = NULL;
+    struct node *after = list->head;
+    for (int i = 0; i < pos; i++) {
+        if (after == NULL) {
+            return STATUS_OUT_OF_RANGE;
+        }
+        before = after;
+        after = after->next;
+    }
+    return insert_between(list, before, after, value);
+}
+
+/** Deletion at the beginning. O(1) in every case. */
+Status delete_at_beginning(DoublyLinkedList *list, const char **value) {
+    return unlink_node(list, list->head, value);
+}
+
+/** Deletion at the end: tail->prev is the new tail, with no walk. O(1) in every case. */
+Status delete_at_end(DoublyLinkedList *list, const char **value) {
+    return unlink_node(list, list->tail, value);
+}
+
+/** The first node from here on whose element equals key, or NULL; *pos gains the nodes passed. */
+static struct node *find(struct node *node, const char *key, int *pos) {
+    while (node != NULL && strcmp(node->data, key) != 0) {
+        node = node->next;
+        (*pos)++;
+    }
+    return node;
+}
+
+/** Deletes the first element equal to key. Best O(1), average and worst O(n). */
+Status delete_by_key(DoublyLinkedList *list, const char *key) {
+    int pos = 0;
+    const char *value;
+    struct node *node = find(list->head, key, &pos);
+    return node == NULL ? STATUS_NOT_FOUND : unlink_node(list, node, &value);
+}
+
+/** Search: the position of the first element equal to key, or -1. Best O(1), average and worst O(n). */
+int search(const DoublyLinkedList *list, const char *key) {
+    int pos = 0;
+    return find(list->head, key, &pos) == NULL ? -1 : pos;
+}
+
+/** Reverse: each node's two pointers change places, and so do head and tail. O(n). */
+void reverse(DoublyLinkedList *list) {
+    for (struct node *node = list->head; node != NULL; node = node->prev) {     /* prev is now the old next */
+        struct node *t = node->next;
+        node->next = node->prev;
+        node->prev = t;
+    }
+    struct node *t = list->head;
+    list->head = list->tail;
+    list->tail = t;
+}
+
+/** Display from head to tail. O(n). */
+void display(const DoublyLinkedList *list) {
+    printf("NULL");
+    for (const struct node *node = list->head; node != NULL; node = node->next) {
+        printf(node->prev == NULL ? " <- " : " <-> ");
+        printf("%s", node->data);
+    }
+    printf(" -> NULL");
+}
+
+/** Display from tail to head, along the prev pointers. O(n). */
+void display_backward(const DoublyLinkedList *list) {
+    for (const struct node *node = list->tail; node != NULL; node = node->prev) {
+        printf("%s", node->next == NULL ? "" : ", ");
+        printf("%s", node->data);
+    }
+}

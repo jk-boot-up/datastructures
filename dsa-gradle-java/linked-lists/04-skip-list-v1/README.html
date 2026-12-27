@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skip List</title>
+<style>
+:root,[data-theme=light]{color-scheme:light;--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--card:#fff;--line:#d5dbe5;
+--accent:#6d28d9;--code:#f1f5f9;--link:#1d4ed8}
+[data-theme=dim]{color-scheme:dark;--bg:#1f2430;--fg:#d8dee9;--muted:#a3acbf;--card:#2a3140;--line:#3d4659;
+--accent:#b4a4f5;--code:#262c39;--link:#8cb4ff}
+[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--fg:#e2e8f0;--muted:#94a3b8;--card:#1e293b;--line:#334155;
+--accent:#a78bfa;--code:#020617;--link:#93c5fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:1.45rem;margin:1.8em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:1.4em 0 .4em}
+a{color:var(--link)}
+p,ul,ol{margin:.6em 0}
+li{margin:.25em 0}
+strong{color:var(--fg)}
+code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:.86rem}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0f172a}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+footer{max-width:920px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.85rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6em 1em;margin:1em 0}
+summary{cursor:pointer;font-weight:700}
+.themes{position:fixed;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);
+border-radius:999px;background:var(--card);font-size:.8rem;z-index:10}
+.themes button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit}
+.themes button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+@media print{.themes{display:none}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("md-theme")}catch(e){}
+if(t!=="light"&&t!=="dim"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();</script>
+</head>
+<body>
+<div class="themes" role="group" aria-label="Theme">
+<button type="button" data-t="light">Light</button><button type="button" data-t="dim">Dim</button><button type="button" data-t="dark">Dark</button>
+</div>
+<script>(function(){var bs=document.querySelectorAll(".themes button");
+function show(t){document.documentElement.setAttribute("data-theme",t);
+bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")})}
+show(document.documentElement.getAttribute("data-theme"));
+bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);
+try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
+<main>
+<h1 id="skip-list">Skip List</h1>
+<p><strong>A skip list adds express levels on top of a sorted linked list, chosen by tossing coins, so a search rides the express as far as it can and then changes down: about log2(n) hops instead of n, on average.</strong></p>
+<p><img alt="level 1 calls at every station; each level above skips more of them" src="docs/images/structure.png"></p>
+<p><em>level 1 calls at every station; each level above skips more of them</em></p>
+<p>A <strong>skip list</strong> is a sorted linked list with express lanes. Every value sits on the bottom level, in order, exactly as in a sorted linked list. Some values also stand on level 2, which skips over the ones in between; fewer stand on level 3, and so on. A search starts on the highest level, goes as far as it can without passing the value it wants, then drops down a level and carries on. Which values get the higher levels is decided by tossing a coin, so on average each level has half the values of the one below, and a search takes about log2(n) hops instead of n. It is built by hand here, as in C: each node is a key, a value, and an array of forward arrows, one per level.</p>
+<blockquote>New to data structures? Read <a href="../../START-HERE.html">Start here</a> first: it explains memory, references and counting steps in ten minutes.</blockquote>
+<h2 id="the-everyday-idea">The everyday idea</h2>
+<p>Think of a railway line with two kinds of train. The stopping train calls at every station; the express calls only at a few big ones. To get to a small station near the end of the line, you ride the express as far as it goes without overshooting, then change to the stopping train for the last few stops. A skip list has several express services, each skipping more stations than the one below, and a search changes down, level by level, until it arrives.</p>
+<h2 id="the-worked-example-a-train-line-with-stopping-and-express-services">The worked example: A train line with stopping and express services</h2>
+<p>A railway line has sixteen stations, from Ashford at kilometre 3 to Pinner at kilometre 71, kept in order of distance. Passengers ask for stations by kilometre marker. The demo first runs a stopping service only, then adds express levels, finds Marden at kilometre 57, adds a new station, Quarry, and removes Hailey, then shows what an unlucky coin does, and measures a line of a thousand stations.</p>
+<h2 id="why-it-exists">Why it exists</h2>
+<p>A sorted array can be searched quickly by halving, but inserting into it moves everything after the new value. A sorted linked list inserts cheaply, but cannot be halved: there is no middle to jump to, so finding a value means walking from the start, thirteen hops to reach the thirteenth station and five hundred on average in a list of a thousand. A skip list keeps the linked list's cheap inserts and adds express arrows that make searching about as fast as halving: under ten hops on average for a thousand.</p>
+<h2 id="new-words">New words</h2>
+<table><thead><tr><th>Word</th><th>What it means here</th></tr></thead><tbody><tr><td><strong>level</strong></td><td>One lane of arrows. Level 1 links every station; each higher level links only some, skipping the rest.</td></tr><tr><td><strong>height</strong></td><td>How many levels a station stands on: how many forward arrows its node has.</td></tr><tr><td><strong>head</strong></td><td>A dummy station at the start that stands on every level, so every search has somewhere to begin.</td></tr><tr><td><strong>coin toss</strong></td><td>How a new station's height is chosen: one level, plus one more for every head in a row.</td></tr><tr><td><strong>hop</strong></td><td>Following one arrow, on any level. The demo counts them.</td></tr><tr><td><strong>expected (on average)</strong></td><td>What happens averaged over the coin tosses. A skip list is fast on average, not in every case.</td></tr></tbody></table>
+<h2 id="what-you-will-see-act-by-act">What you will see, act by act</h2>
+<p>Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:</p>
+<pre><code>./gradlew run</code></pre>
+<table><thead><tr><th>Act</th><th>What it shows</th></tr></thead><tbody><tr><td>1. A stopping service only</td><td>Sixteen stations in order, every train calls at every one: finding Marden takes 13 hops, one station at a time.</td></tr><tr><td>2. Express lanes</td><td>Every 2nd station on level 2, every 4th on level 3, every 8th on level 4: 30 arrows for 16 stations.</td></tr><tr><td>3. Ride the express, then change</td><td>Marden in 3 hops; km 60 is not there after 4; Quarry is added with height 1 and 2 arrows; Hailey is removed from all 4 levels.</td></tr><tr><td>4. An unlucky coin</td><td>With a coin that always lands tails, every station stays on level 1: finding Marden takes 13 hops again.</td></tr><tr><td>5. The bill, at a thousand stations</td><td>1,000 stations with a fair coin: 11 levels, 9.7 hops per search on average (the stopping service: 500.5), for 2,031 arrows.</td></tr></tbody></table>
+<p>Each act is drawn step by step in <a href="docs/skip-list-v1-explained.html">the explained walkthrough</a> and in <a href="docs/animation.html">the animation</a>.</p>
+<h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
+<p>A step here means one look at, or one change to, one element. Counting steps is how we say fast or slow without a stopwatch; the last column gives the usual short name for that cost.</p>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Steps it takes</th><th>Name for that cost</th></tr></thead><tbody><tr><td>Search</td><td>Ride each level as far as possible without passing, then drop a level</td><td>3 hops for Marden (13 on the stopping line); 9.7 on average at 1,000 stations</td><td>O(log n) expected</td></tr><tr><td>Insert</td><td>Search for the spot, toss coins for the height, link in on each level</td><td>The search, plus 2 arrows per level</td><td>O(log n) expected</td></tr><tr><td>Remove</td><td>Search for it, then unlink it from every level it stands on</td><td>The search, plus 1 arrow per level: 4 for Hailey</td><td>O(log n) expected</td></tr><tr><td>Walk in order</td><td>Follow the level 1 arrows from the head</td><td>One hop per station</td><td>O(n), linear</td></tr><tr><td>Worst case (unlucky coins)</td><td>Every station stays on level 1: a plain sorted list</td><td>13 hops for Marden again</td><td>O(n)</td></tr></tbody></table>
+<h2 id="the-code">The code</h2>
+<pre><code>src/main/java/com/jk/explore/skiplist/
+├── Coin.java          A coin to toss when deciding how tall a new station is: heads, go up a level; tails, stop
+├── Lines.java         The demo&#x27;s printed lines, kept in one {@code StringBuilder} so the tests can check them
+├── SkipList.java      A sorted linked list with express lanes: extra levels of arrows that skip over many stations at once
+├── SkipListDemo.java  Tells the story of the skip list in five acts, printing the real step counts
+└── StepCounter.java   Counts the steps a skip list takes: hops (following one arrow, on any level) and link changes (pointing one arrow somewhere new)</code></pre>
+<h2 id="test">Test</h2>
+<pre><code>./gradlew test</code></pre>
+<p>21 tests in <code>DemoRunsTest</code>, <code>SkipListTest</code>. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table><thead><tr><th>The mistake</th><th>What goes wrong</th><th>The fix</th></tr></thead><tbody><tr><td>Forgetting to record the last station before the target on every level</td><td>Insert links the new station in on level 1 but not on the express levels, or links it in the wrong place.</td><td>Keep a <code>before</code> array: while searching, store the last station visited on each level, then link in on each.</td></tr><tr><td>Linking the arrows in the wrong order</td><td>As in any linked list, pointing the station before at the new one first loses the rest of that level.</td><td>On each level, first <code>box.next[l] = before[l].next[l]</code>, then <code>before[l].next[l] = box</code>.</td></tr><tr><td>Using the same random generator without a seed in tests</td><td>The heights change every run, so step counts change and tests fail at random.</td><td>Seed the coin in tests and demos, as <code>Coin.seeded(2026)</code> does.</td></tr><tr><td>Letting the height grow without limit</td><td>A long run of heads makes a very tall station and a head with thousands of levels.</td><td>Cap the height (<code>MAX_LEVEL</code>), about log2 of the largest size you expect.</td></tr></tbody></table>
+<h2 id="try-it-yourself">Try it yourself</h2>
+<ol><li><strong>Easy.</strong> With the regular line of act two, which stations does a search for Kelby (km 48) visit, and how many hops does it take?</li><li><strong>Medium.</strong> Add <code>String firstAtOrAfter(int km)</code>, which returns the name of the first station at or beyond <code>km</code> (or null). Why does it need hardly any new code?</li><li><strong>Harder.</strong> Each station is on level 2 with probability 1/2, level 3 with 1/4, and so on. Show that the expected total number of arrows is about 2n, and explain why a search visits about 2 stations per level.</li></ol>
+<p>The answers are in <a href="docs/exercises.html">docs/exercises.md</a>, below the questions, so they are not given away.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<ul><li>You need values kept in order, with fast search, insert and delete, and simple code.</li><li>You want ordered data that many threads can change at once (the JDK's concurrent skip lists).</li><li>You want the speed of a balanced tree without writing rotations.</li></ul>
+<h2 id="when-not-to">When not to</h2>
+<ul><li>You need a guaranteed worst case: a skip list is fast on average, and bad luck makes it slow.</li><li>Memory is tight: the express arrows cost about one extra arrow per value.</li><li>The data never changes: a sorted array searched by halving is smaller and just as fast.</li></ul>
+<h2 id="where-you-have-already-met-this">Where you have already met this</h2>
+<ul><li>Stopping and express trains; lifts that serve only some floors; skimming a book by chapter, then page, then line.</li><li><code>java.util.concurrent.ConcurrentSkipListMap</code> and <code>ConcurrentSkipListSet</code>.</li><li>Redis sorted sets use a skip list inside.</li></ul>
+<h2 id="technologies-and-versions">Technologies and versions</h2>
+<table><thead><tr><th>Technology</th><th>Version</th><th>Used for</th></tr></thead><tbody><tr><td>Java</td><td>25</td><td>the code (toolchain set in <code>build.gradle</code>; Gradle fetches JDK 25 if it is missing)</td></tr><tr><td>Gradle</td><td>9.8.0 (wrapper)</td><td>build and run, nothing to install</td></tr><tr><td>JUnit</td><td>6.1.3</td><td>the tests</td></tr><tr><td>videokit</td><td>course tool</td><td>the narrated video and animation: Piper <code>en_US-amy-medium</code>, speed 0.8, longer pauses (the <code>amy-slow</code> voice)</td></tr></tbody></table>
+<h2 id="learning-material">Learning material</h2>
+<table><thead><tr><th>Document</th><th>What it is for</th></tr></thead><tbody><tr><td><a href="../../START-HERE.html">Start here</a></td><td>the ideas every project relies on</td></tr><tr><td><a href="docs/problem-statement.html">Problem statement</a></td><td>the situation and what the project must show</td></tr><tr><td><a href="docs/prerequisites.html">Prerequisites</a></td><td>what you need to know first</td></tr><tr><td><a href="docs/skip-list-v1-explained.html">Skip List, explained</a></td><td>every act, picture by picture</td></tr><tr><td><a href="docs/animation.html">Animated walkthrough</a></td><td>the structure changing step by step, narrated</td></tr><tr><td><a href="docs/cheat-sheet.html">Cheat sheet</a></td><td>the whole structure on one page</td></tr><tr><td><a href="docs/exercises.html">Exercises and answers</a></td><td>practice, easy to harder</td></tr><tr><td><a href="docs/session.html">Session guide</a></td><td>a one-hour lesson</td></tr><tr><td><a href="docs/spec.html">Specification</a></td><td>what this project must be true of</td></tr></tbody></table>
+<h3 id="how-the-pieces-fit">How the pieces fit</h3>
+<p>The skip list keeps a head on every level; each station node has one forward arrow per level it stands on; a coin decides heights.</p>
+<p><img alt="Skip List: the pieces" src="docs/images/architecture-diagram.png"></p>
+<h3 id="the-classes">The classes</h3>
+<p><code>SkipList</code> and its nested <code>Node</code>; <code>Coin</code> for heights; <code>StepCounter</code> for hops and arrows; <code>Lines</code> for the demo's output.</p>
+<p><img alt="Skip List: the classes" src="docs/images/class-diagram.png"></p>
+<h3 id="how-the-data-moves">How the data moves</h3>
+<p>Ride the current level while the next station is before the target; when it would overshoot, drop a level.</p>
+<p><img alt="Skip List: one search" src="docs/images/data-flow-diagram.png"></p>
+<h3 id="who-calls-whom-in-order">Who calls whom, in order</h3>
+<p>Three hops on the regular line: level 4, level 3, then level 1.</p>
+<p><img alt="Skip List: find(57)" src="docs/images/sequence-diagram.png"></p>
+<h3 id="video">Video</h3>
+<p><code>video/skip-list-v1-explained.mp4</code> (with <code>.m4a</code> audio and <code>.srt</code> subtitles) is built by <code>video/build_video.sh</code>. Rendered media is not committed.</p>
+<h2 id="where-this-sits">Where this sits</h2>
+<p>Part of the <a href="../../index.html">data structures course</a>, in <em>specialised</em>.</p>
+</main>
+<footer>Generated from <code>README.md</code>; edit the Markdown, not this file.</footer>
+</body>
+</html>

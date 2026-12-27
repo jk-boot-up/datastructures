@@ -2,7 +2,7 @@
 
 A teaching course: every classic data structure as its own small C17 project with a
 Makefile, built from scratch, explained for beginners, with a narrated video and an
-interactive animation. It is the C edition of the Java course in `../gradle-java`, with the
+interactive animation. It is the C edition of the Java course in `../dsa-gradle-java`, with the
 same catalogue, the same teaching standard and the same variants, and everything lives inside
 this folder.
 
@@ -12,13 +12,14 @@ regenerated every time a project is built.
 ## 1. What each project contains
 
 Every data structure is one self-contained C project in its own folder,
-`<category>/<slug>/`. None of them depends on another, and none uses code from elsewhere in
+`<category>/<number>-<slug>/`, as in `arrays/01-static-array-v1/`: the number is the structure's place in its category's
+learning order. None of them depends on another, and none uses code from elsewhere in
 the repository: every implementation is written fresh.
 
 | Part | What it is |
 | --- | --- |
 | `src/<module>.h`, `src/<module>.c` | The data structure, implemented from scratch in plain C17 (iteratively or recursively, for one element type or for any type through `void *`): pure textbook code, with nothing added for measuring |
-| `src/demo.c` | The demo: a `main` that tells the five acts with `printf` |
+| `src/demo.c` | The demo: a `main` that tells one connected story with `printf`, ending with the best, average and worst case |
 | `tests/` | The tests, on a hand-written harness (`tests/check.h`): the operations and the edge cases (empty, one element, full, duplicates); and `expected-output.txt`, the demo's exact output, which `make test` compares with what the demo prints |
 | `Makefile` | `make run` and `make test`, with `cc -std=c17 -Wall -Wextra -Wpedantic -Werror -O0 -g` |
 | `ds.toml` | Everything that is not C: the story, the acts, the diagrams, the video scenes |
@@ -26,7 +27,10 @@ the repository: every implementation is written fresh.
 | `docs/` | The explained walkthrough, problem statement, prerequisites, a one-hour session plan, architecture, type, data-flow and sequence diagrams (PNG, never Mermaid), `animation.html`, `thumbnail.png` and `youtube.md` |
 | `video/` | `scenes.py` (narration and slides) and `videokit.toml`; the rendered video, audio and subtitles are not committed |
 
-### The five acts of every demo
+### What every story covers
+
+One connected real-world story, never numbered demos or acts, and no version numbers in anything printed or
+spoken. The array projects built before this rule still use five acts until they are rebuilt. The story covers:
 
 1. **The problem**: the example without this data structure, and what goes wrong (too slow, too much memory, wrong answer).
 2. **The structure**: how it is laid out in memory, drawn and printed.
@@ -61,10 +65,11 @@ end of an array, forgetting the terminating `'\0'`, and a pointer that was never
   taken with `malloc` and given back with `free`, and every project frees everything it takes;
   errors are reported by return values (overflow, underflow, out of range), not by printing.
 - **Separate projects for each version**, in this order, exactly as in the Java course:
-  1. `<slug>`: iterative, one concrete element type (`int` or a `char` string);
-  2. `<slug>-recursive`: the same operations written recursively, wherever recursion is natural;
-  3. `<slug>-generic`: iterative, holding any type through `void *` (section 6);
-  4. `<slug>-generic-recursive`: generic and recursive.
+  1. `<slug>-v1`: iterative, one concrete element type (`int` or a `char` string);
+  2. `<slug>-v2`: the same operations written recursively, wherever recursion is natural;
+  3. `<slug>-v3`: iterative, holding any type through `void *` (section 6);
+  4. `<slug>-v4`: generic and recursive.
+  A structure without a recursive or generic version has fewer, and one with a single version has no suffix.
   Each recursive project explains the call stack, measures the recursion depth of every
   operation, and ends a deep enough recursion in a real stack overflow. C cannot catch one, so
   the demo runs that recursion in a child process (`fork`) and reports how the child ended
@@ -134,8 +139,8 @@ Each has the worked example that explains it best.
 | ---: | --- | --- |
 | 7 | Stack | A text editor's undo, and a browser's back button |
 | 8 | Queue | Documents waiting at an office printer |
-| 9 | Deque | A hospital waiting room where urgent cases join at the front |
-| 10 | Circular buffer | A dashcam that keeps only the last minute of footage |
+| 9 | Circular buffer | A dashcam that keeps only the last minute of footage |
+| 10 | Deque | A hospital waiting room where urgent cases join at the front |
 
 ### 5.4 Hashing — `hashing/`
 
@@ -175,11 +180,11 @@ Each has the worked example that explains it best.
 | ---: | --- | --- |
 | 33 | Binary heap | A hospital emergency department: the most urgent first |
 | 34 | d-ary heap | The same triage, with fewer levels to climb |
-| 35 | Leftist heap | Merging two hospitals' waiting lists |
-| 36 | Pairing heap | A fast, simple mergeable waiting list |
-| 37 | Binomial heap | Merging tournaments of players in logarithmic time |
-| 38 | Fibonacci heap | A sat-nav improving its best-known times as roads are checked |
-| 39 | Indexed priority queue | An airport board where a flight's delay changes its place |
+| 35 | Indexed priority queue | An airport board where a flight's delay changes its place |
+| 36 | Leftist heap | Merging two hospitals' waiting lists |
+| 37 | Pairing heap | A fast, simple mergeable waiting list |
+| 38 | Binomial heap | Merging tournaments of players in logarithmic time |
+| 39 | Fibonacci heap | A sat-nav improving its best-known times as roads are checked |
 
 ### 5.7 Graphs — `graphs/`
 
@@ -219,7 +224,7 @@ Each has the worked example that explains it best.
 ## 6. Generic versions (40 of the 54, and 27 of those also recursive)
 
 Every plain project is written for one concrete element type (`int` or a `char` string). Its
-`-generic` sibling holds any type the way C textbooks and the C standard library do it, as
+generic version holds any type the way C textbooks and the C standard library do it, as
 `qsort` and `bsearch` do:
 
 - elements are stored as `void *` or as raw bytes, with an **element size** given when the
@@ -247,5 +252,4 @@ standard library does offer.
 2. **Then one project at a time**, in catalogue order, each structure's plain project followed
    by its recursive, generic and generic recursive siblings: write the C and the tests, write
    `ds.toml`, run `tools/dskit/dskit.sh build <slug>`, check the output, and update the index.
-3. **Batches**: the first ten projects are built, then the work pauses for review before the
-   next batch.
+3. **Code first**: the code of every project is written before any more documents, animations or videos.

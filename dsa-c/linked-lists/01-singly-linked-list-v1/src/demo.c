@@ -1,0 +1,86 @@
+/** Follows a treasure hunt: each clue says where the next one is, and the organiser changes the route. */
+#include <stdio.h>
+
+#include "costs.h"
+#include "singly_linked_list.h"
+
+static const char OAK[] = "oak", BRIDGE[] = "bridge", BARN[] = "barn", GATE[] = "gate", WELL[] = "well", POND[] = "pond";
+
+static void print_clue(const char *clue) {
+    printf("%s", clue);
+}
+
+static void show(const char *label, const struct node *head) {
+    printf("  %s", label);
+    display(head);
+    printf("\n");
+}
+
+int main(void) {
+    printf("A route that keeps changing\n");
+    printf("  the clues are at the oak, the bridge and the barn, in that order\n");
+    printf("  in an array, a new first clue shifts all 3; in a route of 1,000 clues, all 1,000\n");
+
+    printf("\nEach clue points at the next\n");
+    struct node *hunt = NULL;
+    insert_at_end(&hunt, OAK);
+    insert_at_end(&hunt, BRIDGE);
+    insert_at_end(&hunt, BARN);
+    show("", hunt);
+    printf("  the list is only the pointer head, to ");
+    print_clue(hunt->data);
+    printf("\n  count = %d: %s\n", count(hunt), "walk from head until next is NULL");
+
+    printf("\nA new place to start\n");
+    insert_at_beginning(&hunt, GATE);
+    show("the gate goes first, 2 pointers set and nothing shifted: ", hunt);
+    insert_at_position(&hunt, 2, WELL);
+    show("the well goes in at position 2: ", hunt);
+
+    printf("\nWhere is the barn?\n");
+    int at = search(hunt, BARN);
+    printf("  search for the barn: position %d, %d nodes looked at, one after another\n", at, at + 1);
+    printf("  search for the pond: %d, every node looked at\n", search(hunt, POND));
+
+    printf("\nClues taken away\n");
+    const char *gone;
+    delete_by_key(&hunt, BRIDGE);
+    show("the bridge is closed; the well now points past it: ", hunt);
+    delete_at_beginning(&hunt, &gone);
+    printf("  delete_at_beginning gives ");
+    print_clue(gone);
+    printf(": head moves on\n");
+    delete_at_end(&hunt, &gone);
+    printf("  delete_at_end gives ");
+    print_clue(gone);
+    printf(": the walk goes to the node before it\n");
+    show("", hunt);
+
+    printf("\nThe hunt in reverse\n");
+    insert_at_end(&hunt, BARN);
+    reverse(&hunt);
+    show("every pointer turned round: ", hunt);
+    destroy(&hunt);
+    printf("  and when every clue is gone: %s\n",
+           delete_at_beginning(&hunt, &gone) == STATUS_UNDERFLOW ? "underflow, the list is empty" : "ok");
+
+    printf("\nGood days and bad days\n");
+    enum { N = 1000 };
+    static char keys[N][8];
+    static long looks[N];
+    struct node *big = NULL;
+    for (int i = N - 1; i >= 0; i--) {
+        snprintf(keys[i], sizeof keys[i], "%d", i);
+        insert_at_beginning(&big, keys[i]);
+    }
+    for (int i = 0; i < N; i++) {
+        looks[i] = search(big, keys[i]) + 1;
+    }
+    destroy(&big);
+    printf("  insert or delete at the beginning: 1 step in the best, average and worst case\n");
+    print_costs("search among 1,000", looks, N, "nodes");
+    printf("  insert or delete at the end: the whole walk, O(n), every time\n");
+    printf("  space: one node and one pointer for each element, O(n); a walk needs O(1) more\n");
+    printf("  already in C: nothing; the standard library has no linked list\n");
+    return 0;
+}

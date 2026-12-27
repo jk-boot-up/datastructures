@@ -2,7 +2,7 @@
 
 A project is **done** when its docs/youtube.md exists, because that is written
 only after its video has been built; **in progress** when its folder exists
-but the video is not built; **planned** otherwise. youtube.md is committed and
+but the video is not built (its code is ready); **planned** otherwise. youtube.md is committed and
 the video is not, so the index reads the same on any clone.
 """
 
@@ -11,10 +11,10 @@ from .generate import ROOT
 
 
 def status(cat, slug):
-    p = ROOT / cat / slug
+    p = ROOT / cat / catalogue.folder(cat, slug)
     if (p / "docs" / "youtube.md").exists():
         return "done"
-    if (p / "ds.toml").exists():
+    if (p / "src").exists():
         return "in progress"
     return "planned"
 
@@ -30,8 +30,8 @@ def build():
            "also have a generic version, written with `void *` elements so it holds any type. The plan is in "
            "[PLAN.md](PLAN.md); new to the subject? Begin with [Start here](START-HERE.md).", "",
            "## Progress", "",
-           "**%d of %d done**, %d in progress, %d planned." % (done, total, wip, total - done - wip), "",
-           "| Category | Done | In progress | Planned | Total |", "| --- | ---: | ---: | ---: | ---: |"]
+           "**%d of %d done**, %d with code ready and no video yet, %d planned." % (done, total, wip, total - done - wip), "",
+           "| Category | Done | Code ready | Planned | Total |", "| --- | ---: | ---: | ---: | ---: |"]
     for cat, name in catalogue.CATEGORIES:
         rs = [r for r in rows if r[0] == cat]
         out.append("| [%s](#%s) | %d | %d | %d | %d |" % (
@@ -47,14 +47,14 @@ def build():
             if st == "planned":
                 links, label = "", t
             else:
-                base = "%s/%s" % (c, s)
-                label = "[%s](%s/README.md)" % (t, base)
-                links = " · ".join(["[README](%s/README.md)" % base,
-                                    "[explained](%s/docs/%s-explained.md)" % (base, s),
-                                    "[animation](%s/docs/animation.html)" % base,
-                                    "[cheat sheet](%s/docs/cheat-sheet.md)" % base] +
-                                   (["[YouTube](%s/docs/youtube.md)" % base] if st == "done" else []))
-            badge = {"done": "✅ done", "in progress": "🛠 in progress", "planned": "planned"}[st]
+                base = "%s/%s" % (c, catalogue.folder(c, s))
+                material = [("README", "README.md"), ("explained", "docs/%s-explained.md" % s),
+                            ("animation", "docs/animation.html"), ("cheat sheet", "docs/cheat-sheet.md"),
+                            ("YouTube", "docs/youtube.md")]
+                have = [(n_, f) for n_, f in material if (ROOT / base / f).exists()]
+                label = "[%s](%s/%s)" % (t, base, "README.md" if have and have[0][0] == "README" else "src")
+                links = " · ".join("[%s](%s/%s)" % (n_, base, f) for n_, f in have) or "[code](%s/src)" % base
+            badge = {"done": "✅ done", "in progress": "🛠 code ready", "planned": "planned"}[st]
             out.append("| %d | %s | %s | %s | %s |" % (n, label, ex, badge, links))
     (ROOT / "index.md").write_text("\n".join(out) + "\n")
     mdhtml.page(ROOT / "index.md")

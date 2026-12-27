@@ -1,0 +1,30 @@
+A memory card that fills up
+  one clip a second is 3600 clips an hour, and nearly all are never watched
+  keeping only the last 60 by shifting an array: 3600 x 59 = 212400 shifts an hour
+
+Joining the end to the beginning
+  five clips in five places: | 8:01@41 | 8:02@42 | 8:03@43 | 8:04@44 | 8:05@45 |
+  head = 0 (the oldest), and the next write goes to (0 + 5) % 5 = 0
+
+One more clip than there is room for
+  writing 8:06@46 replaces 8:01@41: 1 write, 0 shifts
+  writing 8:07@47 replaces 8:02@42: 1 write, 0 shifts
+  in memory: | 8:06@46 | 8:07@47 | 8:03@43 | 8:04@44 | 8:05@45 |
+  in order:  [8:03@43, 8:04@44, 8:05@45, 8:06@46, 8:07@47], starting at head = 2
+
+A bump in the road
+  what happened just before? get 4 gives 8:07@47
+  and first? get 0 gives 8:03@43, at index (2 + 0) % 5
+
+Saving the clips
+  reading takes the oldest first: 8:03@43 8:04@44 8:05@45 8:06@46 8:07@47
+  reading again: underflow
+
+One buffer, any type
+  elem_size 12 for clips, 4 for speeds; the last three speeds: [50, 51, 52]
+  the buffer copies elem_size bytes and never knows what they mean
+
+Good days and bad days
+  write, read and get: 1 step in the best, average and worst case, empty or full
+  space: the places it began with, O(capacity), however much is written
+  already in C: nothing in the standard library, though many C programs contain one

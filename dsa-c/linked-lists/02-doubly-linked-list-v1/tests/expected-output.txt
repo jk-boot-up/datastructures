@@ -1,0 +1,27 @@
+A viewer that can only go forwards
+  beach, harbour, blurry, sunset: next is one step
+  with next pointers only, previous means walking again from the first photo
+
+A pointer each way
+  NULL <- beach <-> harbour <-> blurry <-> sunset -> NULL
+  showing beach; next is harbour; previous is beach again: 1 step each
+  from the last photo back: sunset, blurry, harbour, beach
+
+The bad photo goes
+  harbour and sunset now point at each other: NULL <- beach <-> harbour <-> sunset -> NULL
+  delete_at_end gives sunset: 1 step, because tail knows the node before it
+
+Photos added anywhere
+  airport first, lunch at position 2: NULL <- airport <-> beach <-> lunch <-> harbour -> NULL
+  search finds lunch at 2, and blurry at -1
+  newest first, with every pair of pointers swapped: NULL <- harbour <-> lunch <-> beach <-> airport -> NULL
+
+The last photo
+  one photo is both head and tail: NULL <- airport -> NULL
+  delete_at_end on an empty album: underflow
+
+Good days and bad days
+  insert or delete at either end: 1 step in the best, average and worst case
+  search, and delete by key, among 1,000: best 1, average 500.5, worst 1000 nodes
+  space: two pointers for each element instead of one, O(n)
+  already in C: nothing; the standard library has no linked list

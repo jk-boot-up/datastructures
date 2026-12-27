@@ -19,7 +19,7 @@ COMMON_TAGS = ["data structures", "c data structures", "c programming", "c17", "
 
 
 def project_dir(slug):
-    hits = sorted(ROOT.glob("*/%s/ds.toml" % slug))
+    hits = sorted(ROOT.glob("*/[0-9][0-9]-%s/ds.toml" % slug))
     if len(hits) != 1:
         raise SystemExit("dskit: %s project %r" % ("no" if not hits else "more than one", slug))
     return hits[0].parent

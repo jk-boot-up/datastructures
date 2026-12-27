@@ -8,7 +8,7 @@
     dskit.sh build <slug>         docs, then make test and make run, thumbnail, HTML twins, video +
                                   audio + animation narration, YouTube doc, spec, and the index
     dskit.sh index                regenerate index.md / index.html
-    dskit.sh next                 the next catalogue entry with no project yet
+    dskit.sh next                 the next catalogue entry whose video is not built yet
     dskit.sh html                 PLAN, START-HERE and index as HTML
     dskit.sh html-all [path]      every .md under the course (or under path) as themed HTML
 
@@ -62,13 +62,13 @@ def entry(slug):
 
 
 def project_dir(slug):
-    return ROOT / entry(slug)[0] / slug
+    return ROOT / entry(slug)[0] / catalogue.folder(entry(slug)[0], slug)
 
 
 def scaffold(slug, module):
     """A new C project. `module` names the structure's files: src/<module>.c and src/<module>.h."""
     cat, _, title, example = entry(slug)
-    p = ROOT / cat / slug
+    p = project_dir(slug)
     if p.exists():
         raise SystemExit("dskit: %s already exists" % p)
     for d in ("src", "tests", "docs", "video"):
@@ -133,9 +133,9 @@ def build(slug, media=True):
 
 def next_entry():
     for c, s, t, ex in catalogue.all_entries():
-        if not (ROOT / c / s).exists():
+        if not (ROOT / c / catalogue.folder(c, s) / "docs" / "youtube.md").exists():
             return "%s/%s  (%s: %s)" % (c, s, t, ex)
-    return "all %d scaffolded" % len(catalogue.all_entries())
+    return "all %d built" % len(catalogue.all_entries())
 
 
 def main(argv):

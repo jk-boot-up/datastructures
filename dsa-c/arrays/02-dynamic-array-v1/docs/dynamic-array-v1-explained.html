@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic Array, Explained</title>
+<style>
+:root,[data-theme=light]{color-scheme:light;--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--card:#fff;--line:#d5dbe5;
+--accent:#6d28d9;--code:#f1f5f9;--link:#1d4ed8}
+[data-theme=dim]{color-scheme:dark;--bg:#1f2430;--fg:#d8dee9;--muted:#a3acbf;--card:#2a3140;--line:#3d4659;
+--accent:#b4a4f5;--code:#262c39;--link:#8cb4ff}
+[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--fg:#e2e8f0;--muted:#94a3b8;--card:#1e293b;--line:#334155;
+--accent:#a78bfa;--code:#020617;--link:#93c5fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:1.45rem;margin:1.8em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:1.4em 0 .4em}
+a{color:var(--link)}
+p,ul,ol{margin:.6em 0}
+li{margin:.25em 0}
+strong{color:var(--fg)}
+code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:.86rem}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0f172a}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+footer{max-width:920px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.85rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6em 1em;margin:1em 0}
+summary{cursor:pointer;font-weight:700}
+.themes{position:fixed;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);
+border-radius:999px;background:var(--card);font-size:.8rem;z-index:10}
+.themes button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit}
+.themes button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+@media print{.themes{display:none}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("md-theme")}catch(e){}
+if(t!=="light"&&t!=="dim"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();</script>
+</head>
+<body>
+<div class="themes" role="group" aria-label="Theme">
+<button type="button" data-t="light">Light</button><button type="button" data-t="dim">Dim</button><button type="button" data-t="dark">Dark</button>
+</div>
+<script>(function(){var bs=document.querySelectorAll(".themes button");
+function show(t){document.documentElement.setAttribute("data-theme",t);
+bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")})}
+show(document.documentElement.getAttribute("data-theme"));
+bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);
+try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
+<main>
+<h1 id="dynamic-array-explained">Dynamic Array, Explained</h1>
+<h2 id="in-one-sentence">In one sentence</h2>
+<p>A dynamic array is an ordinary array with spare places, which it swaps for one twice as big and copies across whenever it runs out of room, so adding at the end costs one step on average.</p>
+<h2 id="the-picture">The picture</h2>
+<p><img alt="size 5, capacity 8: five songs in use and three spare places, dashed" src="images/structure.png"></p>
+<p><em>size 5, capacity 8: five songs in use and three spare places, dashed</em></p>
+<h2 id="the-everyday-idea">The everyday idea</h2>
+<p>Think of a family moving house. They buy a house with a few spare bedrooms. Each new child takes a spare room, and nothing else changes. When every room is full, they move to a house twice the size, carrying every belonging across in one big move. Moving is hard work, but because the new house is twice as big, it will be a long time before they have to move again. That is a dynamic array: cheap to add to almost every time, and an occasional big move.</p>
+<h2 id="the-5-acts">The 5 acts</h2>
+<h3 id="act-1-a-playlist-in-a-fixed-array">Act 1: A playlist in a fixed array</h3>
+<p>The playlist starts in a plain array of four places. Four songs fill it, and a fifth would go into <code>playlist[4]</code>, past the end: C does not check, so it would overwrite whatever memory comes next. An array's length never changes. The obvious fix is to make a new array one place bigger for every song, copying everything across each time. It works, but the copies pile up: the fifth song copies four, the sixth copies five, the seventh copies six, and 1,000 songs copy 499,494 values in total. Each append gets slower as the list grows.</p>
+<p><img alt="Four places, four songs, and no index 4 for the fifth" src="images/act-1-1.png"></p>
+<p><strong>Four places, four songs, and no index 4 for the fifth</strong> Here is the full array. Four places, numbered zero to three, and four songs. The fifth song would need index four, which does not exist. So the program stops.</p>
+<p><img alt="Growing by one: the fifth song copies 4, the sixth copies 5, the seventh copies 6" src="images/act-1-2.png"></p>
+<p><strong>Growing by one: the fifth song copies 4, the sixth copies 5, the seventh copies 6</strong> Growing by one place each time means copying everything, every time. The fifth song copies four. The sixth copies five. The seventh copies six. The copies grow with the array, and a thousand songs cost four hundred and ninety nine thousand, four hundred and ninety four of them.</p>
+<p>What the demo printed:</p>
+<pre><code>const char *playlist[4] = {Blue Sky, Rain Dance, Night Drive, Sunrise}
+a fifth song would be playlist[4]: past the end, which C does not check
+growing by one place each time, 1,000 songs cost 499,494 copies</code></pre>
+<h3 id="act-2-size-and-capacity">Act 2: Size and capacity</h3>
+<p>The dynamic array holds an ordinary array inside and two numbers about it. The <strong>capacity</strong> is how many places the inside array has; the <strong>size</strong> is how many are in use. After three songs, the capacity is 4 and the size is 3: one spare place, drawn dashed. Adding a song writes it into index <code>size</code> and adds one to the size: one step, no copying. After the fourth song the size equals the capacity, and the array is full.</p>
+<p><img alt="Capacity 4, size 3: one spare place, drawn dashed" src="images/act-2-1.png"></p>
+<p><strong>Capacity 4, size 3: one spare place, drawn dashed</strong> Here it is. Four places inside, and three songs. The dashed place is spare. It is not part of the array yet. The size, three, points at it: that is where the next song will go.</p>
+<p><img alt="Add Sunrise: written into index 3, size becomes 4. One step, and now full" src="images/act-2-2.png"></p>
+<p><strong>Add Sunrise: written into index 3, size becomes 4. One step, and now full</strong> Adding Sunrise writes it into index three, and the size becomes four. One step. No copying. But now the size equals the capacity. There are no spare places left.</p>
+<p>What the demo printed:</p>
+<pre><code>capacity 4, size 3: [Blue Sky, Rain Dance, Night Drive]
+append(&quot;Sunrise&quot;): 1 write, 0 copies, capacity 4, size 4, now full</code></pre>
+<h3 id="act-3-full-double-it">Act 3: Full? Double it</h3>
+<p>Adding "Paper Moon" to the full array triggers a resize: a new array of 8 places, twice the capacity, and the four songs copied across one by one, then the new song written. The next three songs each take one step. The ninth song finds the array full again and doubles it to 16, copying 8. Nine songs, two resizes, 12 copies. Because each resize doubles the room, resizes get rarer as the array grows: for 1,000 songs the copies add up to 4 + 8 + 16 + ... + 512 = 1,020, about one per song, against 499,494 when growing by one place. That is why adding is called one step "amortised": an occasional big copy, spread over many cheap appends.</p>
+<p><img alt="The resize: a new array of 8, the 4 songs copied across, then Paper Moon written" src="images/act-3-1.png"></p>
+<p><strong>The resize: a new array of 8, the 4 songs copied across, then Paper Moon written</strong> Here is the resize. The old array of four, and the new array of eight. The four songs are copied across, in purple. Paper Moon goes into index four. And now there are three spare places, so the next three songs cost one step each.</p>
+<p><img alt="Doubling: copies of 4, then 8, then 16 ... 1,000 songs cost 1,020 copies, about 1 each" src="images/act-3-2.png"></p>
+<p><strong>Doubling: copies of 4, then 8, then 16 ... 1,000 songs cost 1,020 copies, about 1 each</strong> Why is doubling so much cheaper? Because each resize buys as much room as everything copied so far. Four copies buy four free appends. Eight copies buy eight. For a thousand songs, the copies add up to one thousand and twenty. About one per song. Growing by one place cost almost five hundred times as much.</p>
+<p>What the demo printed:</p>
+<pre><code>append(&quot;Paper Moon&quot;): full, new array of 8 places, 4 songs copied, then 1 write
+3 more songs: 1 write each, capacity 8, size 8
+append(&quot;Last Train&quot;): full again, new array of 16 places, 8 songs copied
+9 songs appended, 2 resizes, 12 copies in total
+1,000 appends by doubling: 1,020 copies, about 1 per song (growing by one: 499,494)</code></pre>
+<h3 id="act-4-the-middle-and-the-spare-places">Act 4: The middle, and the spare places</h3>
+<p>Adding at the end is cheap, but the middle is as costly as in any array. Inserting "Intro" at the front shifts all nine songs one place to the right. Deleting index 5, "Paper Moon", shifts the four songs after it one place to the left. After that the capacity is 16 and the size is 9, so 7 places are spare. Those spare places are not part of the array: <code>get(9)</code> returns an out-of-range status, because the array holds nine songs even though the array inside has sixteen places. When no more songs are coming, <code>shrink_to_fit</code> makes an array of exactly 9 places and copies the 9 songs into it, giving the spare memory back.</p>
+<p><img alt="Insert Intro at index 0: all 9 songs shifted one place right" src="images/act-4-1.png"></p>
+<p><strong>Insert Intro at index 0: all 9 songs shifted one place right</strong> To put the intro in index zero, every song must shift one place to the right, starting from the last. Nine shifts. The dynamic array made adding at the end cheap, but the front is still expensive.</p>
+<p><img alt="Size 9, capacity 16: the 7 dashed places are spare, and get(9) is refused" src="images/act-4-2.png"></p>
+<p><strong>Size 9, capacity 16: the 7 dashed places are spare, and get(9) is refused</strong> After deleting one song, nine remain, in an array of sixteen places. The seven dashed places are spare. Asking for index nine is refused, because the array only holds nine songs, numbered zero to eight. Capacity is room. Size is what is stored.</p>
+<p>What the demo printed:</p>
+<pre><code>insert_at(0, &quot;Intro&quot;): 9 songs shifted right
+delete_at(5) removed &quot;Paper Moon&quot;: 4 songs shifted left
+capacity 16, size 9: 7 places spare
+get(9), a spare place: out of range: not an element
+shrink_to_fit(): capacity 9, 9 songs copied</code></pre>
+<h3 id="act-5-the-bill">Act 5: The bill</h3>
+<p>Doubling has two costs. The first is memory: just after a resize, almost half the places are spare. At 513 songs the capacity is 1,024, so 511 places hold nothing. The second is the occasional slow append: most appends are one step, but the one that finds the array full copies everything. Adding the 513th song copies all 512 before it. Averaged over all the appends it is still about one step each, but a program that must never pause, such as live audio, may notice that one append. Deleting gives memory back: when <code>delete_at_end</code> leaves only a quarter of the array in use, 256 of 1,024, the capacity halves to 512. <code>realloc</code> does the copying for you; the choice of when and how much to grow is the program's.</p>
+<p><img alt="Just after a resize, nearly half the places are spare" src="images/act-5-1.png"></p>
+<p><strong>Just after a resize, nearly half the places are spare</strong> Here is the memory cost, drawn small. Five songs, just after a resize to eight places: three are spare. At five hundred and thirteen songs, it is five hundred and eleven. Doubling trades memory for speed.</p>
+<p>What the demo printed:</p>
+<pre><code>the one append that resizes at 512 songs copies 512 of them
+513 songs: capacity 1024, 511 places spare, almost half
+delete_at_end down to 256 songs, a quarter of 1024: capacity halves to 512
+already in C: realloc, which does the grow-and-copy; the doubling policy is up to you</code></pre>
+<h2 id="the-operations-in-code">The operations in code</h2>
+<h3 id="insertion-at-the-end">Insertion at the end</h3>
+<pre><code>/** Insertion at the end: one write, after a resize when full. O(1) amortised, O(n) worst case. */
+Status append(DynamicArray *a, const char *value) {
+    if (a-&gt;size == a-&gt;capacity) {
+        Status s = resize(a, new_capacity(a));
+        if (s != STATUS_OK) {
+            return s;
+        }
+    }
+    a-&gt;arr[a-&gt;size] = value;
+    a-&gt;size++;
+    return STATUS_OK;
+}</code></pre>
+<p>If <code>size == arr.length</code> the array is full, so it is replaced by a bigger one first; then the value goes into <code>arr[size]</code> and the size grows by one. Most appends are one write; the rare one that resizes costs O(n).</p>
+<h3 id="resize">Resize</h3>
+<pre><code>/** The capacity to grow to when full: double it, or (the costly way) one more place. */
+static int new_capacity(const DynamicArray *a) {
+    if (!a-&gt;doubling) {
+        return a-&gt;capacity + 1;
+    }
+    return a-&gt;capacity == 0 ? 1 : a-&gt;capacity * 2;
+}
+
+/**
+ * Replaces arr with a new array of new_capacity places, copying the elements across one by one,
+ * then frees the old one. O(n). (realloc does the same job, and can sometimes grow in place; the
+ * loop is written out here so the copying can be seen.)
+ */
+static Status resize(DynamicArray *a, int new_capacity) {
+    const char **new_arr = malloc((size_t) (new_capacity &gt; 0 ? new_capacity : 1) * sizeof(const char *));
+    if (new_arr == NULL) {
+        return STATUS_NO_MEMORY;
+    }
+    for (int i = 0; i &lt; a-&gt;size; i++) {
+        new_arr[i] = a-&gt;arr[i];
+    }
+    free(a-&gt;arr);
+    a-&gt;arr = new_arr;
+    a-&gt;capacity = new_capacity;
+    return STATUS_OK;
+}</code></pre>
+<p><code>new_capacity</code> doubles (or, for the measured comparison, appends one place). <code>resize</code> allocates the new array and copies the elements one by one; the old array becomes garbage. Because each resize doubles the room, the copies over n appends add up to less than 2n: O(1) amortised per append.</p>
+<h3 id="deletion-at-the-end-and-shrinking">Deletion at the end, and shrinking</h3>
+<pre><code>/** Deletion at the end: O(1), apart from the occasional shrink. */
+Status delete_at_end(DynamicArray *a, const char **deleted) {
+    if (a-&gt;size == 0) {
+        return STATUS_UNDERFLOW;
+    }
+    *deleted = a-&gt;arr[a-&gt;size - 1];
+    a-&gt;size--;
+    shrink_if_quarter_full(a);
+    return STATUS_OK;
+}
+
+/** Halves the capacity when only a quarter is in use, so the next append cannot resize at once. */
+static void shrink_if_quarter_full(DynamicArray *a) {
+    if (a-&gt;doubling &amp;&amp; a-&gt;size &gt; 0 &amp;&amp; a-&gt;size == a-&gt;capacity / 4) {
+        resize(a, a-&gt;capacity / 2);
+    }
+}</code></pre>
+<p>When only a quarter of the array is in use, the capacity is halved. Halving at a quarter rather than at a half leaves room both ways, so appends and deletions alternating at the boundary cannot resize every time.</p>
+<h3 id="insertion-at-a-position">Insertion at a position</h3>
+<pre><code>/** Insertion at pos: resize when full, shift arr[pos..size-1] right from the end, store. O(n - pos). */
+Status insert_at(DynamicArray *a, int pos, const char *value) {
+    if (pos &lt; 0 || pos &gt; a-&gt;size) {
+        return STATUS_OUT_OF_RANGE;
+    }
+    if (a-&gt;size == a-&gt;capacity) {
+        Status s = resize(a, new_capacity(a));
+        if (s != STATUS_OK) {
+            return s;
+        }
+    }
+    for (int i = a-&gt;size - 1; i &gt;= pos; i--) {
+        a-&gt;arr[i + 1] = a-&gt;arr[i];
+    }
+    a-&gt;arr[pos] = value;
+    a-&gt;size++;
+    return STATUS_OK;
+}</code></pre>
+<p>Resize first if full, then the same shift as a static array: from the end down to <code>pos</code>, so no element is overwritten before it has shifted.</p>
+<h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space</th><th>In the example</th></tr></thead><tbody><tr><td>Traverse</td><td>Visit arr[0] to arr[size-1] once</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>one read per element</td></tr><tr><td>Access <code>get(i)</code></td><td>Return arr[i], by address calculation</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>1 step</td></tr><tr><td>Update <code>update(i, x)</code></td><td>Replace arr[i]</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>1 step</td></tr><tr><td>Insert at end <code>append(x)</code></td><td>Store x at arr[size]; resize to double first when full</td><td>O(1) / O(1) amortised / O(n) when it resizes</td><td>O(1) amortised; O(n) for the new array during a resize</td><td>1 write usually; 1,020 copies over 1,000 appends</td></tr><tr><td>Resize (inside append)</td><td>Allocate an array of twice the capacity and copy every element</td><td>O(n) / O(n) / O(n), but rare</td><td>O(n)</td><td>4 copies at the 5th song, 8 at the 9th, 512 at the 513th</td></tr><tr><td>Insert <code>insert_at(pos, x)</code></td><td>Shift arr[pos..size-1] right, store x</td><td>O(1) at the end / O(n) / O(n) at the front</td><td>O(1), plus a resize when full</td><td>9 shifts to insert at the front of 9 songs</td></tr><tr><td>Delete at end <code>delete_at_end()</code></td><td>Clear arr[size-1]; halve the capacity when a quarter full</td><td>O(1) / O(1) amortised / O(n) when it shrinks</td><td>O(1) amortised</td><td>0 shifts; 1 resize going from 513 songs down to 256</td></tr><tr><td>Delete <code>delete_at(pos)</code></td><td>Shift arr[pos+1..size-1] left</td><td>O(1) at the end / O(n) / O(n) at the front</td><td>O(1)</td><td>4 shifts to delete index 5 of 10</td></tr><tr><td>Linear search</td><td>Compare each element with the key in turn</td><td>O(1) / O(n) / O(n)</td><td>O(1)</td><td>one comparison per element looked at</td></tr><tr><td>Shrink to fit</td><td>Resize to exactly size places</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>9 copies for 9 songs</td></tr></tbody></table>
+<h2 id="compared-with-related-structures">Compared with related structures</h2>
+<p>How a dynamic array compares with the structures it is usually weighed against (n elements):</p>
+<table><thead><tr><th>Operation</th><th>Dynamic array</th><th>Static array</th><th>Singly linked list</th></tr></thead><tbody><tr><td>Access element i</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr><tr><td>Insert at the end</td><td>O(1) amortised, O(n) on a resize</td><td>O(1), overflow when full</td><td>O(1) with a tail pointer</td></tr><tr><td>Insert or delete at the front</td><td>O(n) shifts</td><td>O(n) shifts</td><td>O(1)</td></tr><tr><td>Search (unsorted)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Size</td><td>grows and shrinks by copying</td><td>fixed at creation</td><td>grows one node at a time</td></tr><tr><td>Extra memory</td><td>up to half the places spare after a resize</td><td>capacity - n places</td><td>one next pointer per node</td></tr><tr><td>Memory layout</td><td>consecutive</td><td>consecutive</td><td>scattered nodes</td></tr></tbody></table>
+<h2 id="the-verdict">The verdict</h2>
+<p>Use a dynamic array as your default sequence: fast reads by position, cheap appends at the end, and compact memory. In real C code it is usually written just like this, with <code>realloc</code>. Reach for something else when you work at the front or the middle a lot, or when no single operation may ever pause.</p>
+<h2 id="how-to-recognise-it-in-code-you-did-not-write">How to recognise it in code you did not write</h2>
+<ul><li>A field array plus a <code>size</code> or <code>count</code> field that is smaller than the array's length.</li><li><code>if (size == data.length) grow();</code> before storing a value.</li><li>A new array of <code>length * 2</code> (or <code>length + length / 2</code>) and a copy loop.</li></ul>
+<h2 id="where-you-have-already-met-this">Where you have already met this</h2>
+<ul><li><code>realloc</code> in C grows a block by copying it, exactly as a resize does.</li><li>Java's <code>ArrayList</code> and C++'s <code>std::vector</code> are dynamic arrays.</li><li>Python's <code>list</code> works the same way underneath.</li></ul>
+</main>
+<footer>Generated from <code>dynamic-array-v1-explained.md</code>; edit the Markdown, not this file.</footer>
+</body>
+</html>

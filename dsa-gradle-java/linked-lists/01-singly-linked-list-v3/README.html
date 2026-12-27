@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Singly Linked List (Generic)</title>
+<style>
+:root,[data-theme=light]{color-scheme:light;--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--card:#fff;--line:#d5dbe5;
+--accent:#6d28d9;--code:#f1f5f9;--link:#1d4ed8}
+[data-theme=dim]{color-scheme:dark;--bg:#1f2430;--fg:#d8dee9;--muted:#a3acbf;--card:#2a3140;--line:#3d4659;
+--accent:#b4a4f5;--code:#262c39;--link:#8cb4ff}
+[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--fg:#e2e8f0;--muted:#94a3b8;--card:#1e293b;--line:#334155;
+--accent:#a78bfa;--code:#020617;--link:#93c5fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:1.45rem;margin:1.8em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:1.4em 0 .4em}
+a{color:var(--link)}
+p,ul,ol{margin:.6em 0}
+li{margin:.25em 0}
+strong{color:var(--fg)}
+code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:.86rem}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0f172a}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+footer{max-width:920px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.85rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6em 1em;margin:1em 0}
+summary{cursor:pointer;font-weight:700}
+.themes{position:fixed;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);
+border-radius:999px;background:var(--card);font-size:.8rem;z-index:10}
+.themes button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit}
+.themes button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+@media print{.themes{display:none}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("md-theme")}catch(e){}
+if(t!=="light"&&t!=="dim"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();</script>
+</head>
+<body>
+<div class="themes" role="group" aria-label="Theme">
+<button type="button" data-t="light">Light</button><button type="button" data-t="dim">Dim</button><button type="button" data-t="dark">Dark</button>
+</div>
+<script>(function(){var bs=document.querySelectorAll(".themes button");
+function show(t){document.documentElement.setAttribute("data-theme",t);
+bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")})}
+show(document.documentElement.getAttribute("data-theme"));
+bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);
+try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
+<main>
+<h1 id="singly-linked-list-generic">Singly Linked List (Generic)</h1>
+<p><strong>A generic singly linked list is the singly linked list written once with a type parameter T: each Node&lt;T&gt; holds a reference to a T and a next pointer, nodes are matched with equals, and every operation keeps its cost: O(1) at the beginning, O(n) to reach a position.</strong></p>
+<p><img alt="GenericSinglyLinkedList&amp;lt;Clue&amp;gt;: each Node&amp;lt;Clue&amp;gt; refers to a Clue and to the next node" src="docs/images/structure.png"></p>
+<p><em>GenericSinglyLinkedList&lt;Clue&gt;: each Node&lt;Clue&gt; refers to a Clue and to the next node</em></p>
+<p>A <strong>generic singly linked list</strong> is the <code>singly-linked-list-v1</code> project written once for <strong>any element type</strong>. The class is <code>GenericSinglyLinkedList&lt;T&gt;</code> and each node is a <code>Node&lt;T&gt;</code>: its <code>data</code> is a <strong>reference</strong> to an object of type <code>T</code>, and its <code>next</code> is a pointer to the following <code>Node&lt;T&gt;</code>. The same class holds place names (<code>String</code>), distances (<code>Integer</code>) or clues of our own (<code>Clue</code>), and the compiler refuses anything else. Nodes are matched with **<code>equals</code>**, which compares contents; <code>T</code> needs no ordering, so it may be any type. Every operation and every cost is unchanged: insertion and deletion at the beginning in O(1), reaching a position in O(n).</p>
+<blockquote>New to data structures? Read <a href="../../START-HERE.html">Start here</a> first: it explains memory, references and counting steps in ten minutes.</blockquote>
+<h2 id="the-everyday-idea">The everyday idea</h2>
+<p>Picture the treasure-hunt trail again, but now each signpost holds a slip that says where the prize for this stop is kept, rather than the prize itself, plus the direction to the next signpost. The trail does not care whether the prizes are coins, books or maps: the signposts work the same for all. To ask whether a stop has "the fountain, 50 metres", you compare what the slip describes, not the slip itself.</p>
+<h2 id="the-worked-example-a-treasure-hunt-held-as-place-names-distances-and-clue-records">The worked example: A treasure hunt held as place names, distances and Clue records</h2>
+<p>The treasure hunt from <code>singly-linked-list-v1</code>, held three ways by one class: the six place names, the distances between clues in metres, and <code>Clue(place, metres)</code> records. The demo counts nodes, searches for a separately made <code>Clue</code>, inserts and deletes by key, deletes at both ends, and reverses the distances and the names with the same code.</p>
+<h2 id="why-it-exists">Why it exists</h2>
+<p>Without generics, a list of place names, a list of distances and a list of clues would need three copies of the same linked-list code, or one list of <code>Object</code> that accepts anything and needs a cast on every read. A type parameter gives one class for every type, checked by the compiler. Every later structure in the course that is built from nodes, stacks, queues and trees, is written this way.</p>
+<h2 id="new-words">New words</h2>
+<table><thead><tr><th>Word</th><th>What it means here</th></tr></thead><tbody><tr><td><strong>type parameter T</strong></td><td>The element type, filled in at each use: <code>GenericSinglyLinkedList&lt;Clue&gt;</code>.</td></tr><tr><td><strong>Node&lt;T&gt;</strong></td><td>A node whose <code>data</code> is a <code>T</code> and whose <code>next</code> is another <code>Node&lt;T&gt;</code>.</td></tr><tr><td><strong>reference</strong></td><td>What <code>data</code> holds: the address of the object, not a copy of it.</td></tr><tr><td><strong>equals</strong></td><td>How nodes are matched: by contents. A record's <code>equals</code> compares its fields.</td></tr><tr><td><strong>head, next, null</strong></td><td>As in any singly linked list: the first node, the pointer to the following node, and the end.</td></tr></tbody></table>
+<h2 id="what-you-will-see-act-by-act">What you will see, act by act</h2>
+<p>Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:</p>
+<pre><code>./gradlew run</code></pre>
+<table><thead><tr><th>Act</th><th>What it shows</th></tr></thead><tbody><tr><td>1. One class, any element type</td><td>One class holds the hunt as String place names, Integer distances and Clue records; adding a String to the Integer list does not compile.</td></tr><tr><td>2. Node&lt;T&gt;: data is a reference</td><td>count() takes 6 steps; each Node&lt;Clue&gt; holds a reference to a Clue and a next pointer, not a copy of the Clue.</td></tr><tr><td>3. Search and deletion with equals</td><td>A separately made Clue("the fountain", 50) is found at position 4 with 5 equals comparisons, though it is a different object; insertAtPosition changes 2 pointers; deleteByKey finds the red gate in 4 comparisons.</td></tr><tr><td>4. Deleting at both ends</td><td>deleteAtBeginning changes 1 pointer; deleteAtEnd walks 3 steps; the removed nodes and Clues can be garbage-collected; an empty list is an underflow.</td></tr><tr><td>5. The same algorithm for every type</td><td>reverse() makes 7 pointer changes on six Integers and on six Strings, with the very same code.</td></tr></tbody></table>
+<p>Each act is drawn step by step in <a href="docs/singly-linked-list-v3-explained.html">the explained walkthrough</a> and in <a href="docs/animation.html">the animation</a>.</p>
+<h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
+<p>Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.</p>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space</th><th>Steps counted in the demo</th></tr></thead><tbody><tr><td>Display / count</td><td>Follow next pointers from head to null</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>6 steps for 6 clues</td></tr><tr><td>Insert at beginning</td><td>newNode.next = head; head = newNode</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>2 pointer changes</td></tr><tr><td>Insert at end</td><td>Walk to the last node, link after it</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>n - 1 steps</td></tr><tr><td>Insert at position</td><td>Walk to prev; newNode.next = prev.next; prev.next = newNode</td><td>O(1) at 0 / O(n) / O(n)</td><td>O(1)</td><td>2 pointer changes</td></tr><tr><td>Delete at beginning</td><td>head = head.next</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>1 pointer change</td></tr><tr><td>Delete at end</td><td>Walk to the second-to-last node, set its next to null</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>3 steps on 5 nodes</td></tr><tr><td>Delete by key / at position</td><td>Walk with prev and current (equals), then prev.next = current.next</td><td>O(1) at the head / O(n) / O(n)</td><td>O(1)</td><td>4 comparisons, 1 pointer change</td></tr><tr><td>Search / get</td><td>Compare each node's data with equals / follow pos pointers</td><td>O(1) / O(n) / O(n)</td><td>O(1)</td><td>5 comparisons to find position 4</td></tr><tr><td>Reverse</td><td>prev, current, next: turn each next pointer around</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>7 pointer changes on 6 nodes</td></tr></tbody></table>
+<p>Extra space is the memory an operation needs besides the structure itself. A loop needs a fixed amount, O(1); a recursive operation needs one call-stack frame for every call still waiting, so its extra space is the depth of the recursion.</p>
+<h2 id="the-operations-in-code">The operations in code</h2>
+<h3 id="insertion-at-the-beginning">Insertion at the beginning</h3>
+<pre><code>/** Insertion at the beginning: the new node points to the old head, then becomes the head. O(1). */
+public void insertAtBeginning(T data) {
+    Node&lt;T&gt; newNode = new Node&lt;&gt;(data, null);
+    newNode.next = head;
+    steps.pointer();
+    head = newNode;
+    steps.pointer();
+}</code></pre>
+<p><code>Node&lt;T&gt;</code> holds <code>T data</code> and <code>Node&lt;T&gt; next</code>. Unlike an array, a linked list needs no <code>new T[n]</code>, so generics fit it with no casts at all: each node is created with <code>new Node&lt;&gt;(data, null)</code>, and the two pointer changes are exactly those of the String-only list.</p>
+<h3 id="search-with-equals">Search with equals</h3>
+<pre><code>/** Search: the position of the first node holding {@code key}, or -1. O(n). */
+public int search(T key) {
+    Node&lt;T&gt; current = head;
+    int pos = 0;
+    while (current != null) {
+        steps.compare();
+        if (current.data.equals(key)) {
+            return pos;
+        }
+        current = current.next;
+        steps.step();
+        pos++;
+    }
+    return -1;
+}</code></pre>
+<p><code>current.data.equals(key)</code> compares contents, so a separately made <code>Clue(&quot;the fountain&quot;, 50)</code> is found. <code>current.data == key</code> would compare references and miss it.</p>
+<h3 id="deletion-by-key">Deletion by key</h3>
+<pre><code>/**
+ * Deletion by key: the first node holding {@code key}. Keeps a {@code prev} pointer one node
+ * behind {@code current}, because the node before the deleted one must be changed. O(n).
+ *
+ * @return true if a node was deleted
+ */
+public boolean deleteByKey(T key) {
+    Node&lt;T&gt; prev = null;
+    Node&lt;T&gt; current = head;
+    while (current != null) {
+        steps.compare();
+        if (current.data.equals(key)) {
+            if (prev == null) {
+                head = current.next;      // deleting the head
+            } else {
+                prev.next = current.next; // point past the deleted node
+            }
+            steps.pointer();
+            return true;
+        }
+        prev = current;
+        current = current.next;
+        steps.step();
+    }
+    return false;
+}</code></pre>
+<p>The same <code>prev</code> and <code>current</code> walk as the plain list, matching with <code>equals</code>. Once <code>prev.next</code> points past the node, nothing refers to it, and the garbage collector frees both the node and, if nothing else refers to it, its data.</p>
+<h2 id="compared-with-related-structures">Compared with related structures</h2>
+<p>The generic singly linked list against its neighbours (n nodes):</p>
+<table><thead><tr><th>Property</th><th>Generic singly list</th><th>Singly list of String</th><th>Generic dynamic array</th></tr></thead><tbody><tr><td>Element types</td><td>any T</td><td>String only</td><td>any T</td></tr><tr><td>Access position i</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr><tr><td>Insert / delete at the beginning</td><td>O(1)</td><td>O(1)</td><td>O(n) shifts</td></tr><tr><td>Insert at the end</td><td>O(n) (O(1) with a tail)</td><td>O(n) (O(1) with a tail)</td><td>O(1) amortised</td></tr><tr><td>Matches elements with</td><td>equals</td><td>equals</td><td>equals</td></tr><tr><td>Needs a cast inside</td><td>no: nodes are created as Node&lt;T&gt;</td><td>no</td><td>yes: (T[]) new Object[n]</td></tr><tr><td>Java's own</td><td>LinkedList&lt;E&gt; (doubly linked)</td><td></td><td>ArrayList&lt;E&gt;</td></tr></tbody></table>
+<h2 id="the-code">The code</h2>
+<pre><code>src/main/java/com/jk/explore/singlylinkedlistgeneric/
+├── Clue.java                         One clue of the treasure hunt: a type of our own, to show that the generic list holds any type
+├── GenericSinglyLinkedList.java      A generic singly linked list: nodes holding data of any type {@code T}, joined by next pointers, and a pointer to the first node, the head
+├── GenericSinglyLinkedListDemo.java  Tells the story of the generic singly linked list in five acts, printing the real step counts
+├── Lines.java                        The demo&#x27;s printed lines, kept in one {@code StringBuilder} so the tests can check them
+├── Node.java                         A node of a generic singly linked list: the data it holds, of any type {@code T}, and a pointer to the next node
+└── StepCounter.java                  Counts what a linked-list operation costs: traversal steps (following one next pointer), comparisons (checking one node&#x27;s data against a key), and pointer changes (setting one pointer)</code></pre>
+<h2 id="test">Test</h2>
+<pre><code>./gradlew test</code></pre>
+<p>24 tests in <code>DemoRunsTest</code>, <code>GenericSinglyLinkedListTest</code>. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<table><thead><tr><th>The mistake</th><th>What goes wrong</th><th>The fix</th></tr></thead><tbody><tr><td>Matching with <code>==</code></td><td>A separately made but equal object is not found.</td><td>Use <code>equals</code>; for your own types, a record or a correct <code>equals</code> method.</td></tr><tr><td>A raw <code>Node</code> or raw list</td><td>The compiler stops checking the element type.</td><td>Always write <code>Node&lt;T&gt;</code> and <code>GenericSinglyLinkedList&lt;Clue&gt;</code>.</td></tr><tr><td>Setting the two insertion pointers in the wrong order</td><td>As in any singly list, the rest of the list is lost.</td><td><code>newNode.next = prev.next</code> first, then <code>prev.next = newNode</code>.</td></tr><tr><td>Changing an object after inserting it</td><td>The list holds a reference, so the change is seen through the list too; and a search for the old values fails.</td><td>Store immutable objects, such as records, or remember that the list shares them.</td></tr></tbody></table>
+<h2 id="try-it-yourself">Try it yourself</h2>
+<ol><li><strong>Easy.</strong> Write <code>boolean contains(T key)</code> using <code>search</code>. What does <code>contains(new Clue(&quot;the bridge&quot;, 35))</code> return on the demo's clues, and why?</li><li><strong>Medium.</strong> Write <code>int totalMetres(GenericSinglyLinkedList&lt;Clue&gt; clues)</code>, outside the list class, using only <code>count()</code> and <code>get(i)</code>. What is its time complexity, and how would a method inside the class do better?</li><li><strong>Harder.</strong> Write a generic static method <code>&lt;T&gt; GenericSinglyLinkedList&lt;T&gt; copyOf(GenericSinglyLinkedList&lt;T&gt; list)</code> that makes a new list with the same elements in the same order in O(n). Are the elements copied?</li></ol>
+<p>The answers are in <a href="docs/exercises.html">docs/exercises.md</a>, below the questions, so they are not given away.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<ul><li>A linked list of objects of one type, when inserting and deleting at the beginning is common.</li><li>The building block for generic stacks and queues.</li></ul>
+<h2 id="when-not-to">When not to</h2>
+<ul><li>Reading by position: use an array or <code>ArrayList&lt;E&gt;</code>.</li><li>Deleting at the end or walking backwards often: use a doubly linked list.</li></ul>
+<h2 id="where-you-have-already-met-this">Where you have already met this</h2>
+<ul><li><code>java.util.LinkedList&lt;E&gt;</code> and every other generic collection.</li><li><code>Node&lt;T&gt;</code> in almost every textbook's generic list, stack and queue.</li></ul>
+<h2 id="technologies-and-versions">Technologies and versions</h2>
+<table><thead><tr><th>Technology</th><th>Version</th><th>Used for</th></tr></thead><tbody><tr><td>Java</td><td>25</td><td>the code (toolchain set in <code>build.gradle</code>; Gradle fetches JDK 25 if it is missing)</td></tr><tr><td>Gradle</td><td>9.8.0 (wrapper)</td><td>build and run, nothing to install</td></tr><tr><td>JUnit</td><td>6.1.3</td><td>the tests</td></tr><tr><td>videokit</td><td>course tool</td><td>the narrated video and animation: Piper <code>en_US-amy-medium</code>, speed 0.8, longer pauses (the <code>amy-slow</code> voice)</td></tr></tbody></table>
+<h2 id="learning-material">Learning material</h2>
+<table><thead><tr><th>Document</th><th>What it is for</th></tr></thead><tbody><tr><td><a href="../../START-HERE.html">Start here</a></td><td>the ideas every project relies on</td></tr><tr><td><a href="docs/problem-statement.html">Problem statement</a></td><td>the situation and what the project must show</td></tr><tr><td><a href="docs/prerequisites.html">Prerequisites</a></td><td>what you need to know first</td></tr><tr><td><a href="docs/singly-linked-list-v3-explained.html">Singly Linked List (Generic), explained</a></td><td>every act, picture by picture</td></tr><tr><td><a href="docs/animation.html">Animated walkthrough</a></td><td>the structure changing step by step, narrated</td></tr><tr><td><a href="docs/cheat-sheet.html">Cheat sheet</a></td><td>the whole structure on one page</td></tr><tr><td><a href="docs/exercises.html">Exercises and answers</a></td><td>practice, easy to harder</td></tr><tr><td><a href="docs/session.html">Session guide</a></td><td>a one-hour lesson</td></tr><tr><td><a href="docs/spec.html">Specification</a></td><td>what this project must be true of</td></tr></tbody></table>
+<h3 id="how-the-pieces-fit">How the pieces fit</h3>
+<p>One generic class; each Node&lt;T&gt; refers to its data object and to the next node.</p>
+<p><img alt="Singly Linked List (Generic): the pieces" src="docs/images/architecture-diagram.png"></p>
+<h3 id="the-classes">The classes</h3>
+<p><code>GenericSinglyLinkedList&lt;T&gt;</code> holds <code>head</code>; each <code>Node&lt;T&gt;</code> holds <code>data</code> and <code>next</code>; <code>Clue</code> is one T.</p>
+<p><img alt="Singly Linked List (Generic): the classes" src="docs/images/class-diagram.png"></p>
+<h3 id="how-the-data-moves">How the data moves</h3>
+<p>Walk from head, matching with equals.</p>
+<p><img alt="Singly Linked List (Generic): search(key)" src="docs/images/data-flow-diagram.png"></p>
+<h3 id="who-calls-whom-in-order">Who calls whom, in order</h3>
+<p>Five equals calls; the fifth node's Clue is equal, though not the same object.</p>
+<p><img alt="Singly Linked List (Generic): search(new Clue(&quot;the fountain&quot;, 50))" src="docs/images/sequence-diagram.png"></p>
+<h3 id="video">Video</h3>
+<p><code>video/singly-linked-list-v3-explained.mp4</code> (with <code>.m4a</code> audio and <code>.srt</code> subtitles) is built by <code>video/build_video.sh</code>. Rendered media is not committed.</p>
+<h2 id="where-this-sits">Where this sits</h2>
+<p>Part of the <a href="../../index.html">data structures course</a>, in <em>specialised</em>.</p>
+</main>
+<footer>Generated from <code>README.md</code>; edit the Markdown, not this file.</footer>
+</body>
+</html>

@@ -1,0 +1,30 @@
+A memory card that fills up
+  one clip a second is 3600 clips an hour, and nearly all are never watched
+  keeping only the last 60 by shifting an array: 3600 x 59 = 212400 shifts an hour
+
+Joining the end to the beginning
+  five clips in five places: | 8:01@41 | 8:02@42 | 8:03@43 | 8:04@44 | 8:05@45 |
+  head = 0 (the oldest), and the next write goes to (0 + 5) % 5 = 0
+
+One more clip than there is room for
+  write(8:06@46) replaces 8:01@41: 1 write, 0 shifts
+  write(8:07@47) replaces 8:02@42: 1 write, 0 shifts
+  in memory: | 8:06@46 | 8:07@47 | 8:03@43 | 8:04@44 | 8:05@45 |
+  in order:  [8:03@43, 8:04@44, 8:05@45, 8:06@46, 8:07@47], starting at head = 2
+
+A bump in the road
+  what happened just before? get(4) = 8:07@47
+  and first? get(0) = 8:03@43, at index (2 + 0) % 5
+
+Saving the clips
+  read() takes the oldest first: 8:03@43 8:04@44 8:05@45 8:06@46 8:07@47
+  read() again: underflow: the buffer is empty
+
+One buffer, any type
+  CircularBuffer<int> keeps the last three speeds: [50, 51, 52]
+  the type must have a default value: new T[capacity] fills every place before anything is written
+
+Good days and bad days
+  write, read and get: 1 step in the best, average and worst case, empty or full
+  space: the places it began with, O(capacity), however much is written
+  already in C++: no circular buffer in the standard library yet; Boost has one

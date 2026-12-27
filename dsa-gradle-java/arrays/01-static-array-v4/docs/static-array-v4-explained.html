@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Static Array (Generic, Recursive), Explained</title>
+<style>
+:root,[data-theme=light]{color-scheme:light;--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--card:#fff;--line:#d5dbe5;
+--accent:#6d28d9;--code:#f1f5f9;--link:#1d4ed8}
+[data-theme=dim]{color-scheme:dark;--bg:#1f2430;--fg:#d8dee9;--muted:#a3acbf;--card:#2a3140;--line:#3d4659;
+--accent:#b4a4f5;--code:#262c39;--link:#8cb4ff}
+[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--fg:#e2e8f0;--muted:#94a3b8;--card:#1e293b;--line:#334155;
+--accent:#a78bfa;--code:#020617;--link:#93c5fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:1.45rem;margin:1.8em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:1.4em 0 .4em}
+a{color:var(--link)}
+p,ul,ol{margin:.6em 0}
+li{margin:.25em 0}
+strong{color:var(--fg)}
+code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:.86rem}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0f172a}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+footer{max-width:920px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.85rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6em 1em;margin:1em 0}
+summary{cursor:pointer;font-weight:700}
+.themes{position:fixed;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);
+border-radius:999px;background:var(--card);font-size:.8rem;z-index:10}
+.themes button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit}
+.themes button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+@media print{.themes{display:none}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("md-theme")}catch(e){}
+if(t!=="light"&&t!=="dim"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();</script>
+</head>
+<body>
+<div class="themes" role="group" aria-label="Theme">
+<button type="button" data-t="light">Light</button><button type="button" data-t="dim">Dim</button><button type="button" data-t="dark">Dark</button>
+</div>
+<script>(function(){var bs=document.querySelectorAll(".themes button");
+function show(t){document.documentElement.setAttribute("data-theme",t);
+bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")})}
+show(document.documentElement.getAttribute("data-theme"));
+bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);
+try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
+<main>
+<h1 id="static-array-generic-recursive-explained">Static Array (Generic, Recursive), Explained</h1>
+<h2 id="in-one-sentence">In one sentence</h2>
+<p>The generic recursive static array holds any comparable type, compares with equals and compareTo, and writes each operation as one element's work plus a call on the rest; the time is unchanged and the extra space is the recursion depth.</p>
+<h2 id="the-picture">The picture</h2>
+<p><img alt="linearSearch(&quot;Thu&quot;) goes one call deeper per element, asking equals, until the match" src="images/structure.png"></p>
+<p><em>linearSearch("Thu") goes one call deeper per element, asking equals, until the match</em></p>
+<h2 id="the-everyday-idea">The everyday idea</h2>
+<p>Picture a queue of seven people, each holding a card. You want to know who holds a card that matches yours. You ask the first person to compare their card with yours. If it does not match, they ask the person behind them the same question and wait. The cards may be anything, numbers, names, photographs: each person just knows how to compare two cards of that kind. When someone finds a match, or the queue runs out, the answer travels back up the queue to you. While the question travels down, everyone asked is standing there waiting: that is the call stack.</p>
+<h2 id="the-5-acts">The 5 acts</h2>
+<h3 id="act-1-recursion-for-any-element-type">Act 1: Recursion, for any element type</h3>
+<p>The recursive linear search is defined in one sentence: either the element at i equals the key, or the key is in the rest of the array. The demo traces it on the day names. <code>linearSearch(0)</code> asks whether "Mon" equals "Thu": no, so it calls <code>linearSearch(1)</code>, and waits. "Tue", no; "Wed", no; "Thu", yes: that call returns index 3 without calling again, a base case. The other base case is running out of elements. The search used 4 <code>equals</code> calls and 4 frames on the call stack at once.</p>
+<p><img alt="Four calls waiting on the call stack; the top one found &quot;Thu&quot;" src="images/act-1-1.png"></p>
+<p><strong>Four calls waiting on the call stack; the top one found "Thu"</strong> Here is the call stack at the moment of the match. The first call is at the bottom. Each call pushed a new frame on top. The top call found Thursday, and its answer now travels back down through every frame.</p>
+<p>What the demo printed:</p>
+<pre><code>linearSearch(0): Mon.equals(Thu)? no -&gt; linearSearch(1)
+  ... Tue, no; Wed, no
+    linearSearch(3): Thu.equals(Thu) -&gt; found, index 3   &lt;- base case
+linearSearch(&quot;Thu&quot;) = index 3: 4 equals calls, depth 4</code></pre>
+<h3 id="act-2-the-same-recursion-three-types">Act 2: The same recursion, three types</h3>
+<p>The same recursive traverse runs on <code>GenericRecursiveStaticArray&lt;Integer&gt;</code>, <code>&lt;String&gt;</code> and <code>&lt;Reading&gt;</code>: each visits one element and calls itself for the rest, 7 frames deep for 7 elements, whatever the type. Searching for <code>new String(&quot;Fri&quot;)</code>, a separate object with the same text, succeeds at index 4, depth 5, because the search asks <code>equals</code>; <code>==</code> would compare references and never match.</p>
+<p><img alt="One class, three element types, the same depth" src="images/act-2-1.png"></p>
+<p><strong>One class, three element types, the same depth</strong> Here are two of the arrays. Numbers and names. The recursive method does not care which: it goes one call per element, seven deep, in both.</p>
+<p>What the demo printed:</p>
+<pre><code>&lt;Integer&gt; traverse: [21, 23, 19, 25, 24, 22, 20], depth 7
+&lt;String&gt;  traverse: [Mon, Tue, Wed, Thu, Fri, Sat, Sun], depth 7
+&lt;Reading&gt; traverse: [Mon 21 C, ... Sun 20 C], depth 7
+linearSearch(new String(&quot;Fri&quot;)) = index 4 at depth 5: equals compares the text, == would not match</code></pre>
+<h3 id="act-3-compareto-recursively">Act 3: compareTo, recursively</h3>
+<p>Recursive binary search compares the key with the middle element using <code>compareTo</code> and calls itself on one half. On the sorted names [Fri, Mon, Sat, Sun, Thu, Tue, Wed] it compares with "Sun" (go right), "Tue" (go left), then "Thu": 3 calls, depth 3. Recursive <code>findMax</code> goes all the way to the last element, its base case, and then compares on the way back up: 6 <code>compareTo</code> calls at depth 6. For readings the order is temperature, so the answer is "Thu 25 C"; for names the same method returns "Wed".</p>
+<p><img alt="Recursive binary search: call 1 at Sun, call 2 at Tue, call 3 finds Thu" src="images/act-3-1.png"></p>
+<p><strong>Recursive binary search: call 1 at Sun, call 2 at Tue, call 3 finds Thu</strong> Here are the three calls. Each call looks at the middle of its range, and calls itself on one half. The third call finds Thursday.</p>
+<p>What the demo printed:</p>
+<pre><code>sorted [Fri, Mon, Sat, Sun, Thu, Tue, Wed]: binarySearch(&quot;Thu&quot;) = index 4, 3 compareTo calls, depth 3
+findMax on readings = Thu 25 C: 6 compareTo calls on the way back up, depth 6
+findMax on day names = Wed: the same method, alphabetical order</code></pre>
+<h3 id="act-4-insertion-deletion-and-reversal-recursively">Act 4: Insertion, deletion and reversal, recursively</h3>
+<p><code>insertAt(2, Wed* 18 C)</code> calls <code>shiftRight</code> from the last reading down to index 2: 5 shifts, 5 frames, and the new reading is stored. <code>deleteAt(0)</code> calls <code>shiftLeft</code> from index 0: 7 shifts, 7 frames; then the place that fell out of use is set to <code>null</code>, so the array holds no reference to the deleted reading. <code>reverse</code> swaps the two ends and calls itself on the middle: 3 swaps, depth 3.</p>
+<p><img alt="After deleteAt(0): seven references shifted by seven calls, and the freed place is null" src="images/act-4-1.png"></p>
+<p><strong>After deleteAt(0): seven references shifted by seven calls, and the freed place is null</strong> Here is the array after the deletion. Seven readings shifted left, one call each. The place after them is null, so the deleted reading can be freed.</p>
+<p>What the demo printed:</p>
+<pre><code>insertAt(2, Wed* 18 C): 5 shifts, depth 5
+deleteAt(0) removed Mon 21 C: 7 shifts, depth 7; the freed place is set to null
+reverse: 3 swaps, depth 3; [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Wed* 18 C, Tue 23 C]</code></pre>
+<h3 id="act-5-the-limit-of-recursion">Act 5: The limit of recursion</h3>
+<p>Generics do not change the depth. Binary search on a million sorted Integers makes 20 <code>compareTo</code> calls, 20 frames deep, and is always safe. Linear search on the same array needs one frame per element, and the call stack runs out long before a million: Java throws <code>StackOverflowError</code>. The loop version in <code>static-array-v3</code> searches the million with O(1) extra space. Generics change what is compared; recursion changes how much stack is used; neither changes the time.</p>
+<p><img alt="Depth 20 fits on the call stack; depth 1,000,000 does not" src="images/act-5-1.png"></p>
+<p><strong>Depth 20 fits on the call stack; depth 1,000,000 does not</strong> Here are the two depths. Twenty frames for binary search. A million frames for linear search, far beyond what the call stack can hold.</p>
+<p>What the demo printed:</p>
+<pre><code>binarySearch on 1,000,000 Integers: 20 compareTo calls, depth 20
+linearSearch on 1,000,000: StackOverflowError, one frame per element
+generics change what is compared, recursion changes how much stack is used; neither changes the time</code></pre>
+<h2 id="the-operations-in-code">The operations in code</h2>
+<h3 id="linear-search-with-equals">Linear search with equals</h3>
+<pre><code>/** Linear search with {@code equals}: is the key at i? If not, search from i + 1. O(n) time, O(n) stack. */
+public int linearSearch(T key) {
+    return linearSearch(key, 0);
+}
+
+private int linearSearch(T key, int i) {
+    if (i == n) {
+        return -1;                 // base case: searched everything
+    }
+    steps.enter();
+    steps.compare();
+    int result = arr[i].equals(key) ? i : linearSearch(key, i + 1);
+    steps.exit();
+    return result;
+}</code></pre>
+<p>Two base cases: no elements left (-1), and a match, found with <code>equals</code>, which compares contents. Otherwise the call passes the rest of the array, <code>i + 1</code>, to the next call. One frame per element examined.</p>
+<h3 id="binary-search-with-compareto">Binary search with compareTo</h3>
+<pre><code>/** Binary search with {@code compareTo} on a sorted array: search only the half that can hold the key. O(log n) time and stack. */
+public int binarySearch(T key) {
+    return binarySearch(key, 0, n - 1);
+}
+
+private int binarySearch(T key, int low, int high) {
+    if (low &gt; high) {
+        return -1;                 // base case: the range is empty
+    }
+    steps.enter();
+    int mid = low + (high - low) / 2;
+    steps.compare();
+    int c = arr[mid].compareTo(key);   // negative: arr[mid] &lt; key; zero: equal; positive: &gt;
+    int result;
+    if (c == 0) {
+        result = mid;
+    } else if (c &lt; 0) {
+        result = binarySearch(key, mid + 1, high);
+    } else {
+        result = binarySearch(key, low, mid - 1);
+    }
+    steps.exit();
+    return result;
+}</code></pre>
+<p><code>compareTo</code> returns negative, zero or positive, which decides the half. The base case is an empty range. Each call halves the range, so the depth is about log2(n): 3 for 7 names, 20 for a million.</p>
+<h3 id="find-maximum">Find maximum</h3>
+<pre><code>/** The index of the largest element by {@code compareTo}: the larger of arr[i] and the largest of the rest. O(n) time and stack. */
+public int findMax() {
+    return n == 0 ? -1 : findMax(0);
+}
+
+private int findMax(int i) {
+    if (i == n - 1) {
+        return i;                  // base case: one element is its own maximum
+    }
+    steps.enter();
+    int restMax = findMax(i + 1);
+    steps.compare();
+    int result = arr[i].compareTo(arr[restMax]) &gt;= 0 ? i : restMax;
+    steps.exit();
+    return result;
+}</code></pre>
+<p>The base case is the last element. Every other call first finds the maximum of the rest, then compares it with its own element using <code>compareTo</code>, on the way back up. The element's own <code>compareTo</code> decides the order: temperature for readings, alphabetical for names.</p>
+<h3 id="deletion">Deletion</h3>
+<pre><code>/**
+ * Deletion at {@code pos}: shift arr[pos+1..n-1] left recursively, then clear the freed place.
+ * O(n - pos) time and stack.
+ *
+ * @return the deleted element
+ * @throws IllegalStateException &quot;underflow&quot; when the array is empty
+ */
+public T deleteAt(int pos) {
+    if (isEmpty()) {
+        throw new IllegalStateException(&quot;underflow: the array is empty&quot;);
+    }
+    checkIndex(pos);
+    T deleted = arr[pos];
+    shiftLeft(pos);
+    arr[n - 1] = null;             // no reference left behind, so the object can be freed
+    n--;
+    return deleted;
+}
+
+private void shiftLeft(int i) {
+    if (i &gt;= n - 1) {              // base case: reached the last element
+        return;
+    }
+    steps.enter();
+    arr[i] = arr[i + 1];
+    steps.shift();
+    shiftLeft(i + 1);
+    steps.exit();
+}</code></pre>
+<p><code>shiftLeft</code> moves <code>arr[i + 1]</code> into <code>arr[i]</code> and recurses on <code>i + 1</code>, stopping at the last element. Afterwards the freed place is set to <code>null</code>, so the deleted object is not kept alive by the array.</p>
+<h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space (call stack)</th><th>Same operation as a loop</th><th>Steps counted in the demo</th></tr></thead><tbody><tr><td>Traverse</td><td>Visit arr[i], then traverse from i + 1</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>7 reads, depth 7, for each type</td></tr><tr><td>Access <code>get(i)</code> / update</td><td>One address calculation (not recursive)</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>O(1)</td><td>1 step</td></tr><tr><td>Insert <code>insertAt(pos, x)</code></td><td>shiftRight from the last element down to pos</td><td>O(1) at the end / O(n) / O(n) at the front</td><td>O(n - pos)</td><td>O(1)</td><td>5 shifts at depth 5</td></tr><tr><td>Delete <code>deleteAt(pos)</code></td><td>shiftLeft from pos, then set the freed place to null</td><td>O(1) at the end / O(n) / O(n) at the front</td><td>O(n - pos)</td><td>O(1)</td><td>7 shifts at depth 7</td></tr><tr><td>Linear search</td><td>arr[i].equals(key)? If not, search from i + 1</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>4 equals calls at depth 4 to find "Thu"</td></tr><tr><td>Binary search (sorted)</td><td>compareTo with the middle, search one half</td><td>O(1) / O(log n) / O(log n)</td><td>O(log n)</td><td>O(1)</td><td>3 calls for "Thu"; 20 on 1,000,000</td></tr><tr><td>Find maximum</td><td>compareTo arr[i] with the maximum of the rest</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>6 compareTo calls at depth 6</td></tr><tr><td>Reverse</td><td>Swap the ends, reverse the middle</td><td>O(n) / O(n) / O(n)</td><td>O(n / 2)</td><td>O(1)</td><td>3 swaps at depth 3</td></tr></tbody></table>
+<h2 id="compared-with-related-structures">Compared with related structures</h2>
+<p>The four static-array projects side by side (n elements):</p>
+<table><thead><tr><th>Property</th><th>Generic, recursive (this)</th><th>Generic, loops</th><th>int, recursive</th><th>int, loops</th></tr></thead><tbody><tr><td>Element types</td><td>any Comparable T</td><td>any Comparable T</td><td>int</td><td>int</td></tr><tr><td>Compares with</td><td>equals, compareTo</td><td>equals, compareTo</td><td>==, &lt;</td><td>==, &lt;</td></tr><tr><td>Traverse, linear search</td><td>O(n) time, O(n) stack</td><td>O(n) time, O(1) space</td><td>O(n) time, O(n) stack</td><td>O(n) time, O(1) space</td></tr><tr><td>Binary search</td><td>O(log n) time and stack</td><td>O(log n) time, O(1) space</td><td>O(log n) time and stack</td><td>O(log n) time, O(1) space</td></tr><tr><td>Insert / delete at front</td><td>O(n), O(n) stack</td><td>O(n), O(1) space</td><td>O(n), O(n) stack</td><td>O(n), O(1) space</td></tr><tr><td>A million elements</td><td>linear recursion overflows</td><td>fine</td><td>linear recursion overflows</td><td>fine</td></tr></tbody></table>
+<h2 id="the-verdict">The verdict</h2>
+<p>This is the shape of most textbook code for trees and heaps: generic, recursive, and comparing with compareTo. On arrays, keep recursion for logarithmic depth such as binary search, and use loops for linear passes over large data.</p>
+<h2 id="how-to-recognise-it-in-code-you-did-not-write">How to recognise it in code you did not write</h2>
+<ul><li><code>class X&lt;T extends Comparable&lt;T&gt;&gt;</code> with private methods that call themselves.</li><li><code>arr[i].equals(key)</code> and <code>arr[mid].compareTo(key)</code> inside a recursive method.</li><li>A base case such as <code>if (i == n) return -1;</code> at the top.</li></ul>
+<h2 id="where-you-have-already-met-this">Where you have already met this</h2>
+<ul><li>Recursive generic methods in textbooks, such as <code>&lt;T extends Comparable&lt;T&gt;&gt; int binarySearch(T[] a, T key, int low, int high)</code>.</li><li><code>Comparable&lt;T&gt;</code> on <code>String</code>, <code>Integer</code> and <code>LocalDate</code>.</li><li>Any <code>StackOverflowError</code> from a method that called itself too deeply.</li></ul>
+</main>
+<footer>Generated from <code>static-array-v4-explained.md</code>; edit the Markdown, not this file.</footer>
+</body>
+</html>

@@ -1,5 +1,7 @@
 """The course catalogue, in teaching order (see PLAN.md section 5)."""
 
+import re
+
 CATEGORIES = [
     ("arrays", "Arrays"),
     ("linked-lists", "Linked lists"),
@@ -23,8 +25,8 @@ ENTRIES = [
     ("linked-lists", "skip-list", "Skip List", "A train line with stopping and express services"),
     ("stacks-and-queues", "stack", "Stack", "A text editor's undo, and a browser's back button"),
     ("stacks-and-queues", "queue", "Queue", "Documents waiting at an office printer"),
-    ("stacks-and-queues", "deque", "Deque", "A hospital waiting room where urgent cases join at the front"),
     ("stacks-and-queues", "circular-buffer", "Circular Buffer", "A dashcam that keeps only the last minute of footage"),
+    ("stacks-and-queues", "deque", "Deque", "A hospital waiting room where urgent cases join at the front"),
     ("hashing", "hash-table-separate-chaining", "Hash Table with Separate Chaining", "A library's shelves, one shelf per first letter"),
     ("hashing", "hash-table-open-addressing", "Hash Table with Open Addressing", "A car park: if your bay is taken, try the next one"),
     ("hashing", "cuckoo-hash-table", "Cuckoo Hash Table", "Two possible lockers per coat; a newcomer can move one along"),
@@ -49,11 +51,11 @@ ENTRIES = [
     ("trees", "quadtree", "Quadtree", "Finding every tree in a park on a map, zooming in"),
     ("heaps", "binary-heap", "Binary Heap", "A hospital emergency department: the most urgent first"),
     ("heaps", "d-ary-heap", "d-ary Heap", "The same triage, with fewer levels to climb"),
+    ("heaps", "indexed-priority-queue", "Indexed Priority Queue", "An airport board where a flight's delay changes its place"),
     ("heaps", "leftist-heap", "Leftist Heap", "Merging two hospitals' waiting lists"),
     ("heaps", "pairing-heap", "Pairing Heap", "A fast, simple mergeable waiting list"),
     ("heaps", "binomial-heap", "Binomial Heap", "Merging tournaments of players in logarithmic time"),
     ("heaps", "fibonacci-heap", "Fibonacci Heap", "A sat-nav improving its best-known times as roads are checked"),
-    ("heaps", "indexed-priority-queue", "Indexed Priority Queue", "An airport board where a flight's delay changes its place"),
     ("graphs", "adjacency-matrix", "Adjacency Matrix", "Which of five friends know each other"),
     ("graphs", "adjacency-list", "Adjacency List", "A city's one-way streets"),
     ("graphs", "edge-list", "Edge List", "Every road with its length, sorted for planning cables"),
@@ -72,8 +74,8 @@ ENTRIES = [
 ]
 
 
-# Structures that also get a generic sibling, "<slug>-generic": the same structure written with
-# type parameters, so it holds any type of object (PLAN.md section 6). The rest are inherently about
+# Structures that also get a generic version: the same structure written with
+# void * elements, so it holds any type (PLAN.md section 6). The rest are inherently about
 # characters, bits or numbers.
 GENERIC = {
     "static-array", "dynamic-array", "singly-linked-list", "doubly-linked-list", "circular-linked-list",
@@ -90,8 +92,8 @@ GENERIC = {
 }
 
 
-# Structures whose operations are naturally recursive get a separate recursive project,
-# "<slug>-recursive" (and "<slug>-generic-recursive" when they are generic too). Structures whose
+# Structures whose operations are naturally recursive get a separate recursive version (and a
+# generic recursive one when they are generic too). Structures whose
 # operations are simple loops over an array or two pointers (stacks, queues, deques, circular
 # buffers, bit sets, the probabilistic sketches) have none.
 RECURSIVE = {
@@ -107,17 +109,38 @@ RECURSIVE = {
 }
 
 
-def variants(slug, title):
-    """The projects for one structure: (slug, title, worked-example note), in build order."""
-    out = [(slug, title, None)]
+def versions(slug):
+    """The versions of one structure, easiest first: (kind, label, note).
+
+    The learning order: plain loops first; then the same operations written recursively, which
+    changes only how they repeat; then void * elements, which change only what is stored; then both.
+    """
+    out = [("plain", "Loops", None)]
     if slug in RECURSIVE:
-        out.append((slug + "-recursive", title + " (Recursive)", "The same operations, written recursively"))
+        out.append(("recursive", "Recursive", "The same operations, written recursively"))
     if slug in GENERIC:
-        out.append((slug + "-generic", title + " (Generic)", "The same structure for any type: void * elements and an element size"))
+        out.append(("generic", "Generic", "The same structure for any type, through void *"))
         if slug in RECURSIVE:
-            out.append((slug + "-generic-recursive", title + " (Generic, Recursive)",
+            out.append(("generic-recursive", "Generic, Recursive",
                         "Generic and recursive: void * elements, operations written recursively"))
     return out
+
+
+def variants(slug, title):
+    """The projects for one structure: (slug, title, worked-example note), in build order.
+
+    A structure with several versions names them -v1, -v2, -v3, -v4; one with a single version has
+    no suffix."""
+    vs = versions(slug)
+    if len(vs) == 1:
+        return [(slug, title, None)]
+    return [("%s-v%d" % (slug, n), "%s v%d (%s)" % (title, n, label), note)
+            for n, (_, label, note) in enumerate(vs, 1)]
+
+
+def base(slug):
+    """The structure a project slug belongs to: static-array-v2 -> static-array."""
+    return re.sub(r"-v\d$", "", slug)
 
 
 def all_entries():
@@ -127,6 +150,14 @@ def all_entries():
         for s, t, note in variants(slug, title):
             out.append((cat, s, t, note or example))
     return out
+
+
+def folder(cat, slug):
+    """The project's folder: its structure's place in the category's learning order, then the slug,
+    as in arrays/01-static-array-v1 and arrays/02-dynamic-array-v1. File names, titles and commands
+    (`dskit.sh build static-array-v1`) use the slug without the number."""
+    order = [s for c, s, _, _ in ENTRIES if c == cat]
+    return "%02d-%s" % (order.index(base(slug)) + 1, slug)
 
 
 def category_title(cat):

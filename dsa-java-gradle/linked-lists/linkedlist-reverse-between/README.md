@@ -33,7 +33,7 @@ comfortable with Java. Nothing is skipped.
 | --- | --- |
 | Check I am ready | read [`PREREQUISITES.md`](PREREQUISITES.md) |
 | **Read the problem first** | [`PROBLEM.md`](PROBLEM.md) — statement, examples, hints |
-| Watch the 14-minute explainer | [`videos/linkedlist-reverse-between-explained.mp4`](videos/linkedlist-reverse-between-explained.mp4) |
+| Watch the explainer | [`video/linkedlist-reverse-between-explained.mp4`](video/) — narrated, about 19 and a half minutes |
 | See it run | `./gradlew run` |
 | Run the tests | `./gradlew test` |
 | Watch the animation | open [`docs/animation.html`](docs/animation.html) in a browser |
@@ -61,7 +61,7 @@ comfortable with Java. Nothing is skipped.
 ## 1. Project layout
 
 ```
-linkedlist-reverse-generic/
+linkedlist-reverse-between/
 ├── build.gradle.kts          ← the build recipe (plugins, Java 21, JUnit 5, Lombok)
 ├── settings.gradle.kts       ← names the build
 ├── lombok.config             ← how Lombok generates code (see section 7.7)
@@ -71,10 +71,15 @@ linkedlist-reverse-generic/
 ├── PROBLEM.md                ← the problem statement, examples and hints
 ├── README.md                 ← this document (the worked solution)
 ├── docs/
-│   └── animation.html                             ← interactive animation
-├── videos/                   (git-ignored — large media)
-│   ├── linkedlist-reverse-between-explained.mp4   ← narrated 14-min walkthrough
-│   └── linkedlist-reverse-between-explained.txt   ← description + chapter times
+│   ├── animation.html                             ← interactive animation
+│   └── video-spec.md                              ← what the teaching video must be
+├── video/                    ← the teaching video and the scripts that build it
+│   ├── build_video.sh                             ← one command: slides → narration → mp4
+│   ├── scenes.py                                  ← slide content and narration, together
+│   ├── make_slides.py                             ← renders one 1920×1080 PNG per scene
+│   ├── make_subtitles.py                          ← writes the SRT
+│   ├── narration.md                               ← the full spoken script
+│   └── README.md                                  ← how to rebuild and publish it
 └── src/
     ├── main/java/org/jk/dsa/learning/
     │   ├── Node.java                 ← one box in the chain
@@ -411,24 +416,45 @@ You can deep-link to a single moment as `animation.html#<operation>:<step>`:
 
 ### 4.10 Prefer to be talked through it? Watch the video
 
-[`videos/linkedlist-reverse-between-explained.mp4`](videos/linkedlist-reverse-between-explained.mp4)
-is a narrated, 14-minute walkthrough of this whole page. It opens with a
-plain-language introduction to linked lists and to the problem, so it works even
-if you have never met either before.
-[`linkedlist-reverse-between-explained.txt`](videos/linkedlist-reverse-between-explained.txt)
-holds a ready-made description with chapter timestamps if you want to upload it.
+[`video/linkedlist-reverse-between-explained.mp4`](video/) is a narrated
+walkthrough of this whole page, about nineteen and a half minutes long. It opens with a
+plain-language introduction to linked lists and to the problem, so it works
+even if you have never met either before, and it finishes with a guided tour of
+`docs/animation.html` running live. The full script is in
+[`video/narration.md`](video/narration.md), and
+[`video/README.md`](video/README.md) explains how to rebuild it.
 
-| Chapter | Starts | Covers |
-| --- | --- | --- |
-| — | 00:00 | what a linked list is, and how it differs from an array |
-| 1 | 01:16 | **the problem** — what reverse-between actually asks for |
-| 2 | 02:20 | meeting the list, and the animation's panels |
-| 3 | 03:43 | **the algorithm, step by step** — the core of the video |
-| 4 | 08:16 | what the sentinel actually saves |
-| 5 | 09:32 | the four edge cases |
-| 6 | 10:11 | the rest of the list operations |
-| 7 | 11:34 | why the list is generic |
-| 8 | 11:58 | running, testing and debugging it |
+| Starts | Covers |
+| --- | --- |
+| 00:00 | title card |
+| 00:34 | what reverse-between actually asks for, and the zero-based warning |
+| 01:34 | the answer that works but misses the point — copying the values out |
+| 02:31 | **reversing a whole list first** — the three-pointer loop |
+| 03:40 | what one flipped arrow really does |
+| 04:20 | so what is different for a slice? the three pieces of bookkeeping |
+| 05:21 | **the awkward case** — when the slice starts at the head |
+| 06:31 | the sentinel in place, and why `beforeSlice` is never null |
+| 07:18 | `reverseBetween(from, to)` end to end |
+| 08:30 | **the trace** — `reverseBetween(1, 3)`, flip by flip |
+| 09:28 | stitching the slice back in |
+| 10:06 | the same algorithm without a sentinel, and the two `if`s it costs |
+| 11:05 | what it costs, and `reversedBetweenCopy` as the alternative |
+| 12:14 | running it yourself |
+| 13:03 | **the animation, running** — a guided tour of `docs/animation.html` |
+| 13:38 | driving it: play, step, step back, and your own values |
+| 14:11 | watching the walk to the slice |
+| 14:43 | the first flip, live |
+| 15:15 | the code panel, in step with the drawing |
+| 15:46 | every pointer, every step |
+| 16:18 | the two stitches, live |
+| 16:52 | the special case, without a sentinel |
+| 17:31 | go and break it |
+| 18:03 | the two sentences to keep |
+
+The video deliberately stays on this one problem — the data structure itself,
+the reversal loop, and the sentinel. The other operations in section 5 below
+are not in it; step through them in [`docs/animation.html`](docs/animation.html)
+instead.
 
 It is 1920×1080, H.264/AAC, so it plays anywhere and uploads to YouTube as is.
 

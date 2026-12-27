@@ -33,7 +33,7 @@ comfortable with Java. Nothing is skipped.
 | --- | --- |
 | Check I am ready | read [`PREREQUISITES.md`](PREREQUISITES.md) |
 | **Read the problem first** | [`PROBLEM.md`](PROBLEM.md) — statement, examples, hints |
-| Watch the explainer video | [`videos/linkedlist-find-middle-explained.mp4`](videos/linkedlist-find-middle-explained.mp4) |
+| Watch the explainer video | [`video/linkedlist-find-middle-explained.mp4`](video/) — narrated, ~10.5 minutes |
 | See it run | `./gradlew run` |
 | Run the tests | `./gradlew test` |
 | Watch the animation | open [`docs/animation.html`](docs/animation.html) in a browser |
@@ -72,9 +72,10 @@ linkedlist-find-middle/
 ├── README.md                 ← this document (the worked solution)
 ├── docs/
 │   └── animation.html        ← interactive, step-by-step animation
-├── videos/                   (git-ignored — large media)
-│   ├── linkedlist-find-middle-explained.mp4   ← narrated walkthrough
-│   └── linkedlist-find-middle-explained.txt   ← description + section times
+├── video/                    ← the teaching video and the scripts that build it
+│   ├── scenes.py             ← slide content and narration, side by side
+│   ├── build_video.sh        ← slides → narration → clips → mp4 + srt
+│   └── linkedlist-find-middle-explained.mp4   (git-ignored — build output)
 └── src/
     ├── main/java/org/jk/dsa/learning/
     │   ├── Node.java                 ← one box in the chain
@@ -385,22 +386,29 @@ even-length "second middle" rule instead.
 
 ### 4.10 Prefer to be talked through it? Watch the video
 
-[`videos/linkedlist-find-middle-explained.mp4`](videos/linkedlist-find-middle-explained.mp4)
-is a narrated walkthrough of this whole page. It opens with a plain-language
-introduction to linked lists and to the problem, so it works even if you have
-never met either before.
-[`linkedlist-find-middle-explained.txt`](videos/linkedlist-find-middle-explained.txt)
-holds a ready-made description with section timestamps if you want to upload it.
+[`video/linkedlist-find-middle-explained.mp4`](video/) is a narrated
+walkthrough of this whole page, about ten and a half minutes long. It opens
+with a plain-language introduction to linked lists and to the problem, so it
+works even if you have never met either before. The full script is in
+[`video/narration.md`](video/narration.md), and
+[`video/README.md`](video/README.md) explains how to rebuild it.
 
 | Starts | Covers |
 | --- | --- |
-| 00:00 | what a linked list is, and how it differs from an array |
-| 01:04 | **the problem** — what "the middle" means, and the second-middle rule |
-| 01:46 | **the slow/fast race, step by step** — the core of the video |
-| 03:50 | three implementations, one answer — and their trade-offs |
-| 04:57 | the edge cases |
-| 05:56 | why the list is generic |
-| 06:11 | running it yourself |
+| 00:00 | title card |
+| 00:24 | what a linked list is, and how it differs from an array |
+| 01:03 | **the problem** — no index, no length, and two middles when the count is even |
+| 01:45 | count then walk — the two-pass answer |
+| 02:28 | the cheat: reading a stored `size`, and when you do not have one |
+| 03:17 | **the idea** — two runners at different speeds |
+| 04:06 | `findMiddle()` line by line, and why the `&&` order matters |
+| 04:58 | **the race traced step by step** — the core of the video |
+| 05:38 | the even-length case, and the second-middle rule falling out of it |
+| 06:30 | the edge cases: one node, two nodes, empty |
+| 07:20 | what each of the three really costs |
+| 08:10 | where the two-pointer trick turns up again |
+| 08:56 | running it yourself |
+| 09:42 | the one sentence to keep |
 
 The video deliberately stays on this one problem — the data structure itself and
 the three ways of finding the middle. The other operations in section 5 below are

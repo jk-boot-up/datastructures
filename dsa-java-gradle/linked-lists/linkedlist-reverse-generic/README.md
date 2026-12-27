@@ -16,7 +16,7 @@ comfortable with Java. Nothing is skipped.
 | I want to… | Do this |
 | --- | --- |
 | Check I am ready | read [`PREREQUISITES.md`](PREREQUISITES.md) |
-| Watch the 12-minute explainer | [`demo-videos/linkedlist-reverse-explained.mp4`](demo-videos/linkedlist-reverse-explained.mp4) |
+| Watch the explainer | [`video/linkedlist-reverse-explained.mp4`](video/) — narrated, about twenty minutes |
 | See it run | `./gradlew run` |
 | Run the tests | `./gradlew test` |
 | Watch the animation | open [`docs/animation.html`](docs/animation.html) in a browser |
@@ -53,11 +53,16 @@ linkedlist-reverse-generic/
 ├── PREREQUISITES.md          ← read this FIRST if you are new to Java
 ├── README.md                 ← this document
 ├── docs/
-│   └── animation.html                    ← interactive, step-by-step animation
-├── demo-videos/              (git-ignored — large media)
-│   ├── linkedlist-reverse-explained.mp4  ← narrated 12-minute walkthrough
-│   ├── linkedlist-reverse-explained.srt  ← subtitles for the video
-│   └── linkedlist-reverse-explained.txt  ← video description + chapter times
+│   ├── animation.html                    ← interactive, step-by-step animation
+│   └── video-spec.md                     ← what the teaching video must be
+├── video/                    ← the teaching video and the scripts that build it
+│   ├── build_video.sh                    ← one command: slides → narration → mp4
+│   ├── scenes.py                         ← slide content and narration, together
+│   ├── make_slides.py                    ← renders one 1920×1080 PNG per scene
+│   ├── capture_animation.mjs             ← screenshots animation.html as it runs
+│   ├── make_subtitles.py                 ← writes the SRT
+│   ├── narration.md                      ← the full spoken script
+│   └── README.md                         ← how to rebuild and publish it
 └── src/
     ├── main/java/org/jk/dsa/learning/
     │   ├── Node.java                 ← one box in the chain
@@ -346,22 +351,39 @@ type. That is generics.
 
 ### 4.7 Prefer to be talked through it? Watch the video
 
-[`demo-videos/linkedlist-reverse-explained.mp4`](demo-videos/linkedlist-reverse-explained.mp4)
-is a narrated, 11-minute walkthrough of everything on this page and in the
-animation. Subtitles are in
-[`linkedlist-reverse-explained.srt`](demo-videos/linkedlist-reverse-explained.srt), and
-[`linkedlist-reverse-explained.txt`](demo-videos/linkedlist-reverse-explained.txt) holds
-a ready-made description with chapter timestamps if you want to upload it.
+[`video/linkedlist-reverse-explained.mp4`](video/) is a narrated walkthrough of
+the reversal, about twenty minutes long. It opens with a short plain-language
+introduction to linked structures, so it works even if you have never met one
+before, and then stays on `reverse()` for the rest of its length. The full
+script is in [`video/narration.md`](video/narration.md),
+[`video/README.md`](video/README.md) explains how to rebuild it, and
+[`docs/video-spec.md`](docs/video-spec.md) is the specification it is built to.
 
-| Chapter | Starts | Covers |
-| --- | --- | --- |
-| 1 | 00:32 | what a singly linked list actually is |
-| 2 | 01:24 | a tour of the animation's four panels |
-| 3 | 02:12 | **`reverse()` line by line** — the core of the video |
-| 4 | 06:38 | the recursive version and its O(n) stack |
-| 5 | 07:44 | every other operation, briefly |
-| 6 | 09:42 | why the list is generic |
-| 7 | 10:14 | running, testing and debugging it yourself |
+| Starts | Covers |
+| --- | --- |
+| 00:00 | title card |
+| 00:47 | what a linked structure is — separate objects, held together only by arrows |
+| 01:56 | the one fact every cost in the class follows from |
+| 02:52 | against the array list you already use |
+| 03:54 | `Node<T>` — a value and an arrow, and nothing else |
+| 05:02 | the list itself: `head`, `tail`, `size` |
+| 05:42 | **what reversing actually means** — nodes never move, every arrow flips |
+| 06:39 | the naive flip, and how it loses the rest of the list |
+| 07:36 | **the trace** — three pointers, step by step |
+| 09:30 | **`reverse()` in full**, and the empty and single-node cases |
+| 10:38 | fixing `head` and `tail` — the bug that hides until `addLast` |
+| 11:41 | the recursive version, and reading `node.next.next = node` slowly |
+| 12:49 | `reversedCopy`, and what the extra memory buys |
+| 13:45 | why the class is written with `<T>` |
+| 14:36 | running it yourself — real output |
+| 15:14 | a guided tour of `docs/animation.html`, live |
+| 19:07 | what to take away |
+
+The video covers the data structure and the reversal. The other operations in
+section 5 below — the adds, the removals, the reads — are deliberately left out
+of it, so that the one algorithm the project is named for gets the whole
+runtime. [`docs/animation.html`](docs/animation.html) is the place to step
+through any of them yourself.
 
 It is 1920×1080, H.264/AAC, so it plays anywhere and uploads to YouTube as is.
 

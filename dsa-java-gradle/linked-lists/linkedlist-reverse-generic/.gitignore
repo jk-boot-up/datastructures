@@ -13,3 +13,12 @@ build/
 # OS
 .DS_Store
 /demo-videos/
+
+# Video build output (large media, not checked in). The scripts under
+# video/ that produce these are committed; the artefacts are not.
+/video/*.mp4
+/video/*.m4a
+/video/*.srt
+/video/poster.png
+/video/build/
+/video/previous/

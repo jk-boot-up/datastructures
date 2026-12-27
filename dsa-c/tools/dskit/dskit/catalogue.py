@@ -1,7 +1,8 @@
 """The course catalogue, in teaching order (see PLAN.md section 5)."""
 
 CATEGORIES = [
-    ("arrays-and-lists", "Arrays and lists"),
+    ("arrays", "Arrays"),
+    ("linked-lists", "Linked lists"),
     ("stacks-and-queues", "Stacks and queues"),
     ("hashing", "Hashing"),
     ("trees", "Trees"),
@@ -14,12 +15,12 @@ CATEGORIES = [
 
 # (category, slug, title, worked example)
 ENTRIES = [
-    ("arrays-and-lists", "static-array", "Static Array", "A week of daily temperatures, one numbered slot per day"),
-    ("arrays-and-lists", "dynamic-array", "Dynamic Array", "A music playlist that grows as songs are added"),
-    ("arrays-and-lists", "singly-linked-list", "Singly Linked List", "A treasure hunt: each clue says where the next one is"),
-    ("arrays-and-lists", "doubly-linked-list", "Doubly Linked List", "A photo viewer with Previous and Next"),
-    ("arrays-and-lists", "circular-linked-list", "Circular Linked List", "Taking turns in a board game, round and round"),
-    ("arrays-and-lists", "skip-list", "Skip List", "A train line with stopping and express services"),
+    ("arrays", "static-array", "Static Array", "A week of daily temperatures, one numbered slot per day"),
+    ("arrays", "dynamic-array", "Dynamic Array", "A music playlist that grows as songs are added"),
+    ("linked-lists", "singly-linked-list", "Singly Linked List", "A treasure hunt: each clue says where the next one is"),
+    ("linked-lists", "doubly-linked-list", "Doubly Linked List", "A photo viewer with Previous and Next"),
+    ("linked-lists", "circular-linked-list", "Circular Linked List", "Taking turns in a board game, round and round"),
+    ("linked-lists", "skip-list", "Skip List", "A train line with stopping and express services"),
     ("stacks-and-queues", "stack", "Stack", "A text editor's undo, and a browser's back button"),
     ("stacks-and-queues", "queue", "Queue", "Documents waiting at an office printer"),
     ("stacks-and-queues", "deque", "Deque", "A hospital waiting room where urgent cases join at the front"),

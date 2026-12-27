@@ -14,12 +14,12 @@ from . import generate, mdhtml
 
 ROOT = generate.ROOT
 REPO_URL = "https://github.com/jk-boot-up/datastructures"
-COMMON_TAGS = ["data structures", "java data structures", "java", "java 25", "algorithms",
+COMMON_TAGS = ["data structures", "java data structures", "java", "algorithms",
                "computer science", "programming tutorial", "beginner", "big o"]
 
 
 def project_dir(slug):
-    hits = sorted(ROOT.glob("*/%s/ds.toml" % slug))
+    hits = sorted(p for p in ROOT.glob("*/*/ds.toml") if generate.slug_of(p.parent) == slug)
     if len(hits) != 1:
         raise SystemExit("dskit: %s project %r" % ("no" if not hits else "more than one", slug))
     return hits[0].parent
@@ -53,7 +53,7 @@ def chapters(pdir):
     import sys
     sys.path.insert(0, str(ROOT / "tools" / "videokit"))
     from videokit.script import split_cues
-    srt = (pdir / "video" / ("%s-explained.srt" % pdir.name)).read_text()
+    srt = (pdir / "video" / ("%s-explained.srt" % generate.slug_of(pdir))).read_text()
     starts = []
     for m in re.finditer(r"(\d\d):(\d\d):(\d\d),(\d\d\d) -->", srt):
         h, mi, s, ms = (int(x) for x in m.groups())
@@ -71,7 +71,7 @@ def chapters(pdir):
 
 
 def runtime(pdir):
-    mp4 = pdir / "video" / ("%s-explained.mp4" % pdir.name)
+    mp4 = pdir / "video" / ("%s-explained.mp4" % generate.slug_of(pdir))
     if not mp4.exists():
         return None
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(mp4)],

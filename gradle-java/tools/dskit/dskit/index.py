@@ -11,7 +11,7 @@ from .generate import ROOT
 
 
 def status(cat, slug):
-    p = ROOT / cat / slug
+    p = ROOT / cat / catalogue.folder(cat, slug)
     if (p / "docs" / "youtube.md").exists():
         return "done"
     if (p / "ds.toml").exists():
@@ -47,7 +47,7 @@ def build():
             if st == "planned":
                 links, label = "", t
             else:
-                base = "%s/%s" % (c, s)
+                base = "%s/%s" % (c, catalogue.folder(c, s))
                 label = "[%s](%s/README.md)" % (t, base)
                 links = " · ".join(["[README](%s/README.md)" % base,
                                     "[explained](%s/docs/%s-explained.md)" % (base, s),

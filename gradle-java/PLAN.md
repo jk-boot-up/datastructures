@@ -12,25 +12,33 @@ regenerated every time a project is built.
 ## 1. What each project contains
 
 Every data structure is one self-contained Gradle project in its own folder,
-`<category>/<slug>/`. None of them depends on another, and none uses code that
+`<category>/<number>-<slug>/`, as in `arrays/01-static-array-v1/`. The number is the
+structure's place in the learning order of its category, and the suffix is the version. None of them depends on another, and none uses code that
 exists elsewhere in the repository: every implementation is written fresh.
 
 | Part | What it is |
 | --- | --- |
-| `src/main/java/...` | The data structure, implemented from scratch in plain Java 25 (iteratively or recursively, generic or not, depending on the project), plus a `Demo` class whose `main` prints the five acts |
+| `src/main/java/...` | The data structure, implemented from scratch in plain Java 25 (iteratively or recursively, generic or not, depending on the project), plus a `Demo` class whose `main` tells the story |
 | `src/test/java/...` | JUnit 6 tests: the operations, the edge cases (empty, one element, full, duplicates), and a test that the demo runs |
-| `ds.toml` | Everything that is not Java: the story, the acts, the diagrams, the video scenes |
+| `ds.toml` | Everything that is not Java: the story, the diagrams, the video scenes |
 | `README.md` + `README.html` | Technologies and versions, how to run, the operations and their costs, the diagrams (linked images), and learning material |
 | `docs/` | The explained walkthrough, problem statement, prerequisites, a one-hour session plan, the specification, architecture, class, data-flow and sequence diagrams (PNG/SVG, never Mermaid), `animation.html`, `thumbnail.png` and `youtube.md` |
 | `video/` | `scenes.py` (narration and slides) and `videokit.toml`; the rendered video, audio and subtitles are not committed |
 
-### The five acts of every demo
+### One connected story
 
-1. **The problem**: the example without this data structure, and what goes wrong (too slow, too much memory, wrong answer).
-2. **The structure**: how it is laid out, drawn and printed.
-3. **The operations**: insert, find and remove, with the real step counts the demo measures.
-4. **The edge case**: the moment that trips people up (full, empty, a collision, a rebalance, a resize).
-5. **The bill**: time and space costs in plain words, and the JDK class (or well-known library) that already does this.
+Every demo, animation and video follows one real-world example from start to finish, and each
+solution leads to the next problem. Nothing is numbered: no "act one", "first demo" or "part two" in
+the demo's output, on a slide, in the narration or in a chapter list. The story still covers:
+
+- **the problem**: the example without this data structure, and what goes wrong (too slow, too much memory, wrong answer);
+- **the structure**: how it is laid out, with each new word explained where the story first needs it;
+- **the operations**: insert, find and remove, with the real step counts the demo measures;
+- **the edge case**: the moment that trips people up (full, empty, a collision, a rebalance, a resize);
+- **the cost**: time and space in plain words, and the JDK class (or well-known library) that already does this.
+
+`arrays/01-static-array-v1` is the reference. Projects built before this rule still tell their story in five
+numbered acts, and change when they are next rebuilt.
 
 ## 2. Making it crystal clear for a complete beginner
 
@@ -64,6 +72,8 @@ follow all of it on the first try.
   arrows as they are at that moment, highlights what just changed, and says in words
   what happened, so the learner watches the data structure work rather than reading
   about it. "Predict first" asks the learner to guess the next picture.
+- **No version numbers in video or audio**: not of Java or any tool, and not the project's own `-v1`
+  suffix. Slides, footers, narration and the animation's voice name the technology and the structure only.
 - **The narration** walks through the same pictures slowly, with a pause after each
   key point, and never relies on the screen.
 
@@ -78,12 +88,14 @@ follow all of it on the first try.
   `insert`, `delete`, `search`, `inorder`, `preorder`, `postorder`, `levelOrder`, `height`;
   graphs `addVertex`, `addEdge`, `bfs`, `dfs`; heaps `insert`, `extractMin`/`extractMax`,
   `heapify`.
-- **Separate projects for each version.** Every structure is built as up to four separate,
-  self-contained projects, in this order:
-  1. `<slug>`: non-recursive (iterative) and non-generic, one concrete element type, as in C;
-  2. `<slug>-recursive`: the same operations written recursively, wherever recursion is natural;
-  3. `<slug>-generic`: non-recursive, written with Java generics so it holds any type of object;
-  4. `<slug>-generic-recursive`: generic and recursive.
+- **A separate project for each version, named `-v1`, `-v2`, `-v3`, `-v4`.** Every structure is built as
+  up to four self-contained projects, easiest first, and each version changes one idea:
+  1. `<slug>-v1`: plain loops and one concrete element type, as in C;
+  2. the same operations written recursively, wherever recursion is natural;
+  3. written with Java generics, so it holds any type of object;
+  4. generic and recursive.
+  A structure without a recursive or a generic version simply has fewer (`stack-v1` is loops,
+  `stack-v2` is generic), and one with a single version has no suffix. Every README lists the versions.
   Recursive projects exist where the operations are naturally recursive (arrays' search and
   traversal, linked lists, trees, heaps, graph traversal, union-find, ropes); stacks, queues,
   deques, circular buffers, bit sets and the probabilistic sketches are simple loops and have
@@ -91,8 +103,9 @@ follow all of it on the first try.
   recursive project explains the call stack, shows the recursion depth of every operation, and
   ends a deep enough recursion in a real `StackOverflowError`. That makes 156 projects: 54 plain,
   35 recursive, 40 generic and 27 generic recursive.
-- **Complexity for every operation.** Time in the best, average and worst case, and auxiliary
-  space, for both versions, in one table; counted steps from the demo sit beside the formulas.
+- **Best, average and worst case in every version.** Each version discusses, in its README and in its
+  video, the time and the space each operation takes in the best, average and worst case, when each
+  case happens, and what the demo counted (`[[case]]` in `ds.toml`). One table sums them up; counted steps from the demo sit beside the formulas.
 - **Compared with the related structures.** Every project has a comparison table against the
   structures a student would weigh it against (an array against a linked list, a stack on an
   array against one on a linked list, a hash table against a search tree), and a list of pros and
@@ -113,7 +126,7 @@ follow all of it on the first try.
   project genuinely needs one (and then the README says why). Even the demos collect
   their output with a plain `StringBuilder`, so a learner never meets a ready-made
   collection inside the project that is teaching how to build one. The JDK's own
-  class is only *mentioned* in act five, as the thing to use in real code once the
+  class is only *mentioned* at the end of the story, as the thing to use in real code once the
   idea is clear. JUnit is the one library every project uses, for the tests.
 - **Java 25 (the current long-term-support release), Gradle 9.8.0** (the newest release), one Gradle wrapper per project, JUnit 6.1.3. The Foojay toolchain resolver downloads JDK 25 on a machine that does not have it.
 - **The domain that explains it best.** Unlike the design-patterns course, there is no
@@ -152,32 +165,37 @@ follow all of it on the first try.
 The Python environment for these tools lives outside the repository
 (`~/.cache/videokit`, which also holds the downloaded voice model), and nothing generated by it is committed.
 
-## 5. The catalogue — 54 data structures in 9 categories
+## 5. The catalogue — 54 data structures in 10 categories
 
 The order is the teaching order: each one builds on ideas from the ones before it.
 Each has the worked example that explains it best.
 
-### 5.1 Arrays and lists — `arrays-and-lists/`
+### 5.1 Arrays — `arrays/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
 | 1 | Static array | A week of daily temperatures, one numbered slot per day |
 | 2 | Dynamic array | A music playlist that grows as songs are added |
+
+### 5.2 Linked lists — `linked-lists/`
+
+| # | Data structure | Worked example |
+| ---: | --- | --- |
 | 3 | Singly linked list | A treasure hunt: each clue says where the next one is |
 | 4 | Doubly linked list | A photo viewer with Previous and Next |
 | 5 | Circular linked list | Taking turns in a board game, round and round |
 | 6 | Skip list | A train line with stopping and express services |
 
-### 5.2 Stacks and queues — `stacks-and-queues/`
+### 5.3 Stacks and queues — `stacks-and-queues/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
 | 7 | Stack | A text editor's undo, and a browser's back button |
 | 8 | Queue | Documents waiting at an office printer |
-| 9 | Deque | A hospital waiting room where urgent cases join at the front |
-| 10 | Circular buffer | A dashcam that keeps only the last minute of footage |
+| 9 | Circular buffer | A dashcam that keeps only the last minute of footage |
+| 10 | Deque | A hospital waiting room where urgent cases join at the front |
 
-### 5.3 Hashing — `hashing/`
+### 5.4 Hashing — `hashing/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
@@ -188,7 +206,7 @@ Each has the worked example that explains it best.
 | 15 | LRU cache | A small desk that keeps only the books you used most recently |
 | 16 | Consistent hash ring | Sharing out the library's books when a new branch opens |
 
-### 5.4 Trees — `trees/`
+### 5.5 Trees — `trees/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
@@ -209,19 +227,19 @@ Each has the worked example that explains it best.
 | 31 | k-d tree | The nearest bus stop to where you are standing |
 | 32 | Quadtree | Finding every tree in a park on a map, zooming in |
 
-### 5.5 Heaps and priority queues — `heaps/`
+### 5.6 Heaps and priority queues — `heaps/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
 | 33 | Binary heap | A hospital emergency department: the most urgent first |
 | 34 | d-ary heap | The same triage, with fewer levels to climb |
-| 35 | Leftist heap | Merging two hospitals' waiting lists |
-| 36 | Pairing heap | A fast, simple mergeable waiting list |
-| 37 | Binomial heap | Merging tournaments of players in logarithmic time |
-| 38 | Fibonacci heap | A sat-nav improving its best-known times as roads are checked |
-| 39 | Indexed priority queue | An airport board where a flight's delay changes its place |
+| 35 | Indexed priority queue | An airport board where a flight's delay changes its place |
+| 36 | Leftist heap | Merging two hospitals' waiting lists |
+| 37 | Pairing heap | A fast, simple mergeable waiting list |
+| 38 | Binomial heap | Merging tournaments of players in logarithmic time |
+| 39 | Fibonacci heap | A sat-nav improving its best-known times as roads are checked |
 
-### 5.6 Graphs — `graphs/`
+### 5.7 Graphs — `graphs/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
@@ -230,7 +248,7 @@ Each has the worked example that explains it best.
 | 42 | Edge list | Every road with its length, sorted for planning cables |
 | 43 | Disjoint set (union-find) | Islands joined by bridges: are these two towns connected? |
 
-### 5.7 Strings and text — `strings/`
+### 5.8 Strings and text — `strings/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
@@ -239,7 +257,7 @@ Each has the worked example that explains it best.
 | 46 | Suffix array | Finding a phrase anywhere in a book |
 | 47 | Inverted index | A book's index at the back, built by a program |
 
-### 5.8 Probabilistic — `probabilistic/`
+### 5.9 Probabilistic — `probabilistic/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
@@ -247,7 +265,7 @@ Each has the worked example that explains it best.
 | 49 | Count-min sketch | Which hashtags are trending right now? |
 | 50 | HyperLogLog | How many different people visited a website today? |
 
-### 5.9 Specialised — `specialised/`
+### 5.10 Specialised — `specialised/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
@@ -259,7 +277,7 @@ Each has the worked example that explains it best.
 ## 6. Generic versions (40 of the 54, and 27 of those also recursive)
 
 Every plain project is written the way a C textbook writes it, with one concrete element type
-(`String` or `int`). Wherever it makes sense, a sibling project `<slug>-generic` implements the
+(`String` or `int`). Wherever it makes sense, a later version implements the
 same structure again with Java generics, so it can hold any type of object: songs, photos,
 `Integer`s, a `record` of your own. The plain project is never changed by its sibling; the
 sibling is built straight after it, and teaches what generics add:
@@ -281,7 +299,7 @@ matrices and sparse tables work on characters, bits or numbers by nature, so the
 
 The design-patterns course pairs a plain version with a real-framework version where
 the real one teaches something new. For data structures the JDK's own class is
-covered inside each project (act five), so a separate project is only worth it where
+covered inside each project (at the end of its story), so a separate project is only worth it where
 a well-known library adds something the JDK does not. Candidates, each a new
 `<slug>-with-<library>` project beside its plain twin:
 

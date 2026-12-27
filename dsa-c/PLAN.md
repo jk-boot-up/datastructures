@@ -107,23 +107,28 @@ These are copies of the Java course's tools, adapted for C, so this folder stand
 Python environment for them lives outside the repository (`~/.cache/videokit`), and nothing it
 generates is committed.
 
-## 5. The catalogue — 54 data structures in 9 categories
+## 5. The catalogue — 54 data structures in 10 categories
 
 The order is the teaching order: each one builds on ideas from the ones before it.
 Each has the worked example that explains it best.
 
-### 5.1 Arrays and lists — `arrays-and-lists/`
+### 5.1 Arrays — `arrays/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
 | 1 | Static array | A week of daily temperatures, one numbered slot per day |
 | 2 | Dynamic array | A music playlist that grows as songs are added |
+
+### 5.2 Linked lists — `linked-lists/`
+
+| # | Data structure | Worked example |
+| ---: | --- | --- |
 | 3 | Singly linked list | A treasure hunt: each clue says where the next one is |
 | 4 | Doubly linked list | A photo viewer with Previous and Next |
 | 5 | Circular linked list | Taking turns in a board game, round and round |
 | 6 | Skip list | A train line with stopping and express services |
 
-### 5.2 Stacks and queues — `stacks-and-queues/`
+### 5.3 Stacks and queues — `stacks-and-queues/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
@@ -132,7 +137,7 @@ Each has the worked example that explains it best.
 | 9 | Deque | A hospital waiting room where urgent cases join at the front |
 | 10 | Circular buffer | A dashcam that keeps only the last minute of footage |
 
-### 5.3 Hashing — `hashing/`
+### 5.4 Hashing — `hashing/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
@@ -143,7 +148,7 @@ Each has the worked example that explains it best.
 | 15 | LRU cache | A small desk that keeps only the books you used most recently |
 | 16 | Consistent hash ring | Sharing out the library's books when a new branch opens |
 
-### 5.4 Trees — `trees/`
+### 5.5 Trees — `trees/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
@@ -164,7 +169,7 @@ Each has the worked example that explains it best.
 | 31 | k-d tree | The nearest bus stop to where you are standing |
 | 32 | Quadtree | Finding every tree in a park on a map, zooming in |
 
-### 5.5 Heaps and priority queues — `heaps/`
+### 5.6 Heaps and priority queues — `heaps/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
@@ -176,7 +181,7 @@ Each has the worked example that explains it best.
 | 38 | Fibonacci heap | A sat-nav improving its best-known times as roads are checked |
 | 39 | Indexed priority queue | An airport board where a flight's delay changes its place |
 
-### 5.6 Graphs — `graphs/`
+### 5.7 Graphs — `graphs/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
@@ -185,7 +190,7 @@ Each has the worked example that explains it best.
 | 42 | Edge list | Every road with its length, sorted for planning cables |
 | 43 | Disjoint set (union-find) | Islands joined by bridges: are these two towns connected? |
 
-### 5.7 Strings and text — `strings/`
+### 5.8 Strings and text — `strings/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
@@ -194,7 +199,7 @@ Each has the worked example that explains it best.
 | 46 | Suffix array | Finding a phrase anywhere in a book |
 | 47 | Inverted index | A book's index at the back, built by a program |
 
-### 5.8 Probabilistic — `probabilistic/`
+### 5.9 Probabilistic — `probabilistic/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |
@@ -202,7 +207,7 @@ Each has the worked example that explains it best.
 | 49 | Count-min sketch | Which hashtags are trending right now? |
 | 50 | HyperLogLog | How many different people visited a website today? |
 
-### 5.9 Specialised — `specialised/`
+### 5.10 Specialised — `specialised/`
 
 | # | Data structure | Worked example |
 | ---: | --- | --- |

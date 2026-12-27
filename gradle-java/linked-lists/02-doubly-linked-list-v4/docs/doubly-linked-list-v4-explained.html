@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doubly Linked List (Generic, Recursive), Explained</title>
+<style>
+:root,[data-theme=light]{color-scheme:light;--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--card:#fff;--line:#d5dbe5;
+--accent:#6d28d9;--code:#f1f5f9;--link:#1d4ed8}
+[data-theme=dim]{color-scheme:dark;--bg:#1f2430;--fg:#d8dee9;--muted:#a3acbf;--card:#2a3140;--line:#3d4659;
+--accent:#b4a4f5;--code:#262c39;--link:#8cb4ff}
+[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--fg:#e2e8f0;--muted:#94a3b8;--card:#1e293b;--line:#334155;
+--accent:#a78bfa;--code:#020617;--link:#93c5fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:1.45rem;margin:1.8em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:1.4em 0 .4em}
+a{color:var(--link)}
+p,ul,ol{margin:.6em 0}
+li{margin:.25em 0}
+strong{color:var(--fg)}
+code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:.86rem}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0f172a}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+footer{max-width:920px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.85rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6em 1em;margin:1em 0}
+summary{cursor:pointer;font-weight:700}
+.themes{position:fixed;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);
+border-radius:999px;background:var(--card);font-size:.8rem;z-index:10}
+.themes button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit}
+.themes button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+@media print{.themes{display:none}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("md-theme")}catch(e){}
+if(t!=="light"&&t!=="dim"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();</script>
+</head>
+<body>
+<div class="themes" role="group" aria-label="Theme">
+<button type="button" data-t="light">Light</button><button type="button" data-t="dim">Dim</button><button type="button" data-t="dark">Dark</button>
+</div>
+<script>(function(){var bs=document.querySelectorAll(".themes button");
+function show(t){document.documentElement.setAttribute("data-theme",t);
+bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")})}
+show(document.documentElement.getAttribute("data-theme"));
+bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);
+try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
+<main>
+<h1 id="doubly-linked-list-v4-explained">Doubly Linked List (Generic, Recursive), Explained</h1>
+<h2 id="in-one-sentence">In one sentence</h2>
+<p>The generic recursive doubly linked list matches Node&lt;T&gt; data with equals, walks by recursion along next or prev, links in O(1), and uses a frame per node walked.</p>
+<h2 id="the-picture">The picture</h2>
+<p><img alt="A recursive search along prev from the tail: mountain, forest, then dog equals" src="images/structure.png"></p>
+<p><em>A recursive search along prev from the tail: mountain, forest, then dog equals</em></p>
+<h2 id="the-everyday-idea">The everyday idea</h2>
+<p>Picture guards on a train carrying any kind of cargo. Asked whether a carriage holds a certain crate, a guard checks their own carriage and, if not, asks the next guard along, forwards or backwards, and waits. Each guard only needs to know how to compare two crates.</p>
+<h2 id="the-5-acts">The 5 acts</h2>
+<h3 id="act-1-recursion-along-prev-with-equals">Act 1: Recursion along prev, with equals</h3>
+<p>Starting at the tail, each call compares its photo with the key using <code>equals</code> and, if not equal, recurses on <code>prev</code>. Mountain and forest do not match; dog does, because a record's <code>equals</code> compares name and size: a base case. Display backward follows the same prev pointers to <code>null</code>, five calls deep.</p>
+<p><img alt="Three calls along prev; the third finds an equal Photo" src="images/act-1-1.png"></p>
+<p><strong>Three calls along prev; the third finds an equal Photo</strong> Here are the three calls, from the tail backwards.</p>
+<p>What the demo printed:</p>
+<pre><code>mountain 1200KB: not equal, recurse on prev
+  forest 930KB: not equal, recurse on prev
+    dog 610KB: equals   &lt;- base case: found
+tail -&gt; mountain 1200KB &lt;-&gt; ... &lt;-&gt; beach 820KB &lt;- head, depth 5</code></pre>
+<h3 id="act-2-the-same-recursion-any-type">Act 2: The same recursion, any type</h3>
+<p>The same recursive methods work on <code>Integer</code> sizes and <code>String</code> names: five calls deep each, whatever <code>T</code> is.</p>
+<p><img alt="Five names, linked both ways" src="images/act-2-1.png"></p>
+<p><strong>Five names, linked both ways</strong> Here are the names.</p>
+<p>What the demo printed:</p>
+<pre><code>&lt;Integer&gt; count() = 5, depth 5
+&lt;String&gt;  head -&gt; beach &lt;-&gt; cake &lt;-&gt; dog &lt;-&gt; forest &lt;-&gt; mountain &lt;- tail, depth 5</code></pre>
+<h3 id="act-3-both-ends-without-recursion-the-middle-found-recursively">Act 3: Both ends without recursion; the middle found recursively</h3>
+<p>Inserting at the beginning and the end uses head and tail: depth 0. In the middle, the node is found recursively and then linked in O(1): <code>search</code> finds the dog at depth 4; <code>insertAtPosition(3, garden)</code> finds the node before at depth 2 and sets 4 pointers; <code>deleteByKey(cake)</code> finds it at depth 3 and changes 2.</p>
+<p><img alt="After the changes: airport ... river, garden in, cake out" src="images/act-3-1.png"></p>
+<p><strong>After the changes: airport ... river, garden in, cake out</strong> Here is the album now.</p>
+<p>What the demo printed:</p>
+<pre><code>insertAtBeginning and insertAtEnd: depth 0, 6 pointer changes
+search(new Photo(&quot;dog&quot;, 610)) = position 3: 4 equals calls, depth 4
+insertAtPosition(3, garden 760KB): found at depth 2, 4 pointers set
+deleteByKey(new Photo(&quot;cake&quot;, 540)): found at depth 3, 2 pointers changed</code></pre>
+<h3 id="act-4-reversal-recursively">Act 4: Reversal, recursively</h3>
+<p>Each call swaps its node's prev and next and recurses on the saved old next: seven calls deep for seven photos, 14 pointer changes, then head and tail swap: 16.</p>
+<p><img alt="The reversed album" src="images/act-4-1.png"></p>
+<p><strong>The reversed album</strong> Here is the reversed album.</p>
+<p>What the demo printed:</p>
+<pre><code>reverse(): depth 7, 16 pointer changes
+head -&gt; river 880KB &lt;-&gt; mountain 1200KB &lt;-&gt; ... &lt;-&gt; airport 700KB &lt;- tail</code></pre>
+<h3 id="act-5-the-limit-of-recursion">Act 5: The limit of recursion</h3>
+<p>A million <code>insertAtEnd</code> calls need no recursion; counting the million recursively needs a frame per node and throws <code>StackOverflowError</code>. Generics change what each node refers to; recursion changes how much stack each walk needs.</p>
+<p><img alt="One frame per node: a million overflow" src="images/act-5-1.png"></p>
+<p><strong>One frame per node: a million overflow</strong> One call per node. Far too many.</p>
+<p>What the demo printed:</p>
+<pre><code>count() of 1,000,000 nodes: StackOverflowError, one frame per node
+generics change what each node refers to; recursion changes how much stack each walk needs</code></pre>
+<h2 id="the-operations-in-code">The operations in code</h2>
+<h3 id="delete-by-key-find-recursively-unlink-in-o-1">Delete by key: find recursively, unlink in O(1)</h3>
+<pre><code>/** Deletion by key: find the node recursively, then unlink it in O(1). O(n) time and stack. */
+public boolean deleteByKey(T key) {
+    Node&lt;T&gt; node = find(head, key);
+    if (node == null) {
+        return false;
+    }
+    deleteNode(node);
+    return true;
+}
+
+private Node&lt;T&gt; find(Node&lt;T&gt; node, T key) {
+    if (node == null) {
+        return null;               // base case: not found
+    }
+    steps.enter();
+    steps.compare();
+    Node&lt;T&gt; result = node.data.equals(key) ? node : find(node.next, key);
+    steps.exit();
+    return result;
+}</code></pre>
+<p><code>find</code> compares with <code>equals</code> and recurses on <code>node.next</code>; <code>deleteNode</code> then points the neighbours at each other.</p>
+<h3 id="display-backward">Display backward</h3>
+<pre><code>/** Display backward: the same recursion, starting at the tail and following prev. O(n) time and stack. */
+public String displayBackward() {
+    StringBuilder s = new StringBuilder(&quot;tail -&gt; &quot;);
+    if (tail == null) {
+        s.append(&quot;null&quot;);
+    }
+    displayBackward(tail, s);
+    return s.append(&quot; &lt;- head&quot;).toString();
+}
+
+private void displayBackward(Node&lt;T&gt; node, StringBuilder s) {
+    if (node == null) {            // base case: past the head
+        return;
+    }
+    steps.enter();
+    steps.step();
+    s.append(node.data).append(node.prev != null ? &quot; &lt;-&gt; &quot; : &quot;&quot;);
+    displayBackward(node.prev, s);
+    steps.exit();
+}</code></pre>
+<p>The same recursion as display forward, started at the tail and following <code>prev</code>.</p>
+<h3 id="reversal">Reversal</h3>
+<pre><code>/**
+ * Reverses the list: swap this node&#x27;s prev and next, then reverse from the old next; finally
+ * swap head and tail. O(n) time and stack.
+ */
+public void reverse() {
+    reverse(head);
+    Node&lt;T&gt; t = head;
+    head = tail;
+    tail = t;
+    steps.pointer(2);
+}
+
+private void reverse(Node&lt;T&gt; node) {
+    if (node == null) {            // base case: past the old tail
+        return;
+    }
+    steps.enter();
+    Node&lt;T&gt; oldNext = node.next;
+    node.next = node.prev;
+    node.prev = oldNext;
+    steps.pointer(2);
+    reverse(oldNext);
+    steps.exit();
+}</code></pre>
+<p>Swap <code>prev</code> and <code>next</code>, recurse on the saved old next; then swap head and tail.</p>
+<h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space (call stack)</th><th>Same operation as a loop</th><th>Steps counted in the demo</th></tr></thead><tbody><tr><td>Display forward / backward, count</td><td>Recurse along next from head, or prev from tail</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 5 for 5 nodes</td></tr><tr><td>Insert / delete at both ends</td><td>Through head or tail; no recursion</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>O(1)</td><td>depth 0</td></tr><tr><td>Insert at position</td><td>Find the node before recursively, then 4 pointers</td><td>O(1) at 0 / O(n) / O(n)</td><td>O(pos)</td><td>O(1)</td><td>depth 2, 4 pointers</td></tr><tr><td>Delete by key / search</td><td>Recurse comparing with equals, then unlink in O(1)</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 3, 2 pointers; search depth 4</td></tr><tr><td>Reverse</td><td>Swap prev and next, recurse on the old next</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 7, 16 pointer changes</td></tr></tbody></table>
+<h2 id="compared-with-related-structures">Compared with related structures</h2>
+<p>The four doubly-linked-list projects side by side (n nodes):</p>
+<table><thead><tr><th>Property</th><th>Generic, recursive (this)</th><th>Generic, loops</th><th>String, recursive</th><th>String, loops</th></tr></thead><tbody><tr><td>Element types</td><td>any T</td><td>any T</td><td>String</td><td>String</td></tr><tr><td>Both ends</td><td>O(1), no recursion</td><td>O(1)</td><td>O(1), no recursion</td><td>O(1)</td></tr><tr><td>Walks</td><td>O(n) time and stack</td><td>O(n) time, O(1) space</td><td>O(n) time and stack</td><td>O(n) time, O(1) space</td></tr><tr><td>A million nodes</td><td>StackOverflowError</td><td>fine</td><td>StackOverflowError</td><td>fine</td></tr></tbody></table>
+<h2 id="the-verdict">The verdict</h2>
+<p>A study piece bridging lists and trees; use loops or <code>LinkedList&lt;E&gt;</code> in real code.</p>
+<h2 id="how-to-recognise-it-in-code-you-did-not-write">How to recognise it in code you did not write</h2>
+<ul><li><code>find(node.next, key)</code> or <code>find(node.prev, key)</code> with <code>node.data.equals(key)</code>.</li></ul>
+<h2 id="where-you-have-already-met-this">Where you have already met this</h2>
+<ul><li><code>doubly-linked-list-v3</code> and <code>doubly-linked-list-v2</code>.</li></ul>
+</main>
+<footer>Generated from <code>doubly-linked-list-v4-explained.md</code>; edit the Markdown, not this file.</footer>
+</body>
+</html>

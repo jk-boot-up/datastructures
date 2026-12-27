@@ -1,0 +1,610 @@
+# ds.toml: everything about this project that is not Java code.
+# tools/dskit turns it into the README, docs, pictures, animation and video scenes.
+
+case_intro = """The same operation can be cheap one day and expensive the next, depending on where the element is. The **best case** is the luckiest it can be, the **worst case** is the unluckiest, and the **average case** is what you pay on average if every position is equally likely. The demo measures all three on a week of 7 readings by trying every reading and every position.
+
+`n` is the number of elements. **Time** counts steps, and **space** counts the extra memory an operation needs on top of the array itself."""
+
+[project]
+slug = "static-array-v1"
+category = "arrays"
+title = "Static Array"
+package = "staticarray"
+main_class = "StaticArrayDemo"
+example = "A week of daily temperatures, one element per day"
+tagline = "Any element in one step"
+bold = "A static array keeps its values side by side in memory, so it can reach any one of them in a single step. The price is that its size is fixed, and making room in the middle means moving values along."
+analogy_short = "A row of numbered lockers"
+jdk = "Java's own arrays (`int[]`), with `java.util.Arrays` for `fill`, `copyOf`, `sort` and `binarySearch`"
+thumb_lines = ["STATIC", "ARRAY"]
+thumb_code = "arr[i]  O(1)"
+youtube_title = "Static Array in Java - Operations and Complexity"
+youtube_tags = ["static array", "array operations", "linear search", "binary search", "array insertion deletion", "time complexity"]
+youtube_description = """Static Array in Java, explained through one weather station and its list of temperatures. The week starts out in seven separate variables, where even finding the hottest day means writing every comparison by hand. One array fixes that, and we see how the computer reaches any reading in a single calculation. Then the station's own questions lead the way: finding a value with linear search, finding it faster with binary search on a sorted copy (20 comparisons instead of a million), making room for a reading that was left out, removing one that was wrong, and running out of space. Every cost is counted, not just claimed. We then look at the best, average and worst case of every operation, in time and in space, and at how the static array compares with a dynamic array and a linked list."""
+
+[readme]
+intro = """A **static array** is a row of places in memory, side by side, each holding one value of the same type. Every place has a number, its **index**, and the first index is 0. In Java you create one with `new int[10]`; in C, with `int arr[10]`.
+
+Because the places touch and are all the same size, the computer can work out where any of them is without searching. That is the array's great strength. Its weakness is that the number of places is fixed when it is created.
+
+This project builds the operations every data-structures textbook lists for arrays: visit every element, read, change, insert, delete, search, find the largest, and reverse. All of them are written with simple loops. The next version, `static-array-v2`, writes the same operations with recursion."""
+analogy = """Picture a row of numbered lockers in a school corridor: locker 0, locker 1, locker 2, all the same size and all touching. If someone says "open locker 3", you do not search; you walk straight to it, because you know where locker 3 is. That is array access by index. To fit a new locker into the middle, every locker after it would have to move one place along, and the corridor has a fixed length: when it is full, there is no room for another."""
+example = """A weather station records one temperature a day, in whole degrees Celsius. The week is stored in an `int` array with 10 places: Monday at index 0 through Sunday at index 6, so n = 7, with 3 places spare. The demo then follows the station: it reads Thursday, corrects Saturday, looks for the day that was 24 degrees, searches a sorted copy, fits in a reading that was left out, throws out one that was wrong, runs out of room, and moves to a bigger array that can hold a month."""
+why = """Without an array, seven days are seven separate variables, and every question has to name them all. Finding the hottest day takes six comparisons written out by hand, and "the temperature on day 3" needs a branch for each day. An array gives the seven values one name and a number each, so one short loop answers the question for 7 values or for 7 million."""
+when_use = [
+  "The number of elements is known in advance and does not change much.",
+  "You access elements by index, and need that access to be O(1).",
+  "Memory must be compact: an array stores nothing but the elements.",
+  "The data is sorted and searched often: binary search needs O(1) access to the middle.",
+]
+when_not = [
+  "The number of elements grows without a known limit: use a dynamic array.",
+  "You insert or delete at the front or middle often: every later element shifts; a linked list does it in O(1) once positioned.",
+  "Elements are looked up by a key rather than an index: use a hash table.",
+]
+met_before = [
+  "`String[] args` in every Java `main` method.",
+  "Pixels of an image, the squares of a chess board, the days of a month.",
+  "Inside Java's `ArrayList`, `HashMap` and `ArrayDeque`, which all store their data in arrays.",
+]
+
+[[word]]
+term = "array"
+meaning = "A collection of elements of the same type in consecutive memory locations, accessed by index."
+[[word]]
+term = "element"
+meaning = "One value stored in the array; `arr[i]` is the element at index i."
+[[word]]
+term = "index"
+meaning = "The position of an element, from 0 to capacity - 1. The first element is at index 0."
+[[word]]
+term = "base address"
+meaning = "The memory address of `arr[0]`. The address of `arr[i]` is base address + i x element size."
+[[word]]
+term = "capacity (MAX)"
+meaning = "The number of places the array has, fixed when it is created: 10 here."
+[[word]]
+term = "size (n)"
+meaning = "The number of elements actually stored, in `arr[0]` to `arr[n-1]`: 7 here."
+[[word]]
+term = "traversal"
+meaning = "Visiting every element once, from index 0 to n - 1."
+[[word]]
+term = "shift"
+meaning = "Moving an element one position left or right to open or close a gap during insertion or deletion."
+[[word]]
+term = "overflow and underflow"
+meaning = "Inserting into a full array (overflow) or deleting from an empty one (underflow)."
+
+[[operation]]
+name = "Traverse"
+does = "Visit arr[0] to arr[n-1] once"
+time = "O(n) / O(n) / O(n)"
+space = "O(1)"
+counted = "7 reads for the week"
+[[operation]]
+name = "Access `get(i)`"
+does = "Return arr[i], by address calculation"
+time = "O(1) / O(1) / O(1)"
+space = "O(1)"
+counted = "1 step, for any i and any n"
+[[operation]]
+name = "Update `update(i, x)`"
+does = "Replace arr[i]"
+time = "O(1) / O(1) / O(1)"
+space = "O(1)"
+counted = "1 step"
+[[operation]]
+name = "Insert `insertAt(pos, x)`"
+does = "Shift arr[pos..n-1] right, store x"
+time = "O(1) at the end / O(n) / O(n) at the front"
+space = "O(1)"
+counted = "5 shifts to insert at index 2 of 7"
+[[operation]]
+name = "Delete `deleteAt(pos)`"
+does = "Shift arr[pos+1..n-1] left"
+time = "O(1) at the end / O(n) / O(n) at the front"
+space = "O(1)"
+counted = "7 shifts to delete index 0 of 8"
+[[operation]]
+name = "Linear search"
+does = "Compare with each element in turn"
+time = "O(1) / O(n) / O(n)"
+space = "O(1)"
+counted = "5 comparisons to find 24; 7 to learn 30 is absent"
+[[operation]]
+name = "Binary search (sorted)"
+does = "Compare with the middle, discard half, repeat"
+time = "O(1) / O(log n) / O(log n)"
+space = "O(1)"
+counted = "3 comparisons on the sorted week; 20 on 1,000,000"
+[[operation]]
+name = "Find maximum"
+does = "Compare each element with the largest so far"
+time = "O(n) / O(n) / O(n)"
+space = "O(1)"
+counted = "6 comparisons for the week (n - 1)"
+[[operation]]
+name = "Reverse"
+does = "Swap arr[i] and arr[n-1-i] moving inward"
+time = "O(n) / O(n) / O(n)"
+space = "O(1)"
+counted = "n / 2 swaps"
+[[operation]]
+name = "Grow"
+does = "Impossible in place: allocate a bigger array and copy"
+time = "O(n) / O(n) / O(n)"
+space = "O(n)"
+counted = "10 copies to grow from 10 to 31 places"
+
+listing_intro = """These are the five operations every textbook array chapter shows, exactly as they appear in `StaticArray.java`. Each is a loop, and each uses O(1) extra space: a few index variables, whatever the size of the array."""
+[[listing]]
+op = "Traversal"
+method = "StaticArray#traverse"
+note = """One loop from 0 to n - 1: every element is visited exactly once, so traversal is O(n) time and O(1) space."""
+[[listing]]
+op = "Insertion at a position"
+method = "StaticArray#insertAt"
+note = """The loop runs from the last element down to `pos`, so each element moves into the empty place to its right; running it from `pos` upwards would overwrite elements before they are moved. The number of shifts is n - pos: the whole array for pos = 0, nothing for pos = n."""
+[[listing]]
+op = "Deletion at a position"
+method = "StaticArray#deleteAt"
+note = """The mirror image of insertion: the loop runs upwards from `pos`, each element moving into the place to its left, n - pos - 1 shifts."""
+[[listing]]
+op = "Linear search"
+method = "StaticArray#linearSearch"
+note = """Compare with each element in turn and stop at the first match: 1 comparison in the best case, n in the worst, and n when the key is absent."""
+[[listing]]
+op = "Binary search"
+method = "StaticArray#binarySearch"
+note = """Only for a sorted array. Each comparison with the middle element discards half of the remaining range, so at most about log2(n) + 1 comparisons: 20 for a million elements. `mid` is computed as `low + (high - low) / 2`, because `(low + high) / 2` can overflow when both are large."""
+
+[compare]
+intro = """How a static array compares with the structures it is usually weighed against (n elements):"""
+columns = ["Operation", "Static array", "Dynamic array", "Singly linked list"]
+rows = [
+  ["Access element i", "O(1)", "O(1)", "O(n)"],
+  ["Insert or delete at the front", "O(n) shifts", "O(n) shifts", "O(1)"],
+  ["Insert or delete at the end", "O(1), until full", "O(1) amortised", "O(n), or O(1) with a tail pointer"],
+  ["Search (unsorted)", "O(n)", "O(n)", "O(n)"],
+  ["Search (sorted)", "O(log n), binary search", "O(log n), binary search", "O(n): no middle to jump to"],
+  ["Size", "fixed at creation", "grows by copying", "grows one node at a time"],
+  ["Extra memory per element", "none", "spare capacity", "one next pointer per node"],
+  ["Memory layout", "consecutive", "consecutive", "scattered nodes"],
+]
+
+pros = [
+  "O(1) access to any element by index.",
+  "No extra memory: nothing is stored but the elements.",
+  "Consecutive memory is fast to read in order (the processor cache loads neighbours together).",
+  "Binary search works, because the middle element can be reached directly.",
+]
+cons = [
+  "The capacity is fixed; growing means allocating a new array and copying.",
+  "Insertion and deletion shift elements: O(n) at the front.",
+  "Space is wasted when n is much smaller than the capacity.",
+  "Inserting into a full array is an overflow.",
+]
+
+[[case]]
+op = "Read or change by index"
+best = ["O(1)", "1 step", "any index"]
+average = ["O(1)", "1 step", "any index"]
+worst = ["O(1)", "1 step", "any index"]
+space = """O(1) in every case. The address is calculated the same way for the first element and the last, so there is no good or bad day."""
+[[case]]
+op = "Linear search"
+best = ["O(1)", "1 comparison", "the value is at index 0"]
+average = ["O(n)", "4 comparisons for 7 readings, (n + 1) / 2", "the value is equally likely to be anywhere"]
+worst = ["O(n)", "7 comparisons", "the value is last, or not there at all"]
+space = """O(1) in every case: one index variable, however long the search takes."""
+[[case]]
+op = "Binary search (sorted array)"
+best = ["O(1)", "1 comparison", "the value is exactly in the middle"]
+average = ["O(log n)", "2.4 comparisons for 7 readings", "the value is equally likely to be anywhere"]
+worst = ["O(log n)", "3 comparisons; 20 for 1,000,000", "the last half to be ruled out still holds the value, or it is missing"]
+space = """O(1) in every case: `low`, `high` and `mid`."""
+[[case]]
+op = "Insert"
+best = ["O(1)", "0 shifts", "at the end, with a place free"]
+average = ["O(n)", "3.5 shifts for 7 readings, n / 2", "every position is equally likely"]
+worst = ["O(n)", "7 shifts", "at the front: every element moves"]
+space = """O(1) in every case: the shifting happens inside the array itself."""
+[[case]]
+op = "Delete"
+best = ["O(1)", "0 shifts", "the last element"]
+average = ["O(n)", "3 shifts for 7 readings, (n - 1) / 2", "every position is equally likely"]
+worst = ["O(n)", "6 shifts", "the first element: all the others move"]
+space = """O(1) in every case: the shifting happens inside the array itself."""
+[[case]]
+op = "Visit every element, find the largest, reverse"
+best = ["O(n)", "7 reads, 6 comparisons or 3 swaps", "always"]
+average = ["O(n)", "the same", "always"]
+worst = ["O(n)", "the same", "always"]
+space = """O(1) in every case. The loop has to go through the elements whatever they hold, so all three cases are equal."""
+[[case]]
+op = "Move to a bigger array"
+best = ["O(n)", "10 copies for 10 readings", "always"]
+average = ["O(n)", "the same", "always"]
+worst = ["O(n)", "the same", "always"]
+space = """O(n) in every case: the only operation here that needs a second array."""
+
+[[mistake]]
+mistake = "Counting indexes from 1"
+happens = "Monday is read from `arr[1]` and skipped, and the last read goes past the end."
+fix = "The first index is 0 and the last is n - 1."
+[[mistake]]
+mistake = "Looping with `i <= n`"
+happens = "The last pass reads `arr[n]`, beyond the elements (or beyond the array, which throws `ArrayIndexOutOfBoundsException`)."
+fix = "Loop with `i < n`."
+[[mistake]]
+mistake = "Shifting in the wrong direction on insertion"
+happens = "Shifting from `pos` upwards copies `arr[pos]` into every later place, overwriting the data."
+fix = "Insertion shifts from the end down to `pos`; deletion shifts from `pos` up to the end."
+[[mistake]]
+mistake = "Binary search on unsorted data"
+happens = "It discards the half that actually holds the key and reports -1."
+fix = "Sort first, or use linear search."
+[[mistake]]
+mistake = "`mid = (low + high) / 2`"
+happens = "For very large arrays `low + high` overflows `int` and becomes negative."
+fix = "`mid = low + (high - low) / 2`."
+
+[[exercise]]
+level = "easy"
+question = """Write `int countAbove(int limit)` that returns how many elements are greater than `limit`. What is its time and space complexity?"""
+answer = """```java
+int countAbove(int limit) {
+    int count = 0;
+    for (int i = 0; i < n; i++) {
+        if (arr[i] > limit) count++;
+    }
+    return count;
+}
+```
+One pass over n elements: O(n) time, O(1) extra space (one counter)."""
+[[exercise]]
+level = "medium"
+question = """Write `void insertSorted(int x)`, which inserts `x` into an array that is sorted ascending so that it stays sorted. How many shifts does inserting 22 into [19, 20, 21, 23, 24, 25, 26] take?"""
+answer = """```java
+void insertSorted(int x) {
+    if (n == arr.length) throw new IllegalStateException("overflow");
+    int i = n - 1;
+    while (i >= 0 && arr[i] > x) {
+        arr[i + 1] = arr[i];
+        i--;
+    }
+    arr[i + 1] = x;
+    n++;
+}
+```
+It shifts every element greater than x one place right, starting from the end: 23, 24, 25 and 26, four shifts, then stores 22 at index 3. This is also the inner step of insertion sort."""
+[[exercise]]
+level = "harder"
+question = """Binary search in this project returns any index holding the key. Write `int firstOccurrence(int key)` that returns the lowest index holding `key` in a sorted array with duplicates, still in O(log n)."""
+answer = """```java
+int firstOccurrence(int key) {
+    int low = 0, high = n - 1, result = -1;
+    while (low <= high) {
+        int mid = low + (high - low) / 2;
+        if (arr[mid] == key) {
+            result = mid;          // remember it, but keep looking to the left
+            high = mid - 1;
+        } else if (arr[mid] < key) {
+            low = mid + 1;
+        } else {
+            high = mid - 1;
+        }
+    }
+    return result;
+}
+```
+When the middle equals the key, it is recorded and the search continues in the left half, so the loop still halves the range each time: O(log n)."""
+
+[hero]
+caption = "int arr[10] with n = 7: elements at indexes 0 to 6, three free places"
+picture = { type = "array", cells = [21, 23, 19, 25, 24, 22, 20, "", "", ""], size = 7, pointers = [[7, "n = 7"]], title = "a week of temperatures, Monday at index 0" }
+
+# -------------------------------------------------------------- the story
+# One connected story: each solution leads to the next problem.
+[[story]]
+title = "A week in seven variables"
+summary = "Without an array: six hand-written comparisons to find the hottest day, and a seven-branch switch for 'day number 3'."
+detail = """The station's first week is stored in seven variables, `mon` to `sun`. It works, but nothing connects them: finding the hottest day means writing six comparisons one after another, and asking for "the temperature on day 3" needs a `switch` with a branch for each day. A second week would need seven more variables and all of this code again."""
+console = [["mon=21 tue=23 wed=19 thu=25 fri=24 sat=22 sun=20", "muted"], ["the hottest day, by hand: 6 comparisons written out one by one, answer 25 C", "amber"], ["\"day number 3\" needs a switch with 7 branches: 25 C", "amber"]]
+[[story.frame]]
+caption = "Seven names and no index, so no loop can visit them"
+say = """Here is the station's first week. [[slnc 300]] Seven temperatures, in seven separate variables, one for each day. [[slnc 500]] Which day was the hottest? [[slnc 300]] To answer that, we write six comparisons, one after another, by hand. [[slnc 500]] What was the temperature on day number three? [[slnc 300]] That needs a switch, with seven branches. [[slnc 500]] The trouble is that nothing connects these variables. [[slnc 300]] A loop cannot walk through them, and a second week would mean writing everything again. [[slnc 400]] What we want is one name for the whole week, and a number for each day."""
+picture = { type = "grid", rows = [[21, 23, 19, 25, 24, 22, 20]], col_labels = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], cell_w = 76, cell_h = 56, marks = { "0,3" = "hi" }, note = "the hottest, 25 C, found by six comparisons written by hand" }
+
+[[story]]
+title = "The same week in one array"
+summary = "Capacity 10, n = 7, 40 bytes in one block; the address of arr[3] is base + 3 x 4, so reading Thursday and correcting Saturday take 1 step each."
+detail = """`int[] arr = new int[10]` reserves ten consecutive `int` places, 40 bytes in one block; the week fills the first seven, so n = 7. One loop now finds the hottest day, for 7 readings or 7 million. The important property is the address calculation: every element is 4 bytes, so `arr[3]` is at base address + 3 x 4 = base + 12. The computer does not search for element 3; it calculates where it is. That is why `get(3)` takes one step, and why correcting Saturday with `update(5, 26)` takes one step too: access by index is O(1)."""
+console = [["traverse: [21, 23, 19, 25, 24, 22, 20]", "ok"], ["capacity 10, n = 7, 40 bytes in one block", "muted"], ["the hottest day, by one loop: index 3, 25 C, 6 comparisons", "ok"], ["address of arr[3] = base + 3 x 4 = base + 12: computed, not searched", "amber"], ["get(3) = 25 C (Thursday): 1 step", "ok"], ["update(5, 26) corrects Saturday: 1 step", "ok"]]
+[[story.frame]]
+caption = "Capacity 10, n = 7: indexes 0 to 6 in use, 7 to 9 free"
+say = """That is exactly what an array gives us. [[slnc 400]] We ask for ten places, side by side in memory, all under one name. [[slnc 400]] The small numbers above the places are the indexes, and they start at zero. [[slnc 300]] So Monday is at index zero, and Sunday is at index six. [[slnc 500]] The number of places, ten, is the capacity. [[slnc 300]] The number of readings stored, seven, is called n. [[slnc 400]] The last three places, dashed, are free. [[slnc 500]] Now one short loop finds the hottest day, and the same loop would work for a whole year."""
+picture = { type = "array", cells = [21, 23, 19, 25, 24, 22, 20, "", "", ""], size = 7, pointers = [[7, "n = 7"]] }
+[[story.frame]]
+title = "Straight to Thursday"
+caption = "arr[3] is at base + 3 x 4 bytes: one calculation, no search"
+say = """Now ask for Thursday, at index three. [[slnc 400]] The computer does not look through Monday, Tuesday and Wednesday first. [[slnc 400]] Every element takes four bytes, and they all touch. [[slnc 300]] So it takes the base address, where element zero starts, and adds three times four. [[slnc 500]] One calculation, and it is there. [[slnc 400]] Element three million would take the same single step. [[slnc 300]] A cost that stays the same, however many elements there are, is called order one."""
+picture = { type = "array", cells = [21, 23, 19, 25, 24, 22, 20, "", "", ""], size = 7, marks = { "3" = "hi" }, pointers = [[3, "base + 3 x 4"]] }
+[[story.frame]]
+title = "Correcting Saturday"
+caption = "update(5, 26): straight to index 5, one write"
+say = """Changing a value is just as quick. [[slnc 400]] The station finds that Saturday was really twenty six degrees, not twenty two. [[slnc 400]] Saturday is at index five, so we go straight there and write the new value. [[slnc 300]] One step, and nothing else moves."""
+picture = { type = "array", cells = [21, 23, 19, 25, 24, 26, 20, "", "", ""], size = 7, marks = { "5" = "new" }, pointers = [[5, "22 becomes 26"]] }
+
+[[story]]
+title = "Which day was 24 degrees?"
+summary = "A value has no address, so linear search looks from the start: 5 comparisons to find 24, all 7 to learn that 30 never happened."
+detail = """So far every question gave an index. This one gives a value, and the array has no way to calculate where a value is. Linear search compares the key with `arr[0]`, `arr[1]` and so on: 24 is found at index 4, Friday, after 5 comparisons. For 30 degrees it must check all 7 before it can say that no day reached it. The work grows with the number of readings: O(n)."""
+console = [["linearSearch(24): index 4 (Friday) after 5 comparisons", "amber"], ["linearSearch(30): -1 after 7 comparisons", "bad"]]
+[[story.frame]]
+caption = "Linear search: four misses, then index 4 matches after 5 comparisons"
+say = """So far, we always knew the index. [[slnc 400]] But suppose the question is turned around. [[slnc 300]] Which day was twenty four degrees? [[slnc 500]] Now we have a value, and no index, so there is no address to calculate. [[slnc 400]] We have to look. [[slnc 300]] Monday, no. [[slnc 200]] Tuesday, no. [[slnc 200]] Wednesday, no. [[slnc 200]] Thursday, no. [[slnc 300]] Friday, yes. [[slnc 400]] Five comparisons. [[slnc 500]] This is linear search. [[slnc 300]] And if we ask for thirty degrees, we must check all seven, only to learn that it never happened. [[slnc 500]] The more readings there are, the longer it takes. [[slnc 300]] That is order n."""
+picture = { type = "array", cells = [21, 23, 19, 25, 24, 26, 20, "", "", ""], size = 7, marks = { "0" = "dim", "1" = "dim", "2" = "dim", "3" = "dim", "4" = "ok" }, pointers = [[4, "found: 5 comparisons"]] }
+
+[[story]]
+title = "Searching a sorted copy"
+summary = "Sorted from cold to hot, 24 is found in 3 comparisons by halving; on a million readings that is 20 comparisons against 1,000,000."
+detail = """Seven comparisons is nothing, but a station with a million readings would feel it. If a copy of the readings is kept sorted, [19, 20, 21, 23, 24, 25, 26], one comparison with the middle element rules out half of them. 23 is too small, so the answer is to the right; 25 is too big, so it is to the left of that; 24 is the answer, after 3 comparisons. This is binary search, and it relies on the array's one-step access to jump to the middle each time. On a million sorted readings it needs 20 comparisons, where linear search needs a million to report a missing value. The price is that sorting loses the order of the days, which is why this is a separate copy."""
+console = [["sorted copy [19, 20, 21, 23, 24, 25, 26]: binarySearch(24) = index 4 after 3 comparisons", "ok"], ["binarySearch on 1,000,000 sorted readings: 20 comparisons", "ok"], ["linearSearch on 1,000,000: -1 after 1,000,000 comparisons, with O(1) extra space", "bad"]]
+[[story.frame]]
+caption = "The middle is 23: too small, so 24 can only be to the right"
+say = """Can we search faster? [[slnc 400]] We can, if we keep a second copy of the readings, sorted from coldest to hottest. [[slnc 500]] We are still looking for twenty four. [[slnc 300]] But this time, we begin in the middle. [[slnc 400]] The middle reading is twenty three. [[slnc 300]] That is too small. [[slnc 300]] And because the copy is sorted, everything to its left is too small as well. [[slnc 400]] One comparison, and half of the readings are ruled out."""
+picture = { type = "array", cells = [19, 20, 21, 23, 24, 25, 26], marks = { "0" = "dim", "1" = "dim", "2" = "dim", "3" = "hi" }, pointers = [[3, "middle: too small"]] }
+[[story.frame]]
+caption = "The middle of what is left is 25: too big, so look to its left"
+say = """Three readings are left. [[slnc 300]] The middle one is twenty five. [[slnc 300]] That is too big, so we can rule out everything to its right."""
+picture = { type = "array", cells = [19, 20, 21, 23, 24, 25, 26], marks = { "0" = "dim", "1" = "dim", "2" = "dim", "3" = "dim", "5" = "hi", "6" = "dim" }, pointers = [[5, "middle: too big"]] }
+[[story.frame]]
+caption = "24 found after 3 comparisons; a million readings would need only 20"
+say = """One reading is left, and it is twenty four. [[slnc 400]] Three comparisons, instead of five. [[slnc 500]] That saving looks small, so imagine a million readings. [[slnc 400]] To learn that a value is missing, linear search makes a million comparisons. [[slnc 300]] This one, binary search, needs only twenty. [[slnc 500]] It works because an array can jump to any middle in one step. [[slnc 400]] The price is that sorting loses the order of the days, so the station keeps its original list too."""
+picture = { type = "array", cells = [19, 20, 21, 23, 24, 25, 26], marks = { "0" = "dim", "1" = "dim", "2" = "dim", "3" = "dim", "4" = "ok", "5" = "dim", "6" = "dim" }, pointers = [[4, "found: 3 comparisons"]] }
+
+[[story]]
+title = "A reading that was left out"
+summary = "Tuesday evening's 18 belongs at index 2: insertAt(2, 18) shifts 5 readings right to make room."
+detail = """Back in the original list, a reading was missed: 18 degrees on Tuesday evening, which belongs straight after Tuesday, at index 2. The elements touch, so there is no gap to use; `arr[2]` to `arr[6]` must each move one place right. The shifting starts from the end, because starting at index 2 would overwrite Thursday's reading with Wednesday's before it had moved. Five shifts, one write, and n becomes 8. From here on an index is a place in the list of readings, no longer a day of the week."""
+console = [["insertAt(2, 18): 5 readings shifted right, n = 8", "amber"], ["[21, 23, 18, 19, 25, 24, 26, 20]", "muted"]]
+[[story.frame]]
+caption = "Making room: 5 readings each move one place right, the last one first"
+say = """Back to that original list, because a reading was left out. [[slnc 400]] On Tuesday evening it was eighteen degrees, and that belongs straight after Tuesday, at index two. [[slnc 500]] But the readings all touch. [[slnc 300]] There is no gap to put it in. [[slnc 400]] So everything from index two onwards has to move one place to the right. [[slnc 500]] We start with the last reading, and work backwards. [[slnc 300]] If we started at index two, each reading would be written over the next one, and the data would be lost."""
+picture = { type = "array", cells = [21, 23, "", 19, 25, 24, 26, 20, "", ""], size = 8, marks = { "3" = "hi", "4" = "hi", "5" = "hi", "6" = "hi", "7" = "hi" }, pointers = [[2, "room for 18"]] }
+[[story.frame]]
+caption = "18 goes in at index 2: one insertion, 5 shifts, n = 8"
+say = """Now eighteen goes in, and n becomes eight. [[slnc 400]] Writing it took one step. [[slnc 300]] Making room for it took five. [[slnc 500]] And from now on, an index is simply a place in the list of readings, not a day of the week."""
+picture = { type = "array", cells = [21, 23, 18, 19, 25, 24, 26, 20, "", ""], size = 8, marks = { "2" = "new" }, pointers = [[2, "18 stored"], [8, "n = 8"]] }
+
+[[story]]
+title = "A reading that was wrong"
+summary = "Monday's 21 is thrown out: deleteAt(0) shifts all 7 later readings left to close the gap, the worst case."
+detail = """Monday's thermometer was standing in the sun, so 21 has to go. Removing `arr[0]` leaves a gap at the very front, and the array keeps its elements side by side, so all seven later readings move one place left. This time the shifting starts next to the gap. The nearer the front, the more there is to move: the front is the worst case, O(n), and the end is the best, with no shifts at all."""
+console = [["deleteAt(0) removed 21: 7 readings shifted left, n = 7", "amber"], ["[23, 18, 19, 25, 24, 26, 20]", "muted"]]
+[[story.frame]]
+caption = "deleteAt(0): all 7 later readings move left to close the gap"
+say = """Another problem turns up. [[slnc 300]] On Monday, the thermometer was standing in the sun, so that reading is wrong, and has to go. [[slnc 500]] Monday is at the very front. [[slnc 300]] When it is removed, all seven readings after it move one place left, to close the gap. [[slnc 500]] So the nearer the front we insert or delete, the more has to move. [[slnc 400]] At the front, that is every reading, which is order n. [[slnc 300]] At the end, nothing moves at all."""
+picture = { type = "array", cells = [23, 18, 19, 25, 24, 26, 20, "", "", ""], size = 7, marks = { "0" = "hi", "1" = "hi", "2" = "hi", "3" = "hi", "4" = "hi", "5" = "hi", "6" = "hi" }, pointers = [[7, "n = 7"]] }
+
+[[story]]
+title = "No room left"
+summary = "Three new readings go on the end with no shifts and fill the array; at n = 10 the next insertion is an overflow."
+detail = """A new week begins, and 27, 28 and 29 are added at the end, one step each with no shifts. Now n = 10, the capacity. The next reading, 30, is refused with an **overflow**. The array cannot simply take the next place in memory, because something else may already be using it. Reading `get(10)` is refused as well: only indexes 0 to n - 1 hold elements."""
+console = [["27, 28 and 29 added at the end: 0 shifts, n = 10", "ok"], ["insertAt(10, 30): overflow: the array is full (10 of 10)", "bad"], ["get(10): Index 10 out of bounds for length 10", "bad"]]
+[[story.frame]]
+caption = "n = 10 = capacity: there is no eleventh place, so 30 is an overflow"
+say = """A new week begins, and it is getting warmer. [[slnc 300]] Twenty seven, twenty eight and twenty nine go on the end, one step each. [[slnc 500]] Then comes thirty. [[slnc 300]] But n is now ten, the same as the capacity. [[slnc 300]] The array is full. [[slnc 500]] It cannot stretch into the next piece of memory, because something else may already be using it. [[slnc 400]] So the reading is refused. [[slnc 300]] This is called an overflow. [[slnc 400]] And it is what the word static means. [[slnc 300]] The capacity is fixed on the day the array is created."""
+picture = { type = "array", cells = [23, 18, 19, 25, 24, 26, 20, 27, 28, 29, "30?"], size = 10, marks = { "7" = "new", "8" = "new", "9" = "new", "10" = "bad" }, pointers = [[10, "overflow"]] }
+
+[[story]]
+title = "Moving to a bigger array"
+summary = "To keep a month, a new array of 31 places is created and all 10 readings are copied across; then 30 fits."
+detail = """The station decides to keep a whole month. The old array cannot grow, so a new one with 31 places is created and all ten readings are copied into it, one by one: 10 copies. Then 30 goes in at index 10 and n becomes 11. Copying every element is O(n) time, and for a moment both arrays exist, so it needs O(n) extra space. Java's own `int[]` is this structure, and `java.util.Arrays` provides `fill`, `copyOf` (the grow-by-copying above), `sort` and `binarySearch`. The dynamic array builds on this step by doing it automatically."""
+console = [["growing 10 to 31: a new array and 10 copies; capacity 31", "amber"], ["insertAt(10, 30) now fits: n = 11", "ok"], ["already in Java: int[] itself, and java.util.Arrays for fill, copyOf, sort, binarySearch", "muted"]]
+[[story.frame]]
+caption = "A new array of 31 places, 10 copies, and then 30 fits"
+say = """So how does the station keep a whole month? [[slnc 400]] It creates a second array, with thirty one places, and copies all ten readings across, one by one. [[slnc 400]] Now thirty fits, at index ten, and the old array can be thrown away. [[slnc 500]] It works, but it cost ten copies. [[slnc 300]] With a million readings, it would cost a million. [[slnc 500]] So before you create a static array, ask how many elements it will need to hold. [[slnc 400]] If you know the answer, it is an excellent choice."""
+picture = { type = "group", items = [ { type = "array", cells = [23, 18, 19, 25, 24, 26, 20, 27, 28, 29], marks = { "0" = "dim", "1" = "dim", "2" = "dim", "3" = "dim", "4" = "dim", "5" = "dim", "6" = "dim", "7" = "dim", "8" = "dim", "9" = "dim" }, title = "the old array: 10 places, full" }, { type = "array", cells = [23, 18, 19, 25, 24, 26, 20, 27, 28, 29, 30, "", ""], size = 11, marks = { "0" = "hi", "1" = "hi", "2" = "hi", "3" = "hi", "4" = "hi", "5" = "hi", "6" = "hi", "7" = "hi", "8" = "hi", "9" = "hi", "10" = "new" }, title = "the new array: first 13 of 31 places shown" } ], gap = 60 }
+
+[[story]]
+title = "Good days and bad days"
+summary = "Every search, insertion and deletion on a week of 7 readings, measured: the best, the average and the worst case of each."
+detail = """The same operation did not always cost the same. Searching was quick when the value was near the start; inserting was cheap at the end and expensive at the front. So the demo takes a fresh week of 7 readings and tries every possibility: it searches for each reading, inserts at each position and deletes each element, and reports the cheapest, the average and the dearest. Reading by index is the exception: it takes one step every time."""
+console = [["linear search: best 1, average 4.0, worst 7 comparisons", "amber"], ["binary search: best 1, average 2.4, worst 3 comparisons", "ok"], ["insert: best 0, average 3.5, worst 7 shifts", "amber"], ["delete: best 0, average 3.0, worst 6 shifts", "amber"], ["get: best 1, average 1.0, worst 1 step", "ok"]]
+[[story.frame]]
+title = "Linear search: good days and bad days"
+caption = "Best: 1 comparison. Average: 4. Worst: 7, the last reading or a missing one"
+say = """You may have noticed that the same job did not always cost the same. [[slnc 500]] Take linear search, on a week of seven readings. [[slnc 400]] If the value is at the front, we find it in one comparison. [[slnc 300]] That is the best case. [[slnc 500]] If it is at the very end, or not there at all, we need all seven. [[slnc 300]] That is the worst case. [[slnc 500]] And if it could be anywhere, then over many searches, we go about half way. [[slnc 300]] For seven readings, that is four comparisons. [[slnc 300]] That is the average case. [[slnc 500]] Half of the list still grows as the list grows, so the average and the worst are both order n."""
+picture = { type = "array", cells = [21, 23, 19, 25, 24, 22, 20], marks = { "0" = "ok", "3" = "hi", "6" = "bad" }, pointers = [[0, "best"], [3, "average"], [6, "worst"]] }
+[[story.frame]]
+title = "Binary search: good days and bad days"
+caption = "Comparisons to find each reading: best 1, average 2.4, worst 3"
+say = """Binary search has good and bad days too, but they are much closer together. [[slnc 400]] The number under each reading is how many comparisons it takes to find it. [[slnc 500]] The best case is the reading in the middle, found in one. [[slnc 400]] The worst case is three. [[slnc 300]] The average is a little over two. [[slnc 500]] Even with a million readings, the worst case is only twenty. [[slnc 300]] So the best is order one, and the average and the worst are order log n."""
+picture = { type = "array", cells = [19, 20, 21, 23, 24, 25, 26], marks = { "3" = "ok", "1" = "hi", "5" = "hi", "0" = "bad", "2" = "bad", "4" = "bad", "6" = "bad" }, pointers = [[0, "3"], [1, "2"], [2, "3"], [3, "1"], [4, "3"], [5, "2"], [6, "3"]] }
+[[story.frame]]
+title = "Inserting and deleting: good days and bad"
+caption = "Insert into 7 readings: best 0 shifts, average 3.5, worst 7"
+say = """For inserting and deleting, what matters is the position. [[slnc 400]] At the end, nothing moves. [[slnc 300]] That is the best case, order one. [[slnc 500]] At the front, everything moves. [[slnc 300]] That is the worst case, order n. [[slnc 500]] On average, about half of the readings move, and that is order n as well. [[slnc 500]] Reading by index has no bad days at all. [[slnc 300]] It is one step, every time."""
+picture = { type = "array", cells = [21, 23, 19, 25, 24, 22, 20, ""], size = 7, marks = { "0" = "bad", "3" = "hi", "7" = "ok" }, pointers = [[0, "worst"], [3, "average"], [7, "best"]] }
+
+[animation]
+subtitle = "Follow a weather station's list of temperatures: reaching a reading in one step, searching for one, making room, closing a gap, running out of space, and moving to a bigger array."
+
+[docs.problem]
+scenario = """A weather station stores one whole-number temperature a day and must answer: the temperature on a given day, corrections, whether a value occurs, inserting late readings, deleting wrong ones, and what happens when storage fills up."""
+naive = """Seven separate variables, one per day: every question must be written out for each day, a loop is impossible without an index, and a second week means seven more variables."""
+deliver = [
+  "A `StaticArray` of fixed capacity holding n elements, written by hand with the textbook operations: traverse, get, update, insertAt, deleteAt, linearSearch, binarySearch, findMax, sum, reverse.",
+  "Every operation iterative, with O(1) extra space, and every step counted.",
+  "Overflow on insertion into a full array and underflow on deletion from an empty one.",
+  "Time and space complexity of every operation, and a comparison with the dynamic array and the linked list.",
+]
+
+[docs.prerequisites]
+required = ["Java basics: variables, `for` and `while` loops, methods and classes", "What `int` is"]
+not_required = ["Any previous data-structures knowledge", "Big-O notation (START-HERE.md introduces it by counting steps)"]
+
+[docs.session]
+objectives = [
+  "Explain why access by index is O(1), using base address + i x size.",
+  "Implement insertion and deletion with shifts in the correct direction.",
+  "Implement linear and binary search, and state their best, average and worst cases.",
+  "Compare the static array with the dynamic array and the linked list.",
+]
+walkthrough = """Start with the lockers analogy and draw ten boxes with indexes. Then follow the station's story with the demo running. When it reads Thursday, compute the address of arr[3] on the board. When it looks for 24 degrees, trace linear search and then binary search on the sorted copy, counting comparisons. When the missing reading turns up, perform insertAt(2, 18) on paper, shifting from the end, and ask what goes wrong when shifting from the front. Before running the overflow, ask the learners to predict what happens to the reading of 30. Finish with the complexity table and the comparison table, and point to the static-array-v2 project for the same operations written recursively."""
+
+[docs.explained]
+sentence = """A static array keeps values of one type side by side in memory, so any of them can be reached in one step by its index; its size is fixed, inserting or deleting moves the values after it, and adding to a full array is an overflow."""
+verdict = """Use a static array when you know how many elements you will have and you mostly read them by index: nothing is faster or smaller. If the data is sorted, binary search makes it quick to search too. When the number of elements keeps changing, use a dynamic array; when you often insert or delete at the front, a linked list; when you look things up by a name or key, a hash table."""
+recognise = [
+  "`int[] arr = new int[MAX]` with a separate count `n` of elements in use.",
+  "Loops `for (int i = n - 1; i >= pos; i--) arr[i + 1] = arr[i];` (insertion) and the mirror loop (deletion).",
+  "`low`, `high` and `mid` variables: binary search.",
+]
+
+[spec]
+purpose = """Teach the static array with the operations of a data-structures textbook, written iteratively, with the time and space complexity of each."""
+requirements = [
+  "Written by hand on an `int[]`: no Java collections or `Arrays` helpers.",
+  "Fixed capacity; n elements in arr[0..n-1]; overflow and underflow reported.",
+  "traverse, get, update, insertAt, deleteAt, linearSearch, binarySearch, findMax, sum, reverse, copyWithCapacity, all iterative.",
+  "Reads, writes, comparisons, shifts, swaps and copies counted.",
+  "The demo tells one connected story, and the tests assert every number it prints.",
+]
+nongoals = ["Recursive versions (the static-array-v2 project)", "Generic element types (the static-array-v3 project)", "Growing automatically (the dynamic-array-v1 project)"]
+
+[[diagram]]
+name = "architecture-diagram"
+kind = "flow"
+title = "Static Array: the pieces"
+caption = "The demo calls the textbook operations on `StaticArray`, which keeps an `int[]` of fixed capacity and a count n, and reports every step to `StepCounter`."
+nodes = [
+  { id = "demo", label = "StaticArrayDemo", sub = "the weather station's story", col = 0, row = 0, colour = "client" },
+  { id = "arr", label = "StaticArray", sub = "traverse, get, update, insertAt, deleteAt, linearSearch, binarySearch", col = 1, row = 0, colour = "accent" },
+  { id = "mem", label = "int[] arr, int n", sub = "capacity places, n in use", col = 2, row = 0, colour = "green" },
+  { id = "steps", label = "StepCounter", sub = "reads, writes, comparisons, shifts", col = 1, row = 1, colour = "amber" },
+  { id = "vars", label = "WeekInVariables", sub = "the week without an array", col = 0, row = 1, colour = "red" },
+]
+edges = [
+  { from = "demo", to = "arr", label = "insertAt(2, 18)" },
+  { from = "arr", to = "mem", label = "arr[i]" },
+  { from = "arr", to = "steps", label = "counts" },
+  { from = "demo", to = "vars", label = "starts with", dashed = true },
+]
+
+[[diagram]]
+name = "class-diagram"
+kind = "class"
+title = "Static Array: the classes"
+caption = "`StaticArray` is the data structure; `StepCounter` measures it; `WeekInVariables` is the week before there was an array; `Lines` collects the demo's output."
+nodes = [
+  { id = "arr", label = "StaticArray", sub = ["# int[] arr", "# int n", "+ traverse() String", "+ get(i) / update(i, x)", "+ insertAt(pos, x)", "+ deleteAt(pos) int", "+ linearSearch(key) int", "+ binarySearch(key) int", "+ findMax() / sum() / reverse()"], col = 0, row = 0, colour = "accent" },
+  { id = "steps", label = "StepCounter", sub = ["reads, writes", "compares, shifts", "swaps, copies", "+ reset()"], col = 1, row = 0, colour = "amber" },
+  { id = "vars", label = "WeekInVariables", sub = ["record: mon ... sun", "+ hottest() int", "+ day(n) int"], col = 2, row = 0, colour = "red" },
+]
+edges = [ { from = "arr", to = "steps", label = "has one" } ]
+
+[[diagram]]
+name = "data-flow-diagram"
+kind = "flow"
+title = "Static Array: insertAt(pos, x)"
+caption = "Check for overflow, shift from the end down to pos, store, increase n."
+nodes = [
+  { id = "in", label = "insertAt(2, 18)", sub = "position and value", col = 0, row = 0, colour = "client" },
+  { id = "full", label = "n == capacity?", sub = "yes: overflow", col = 1, row = 0, colour = "red" },
+  { id = "shift", label = "shift arr[n-1..pos] right", sub = "5 shifts, from the end", col = 2, row = 0, colour = "amber" },
+  { id = "store", label = "arr[pos] = x; n++", sub = "n = 8", col = 2, row = 1, colour = "green" },
+]
+edges = [ { from = "in", to = "full", label = "" }, { from = "full", to = "shift", label = "no" }, { from = "shift", to = "store", label = "" } ]
+
+[[diagram]]
+name = "sequence-diagram"
+kind = "sequence"
+title = "Static Array: binarySearch(24) on the sorted week"
+caption = "Three comparisons, each halving the range."
+participants = ["Demo", "StaticArray", "arr[3]", "arr[5]", "arr[4]"]
+steps = [
+  ["Demo", "StaticArray", "binarySearch(24)"],
+  ["StaticArray", "arr[3]", "compare: 23 < 24, low = 4"],
+  ["StaticArray", "arr[5]", "compare: 25 > 24, high = 4"],
+  ["StaticArray", "arr[4]", "compare: 24 == 24"],
+  ["StaticArray", "Demo", "index 4, 3 comparisons", "reply"],
+]
+
+[poster]
+headline = [["STATIC ARRAY", "text"], ["IN JAVA", "accent"]]
+before = { code = "linearSearch", note = "1,000,000 comparisons", tag = "O(n)" }
+after = { code = "binarySearch", note = "20 comparisons", tag = "O(log n)" }
+taglines = [["arr[i] in one step.", "text"], ["A capacity that never changes.", "gold"]]
+
+[[scene]]
+key = "01-poster"
+kind = "poster"
+title = "Static Array"
+narration = """Hello, and welcome. [[slnc 400]] This video explains the static array, in Java. [[slnc 300]] This video is presented by Jayasekhar Konduru. [[slnc 600]] First, a simple definition. [[slnc 300]] A static array stores values of the same type side by side in memory. [[slnc 400]] Each value is called an element, and each has a number, called its index. [[slnc 400]] The number of places is fixed when the array is created. [[slnc 700]] To see why that is so useful, and what it costs, we will follow one weather station, and its list of daily temperatures."""
+
+[[scene]]
+key = "02-idea"
+kind = "structure"
+title = "The everyday idea"
+caption = "A row of numbered lockers: walk straight to locker 3"
+picture = { type = "array", cells = ["", "", "", "", "", "", ""], size = 7, marks = { "3" = "hi" }, pointers = [[3, "locker 3"]], title = "seven lockers, numbered from 0" }
+narration = """Think of a row of numbered lockers in a school corridor. [[slnc 400]] They are all the same size, and they all touch. [[slnc 400]] If someone says, open locker three, you do not search. [[slnc 300]] You walk straight to it. [[slnc 500]] But to fit a new locker into the middle, every locker after it would have to move along. [[slnc 400]] And when the corridor is full, there is no room for another. [[slnc 500]] An array works the same way, and our weather station is about to need one."""
+
+[[scene]]
+key = "story"
+kind = "story"
+title = "story"
+narration = ""
+
+[[scene]]
+key = "time"
+kind = "console"
+title = "Time: best, average and worst"
+body = """operation                     best              average           worst
+
+read by index                 O(1)              O(1)              O(1)
+linear search                 O(1)              O(n)              O(n)
+binary search                 O(1)              O(log n)          O(log n)
+insert                        O(1)              O(n)              O(n)
+delete                        O(1)              O(n)              O(n)
+find the hottest              O(n)              O(n)              O(n)
+move to bigger array          O(n)              O(n)              O(n)"""
+narration = """Here is all of that in one place. [[slnc 400]] Reading by index is order one, on the best day and on the worst. [[slnc 400]] Linear search, inserting and deleting can be lucky, but on average, and at worst, they are order n. [[slnc 400]] Binary search is never worse than order log n, as long as the list is sorted. [[slnc 500]] Finding the hottest day is order n every time, because it has to look at every reading, whatever they are. [[slnc 400]] And so is moving to a bigger array, because it copies every one."""
+
+[[scene]]
+key = "space"
+kind = "console"
+title = "Space: best, average and worst"
+body = """extra memory                  best              average           worst
+
+read by index                 O(1)              O(1)              O(1)
+both searches                 O(1)              O(1)              O(1)
+insert, delete                O(1)              O(1)              O(1)
+find the hottest              O(1)              O(1)              O(1)
+move to bigger array          O(n)              O(n)              O(n)"""
+narration = """What about memory? [[slnc 400]] Here we count only the extra memory an operation needs, on top of the array itself. [[slnc 500]] Every loop we used needs just a few variables, to remember where it is. [[slnc 300]] That does not change with the size of the list, or with good and bad days. [[slnc 300]] So the best, the average and the worst are all order one. [[slnc 500]] The one exception is moving to a bigger array. [[slnc 300]] That needs a whole second array, so it is order n, every time."""
+
+[[scene]]
+key = "compare"
+kind = "bullets"
+title = "Would another structure be better?"
+body = ["read by index: array O(1), linked list O(n)", "insert at the front: array O(n), linked list O(1)", "binary search: arrays, not linked lists", "", "static array: size fixed", "dynamic array: grows by copying, for you"]
+narration = """Would another structure have suited the station better? [[slnc 400]] A linked list can add a reading at the front in one step, with no shifting. [[slnc 400]] But reaching reading number three hundred means walking there from the start, and there is no quick jump to the middle, so binary search loses its advantage. [[slnc 500]] A dynamic array keeps everything we liked here, and does the move to a bigger array for you when it fills up. [[slnc 500]] So choose a static array when you know the size, and you mostly read by index."""
+
+[[scene]]
+key = "mistakes"
+kind = "bullets"
+title = "Easy mistakes to make"
+body = ["indexes from 1: the first index is 0", "i <= n: one past the last element", "shifting the wrong way on insertion", "binary search on unsorted data", "mid = (low + high) / 2 can overflow"]
+narration = """If you write this code yourself, a few mistakes are easy to make. [[slnc 400]] Counting from one, when the first index is zero. [[slnc 400]] Looping while i is less than or equal to n, which goes one past the last element. [[slnc 400]] Shifting from the wrong end when you insert, which overwrites the data. [[slnc 400]] Using binary search on a list that is not sorted. [[slnc 400]] And finding the middle as low plus high, divided by two. [[slnc 300]] In a very large array that sum can overflow, so add half of the difference to low instead."""
+
+[[scene]]
+key = "outro"
+kind = "outro"
+title = "Thanks for Watching"
+body = ["Full source, notes, pictures and an animated walkthrough", "are in the repository, with exercises to try."]
+narration = """That's the static array. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] An array reaches any element in one step because its elements are consecutive, and pays for it with a capacity that never changes. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Insert twenty two into the sorted week so that it stays sorted, and count the shifts. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]] Thanks for watching."""

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Static Array — Video Narration Script</title>
+<style>
+:root,[data-theme=light]{color-scheme:light;--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--card:#fff;--line:#d5dbe5;
+--accent:#6d28d9;--code:#f1f5f9;--link:#1d4ed8}
+[data-theme=dim]{color-scheme:dark;--bg:#1f2430;--fg:#d8dee9;--muted:#a3acbf;--card:#2a3140;--line:#3d4659;
+--accent:#b4a4f5;--code:#262c39;--link:#8cb4ff}
+[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--fg:#e2e8f0;--muted:#94a3b8;--card:#1e293b;--line:#334155;
+--accent:#a78bfa;--code:#020617;--link:#93c5fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:1.45rem;margin:1.8em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:1.4em 0 .4em}
+a{color:var(--link)}
+p,ul,ol{margin:.6em 0}
+li{margin:.25em 0}
+strong{color:var(--fg)}
+code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:.86rem}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0f172a}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+footer{max-width:920px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.85rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6em 1em;margin:1em 0}
+summary{cursor:pointer;font-weight:700}
+.themes{position:fixed;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);
+border-radius:999px;background:var(--card);font-size:.8rem;z-index:10}
+.themes button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit}
+.themes button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+@media print{.themes{display:none}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("md-theme")}catch(e){}
+if(t!=="light"&&t!=="dim"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();</script>
+</head>
+<body>
+<div class="themes" role="group" aria-label="Theme">
+<button type="button" data-t="light">Light</button><button type="button" data-t="dim">Dim</button><button type="button" data-t="dark">Dark</button>
+</div>
+<script>(function(){var bs=document.querySelectorAll(".themes button");
+function show(t){document.documentElement.setAttribute("data-theme",t);
+bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")})}
+show(document.documentElement.getAttribute("data-theme"));
+bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);
+try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
+<main>
+<h1 id="static-array-video-narration-script">Static Array — Video Narration Script</h1>
+<h2 id="1-static-array">1. Static Array</h2>
+<p>Hello, and welcome. This video explains the static array, in Java. This video is presented by Jayasekhar Konduru. First, a simple definition. A static array stores values of the same type side by side in memory. Each value is called an element, and each has a number, called its index. The number of places is fixed when the array is created. To see why that is so useful, and what it costs, we will follow one weather station, and its list of daily temperatures.</p>
+<h2 id="2-the-everyday-idea">2. The everyday idea</h2>
+<p>Think of a row of numbered lockers in a school corridor. They are all the same size, and they all touch. If someone says, open locker three, you do not search. You walk straight to it. But to fit a new locker into the middle, every locker after it would have to move along. And when the corridor is full, there is no room for another. An array works the same way, and our weather station is about to need one.</p>
+<h2 id="3-a-week-in-seven-variables">3. A week in seven variables</h2>
+<p>Here is the station's first week. Seven temperatures, in seven separate variables, one for each day. Which day was the hottest? To answer that, we write six comparisons, one after another, by hand. What was the temperature on day number three? That needs a switch, with seven branches. The trouble is that nothing connects these variables. A loop cannot walk through them, and a second week would mean writing everything again. What we want is one name for the whole week, and a number for each day.</p>
+<h2 id="4-the-same-week-in-one-array">4. The same week in one array</h2>
+<p>That is exactly what an array gives us. We ask for ten places, side by side in memory, all under one name. The small numbers above the places are the indexes, and they start at zero. So Monday is at index zero, and Sunday is at index six. The number of places, ten, is the capacity. The number of readings stored, seven, is called n. The last three places, dashed, are free. Now one short loop finds the hottest day, and the same loop would work for a whole year.</p>
+<h2 id="5-straight-to-thursday">5. Straight to Thursday</h2>
+<p>Now ask for Thursday, at index three. The computer does not look through Monday, Tuesday and Wednesday first. Every element takes four bytes, and they all touch. So it takes the base address, where element zero starts, and adds three times four. One calculation, and it is there. Element three million would take the same single step. A cost that stays the same, however many elements there are, is called order one.</p>
+<h2 id="6-correcting-saturday">6. Correcting Saturday</h2>
+<p>Changing a value is just as quick. The station finds that Saturday was really twenty six degrees, not twenty two. Saturday is at index five, so we go straight there and write the new value. One step, and nothing else moves.</p>
+<h2 id="7-which-day-was-24-degrees">7. Which day was 24 degrees?</h2>
+<p>So far, we always knew the index. But suppose the question is turned around. Which day was twenty four degrees? Now we have a value, and no index, so there is no address to calculate. We have to look. Monday, no. Tuesday, no. Wednesday, no. Thursday, no. Friday, yes. Five comparisons. This is linear search. And if we ask for thirty degrees, we must check all seven, only to learn that it never happened. The more readings there are, the longer it takes. That is order n.</p>
+<h2 id="8-searching-a-sorted-copy">8. Searching a sorted copy</h2>
+<p>Can we search faster? We can, if we keep a second copy of the readings, sorted from coldest to hottest. We are still looking for twenty four. But this time, we begin in the middle. The middle reading is twenty three. That is too small. And because the copy is sorted, everything to its left is too small as well. One comparison, and half of the readings are ruled out.</p>
+<h2 id="9-searching-a-sorted-copy">9. Searching a sorted copy</h2>
+<p>Three readings are left. The middle one is twenty five. That is too big, so we can rule out everything to its right.</p>
+<h2 id="10-searching-a-sorted-copy">10. Searching a sorted copy</h2>
+<p>One reading is left, and it is twenty four. Three comparisons, instead of five. That saving looks small, so imagine a million readings. To learn that a value is missing, linear search makes a million comparisons. This one, binary search, needs only twenty. It works because an array can jump to any middle in one step. The price is that sorting loses the order of the days, so the station keeps its original list too.</p>
+<h2 id="11-a-reading-that-was-left-out">11. A reading that was left out</h2>
+<p>Back to that original list, because a reading was left out. On Tuesday evening it was eighteen degrees, and that belongs straight after Tuesday, at index two. But the readings all touch. There is no gap to put it in. So everything from index two onwards has to move one place to the right. We start with the last reading, and work backwards. If we started at index two, each reading would be written over the next one, and the data would be lost.</p>
+<h2 id="12-a-reading-that-was-left-out">12. A reading that was left out</h2>
+<p>Now eighteen goes in, and n becomes eight. Writing it took one step. Making room for it took five. And from now on, an index is simply a place in the list of readings, not a day of the week.</p>
+<h2 id="13-a-reading-that-was-wrong">13. A reading that was wrong</h2>
+<p>Another problem turns up. On Monday, the thermometer was standing in the sun, so that reading is wrong, and has to go. Monday is at the very front. When it is removed, all seven readings after it move one place left, to close the gap. So the nearer the front we insert or delete, the more has to move. At the front, that is every reading, which is order n. At the end, nothing moves at all.</p>
+<h2 id="14-no-room-left">14. No room left</h2>
+<p>A new week begins, and it is getting warmer. Twenty seven, twenty eight and twenty nine go on the end, one step each. Then comes thirty. But n is now ten, the same as the capacity. The array is full. It cannot stretch into the next piece of memory, because something else may already be using it. So the reading is refused. This is called an overflow. And it is what the word static means. The capacity is fixed on the day the array is created.</p>
+<h2 id="15-moving-to-a-bigger-array">15. Moving to a bigger array</h2>
+<p>So how does the station keep a whole month? It creates a second array, with thirty one places, and copies all ten readings across, one by one. Now thirty fits, at index ten, and the old array can be thrown away. It works, but it cost ten copies. With a million readings, it would cost a million. So before you create a static array, ask how many elements it will need to hold. If you know the answer, it is an excellent choice.</p>
+<h2 id="16-linear-search-good-days-and-bad-days">16. Linear search: good days and bad days</h2>
+<p>You may have noticed that the same job did not always cost the same. Take linear search, on a week of seven readings. If the value is at the front, we find it in one comparison. That is the best case. If it is at the very end, or not there at all, we need all seven. That is the worst case. And if it could be anywhere, then over many searches, we go about half way. For seven readings, that is four comparisons. That is the average case. Half of the list still grows as the list grows, so the average and the worst are both order n.</p>
+<h2 id="17-binary-search-good-days-and-bad-days">17. Binary search: good days and bad days</h2>
+<p>Binary search has good and bad days too, but they are much closer together. The number under each reading is how many comparisons it takes to find it. The best case is the reading in the middle, found in one. The worst case is three. The average is a little over two. Even with a million readings, the worst case is only twenty. So the best is order one, and the average and the worst are order log n.</p>
+<h2 id="18-inserting-and-deleting-good-days-and-bad">18. Inserting and deleting: good days and bad</h2>
+<p>For inserting and deleting, what matters is the position. At the end, nothing moves. That is the best case, order one. At the front, everything moves. That is the worst case, order n. On average, about half of the readings move, and that is order n as well. Reading by index has no bad days at all. It is one step, every time.</p>
+<h2 id="19-time-best-average-and-worst">19. Time: best, average and worst</h2>
+<p>Here is all of that in one place. Reading by index is order one, on the best day and on the worst. Linear search, inserting and deleting can be lucky, but on average, and at worst, they are order n. Binary search is never worse than order log n, as long as the list is sorted. Finding the hottest day is order n every time, because it has to look at every reading, whatever they are. And so is moving to a bigger array, because it copies every one.</p>
+<h2 id="20-space-best-average-and-worst">20. Space: best, average and worst</h2>
+<p>What about memory? Here we count only the extra memory an operation needs, on top of the array itself. Every loop we used needs just a few variables, to remember where it is. That does not change with the size of the list, or with good and bad days. So the best, the average and the worst are all order one. The one exception is moving to a bigger array. That needs a whole second array, so it is order n, every time.</p>
+<h2 id="21-would-another-structure-be-better">21. Would another structure be better?</h2>
+<p>Would another structure have suited the station better? A linked list can add a reading at the front in one step, with no shifting. But reaching reading number three hundred means walking there from the start, and there is no quick jump to the middle, so binary search loses its advantage. A dynamic array keeps everything we liked here, and does the move to a bigger array for you when it fills up. So choose a static array when you know the size, and you mostly read by index.</p>
+<h2 id="22-easy-mistakes-to-make">22. Easy mistakes to make</h2>
+<p>If you write this code yourself, a few mistakes are easy to make. Counting from one, when the first index is zero. Looping while i is less than or equal to n, which goes one past the last element. Shifting from the wrong end when you insert, which overwrites the data. Using binary search on a list that is not sorted. And finding the middle as low plus high, divided by two. In a very large array that sum can overflow, so add half of the difference to low instead.</p>
+<h2 id="23-thanks-for-watching">23. Thanks for Watching</h2>
+<p>That's the static array. If you remember one sentence, make it this one. An array reaches any element in one step because its elements are consecutive, and pays for it with a capacity that never changes. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Insert twenty two into the sorted week so that it stays sorted, and count the shifts. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series. Thanks for watching.</p>
+</main>
+<footer>Generated from <code>narration.md</code>; edit the Markdown, not this file.</footer>
+</body>
+</html>

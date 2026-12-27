@@ -102,12 +102,12 @@ def entry(slug):
 
 
 def project_dir(slug):
-    return ROOT / entry(slug)[0] / slug
+    return ROOT / entry(slug)[0] / catalogue.folder(entry(slug)[0], slug)
 
 
 def scaffold(slug, package, main_class):
     cat, _, title, example = entry(slug)
-    p = ROOT / cat / slug
+    p = project_dir(slug)
     if p.exists():
         raise SystemExit("dskit: %s already exists" % p)
     (p / "src/main/java/com/jk/explore" / package).mkdir(parents=True)
@@ -174,7 +174,7 @@ def build(slug, media=True):
 
 def next_entry():
     for c, s, t, ex in catalogue.all_entries():
-        if not (ROOT / c / s).exists():
+        if not (ROOT / c / catalogue.folder(c, s)).exists():
             return "%s/%s  (%s: %s)" % (c, s, t, ex)
     return "all %d scaffolded" % len(catalogue.all_entries())
 

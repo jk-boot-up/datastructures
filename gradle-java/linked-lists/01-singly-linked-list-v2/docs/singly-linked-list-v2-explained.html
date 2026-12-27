@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Singly Linked List (Recursive), Explained</title>
+<style>
+:root,[data-theme=light]{color-scheme:light;--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--card:#fff;--line:#d5dbe5;
+--accent:#6d28d9;--code:#f1f5f9;--link:#1d4ed8}
+[data-theme=dim]{color-scheme:dark;--bg:#1f2430;--fg:#d8dee9;--muted:#a3acbf;--card:#2a3140;--line:#3d4659;
+--accent:#b4a4f5;--code:#262c39;--link:#8cb4ff}
+[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--fg:#e2e8f0;--muted:#94a3b8;--card:#1e293b;--line:#334155;
+--accent:#a78bfa;--code:#020617;--link:#93c5fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:1.45rem;margin:1.8em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:1.4em 0 .4em}
+a{color:var(--link)}
+p,ul,ol{margin:.6em 0}
+li{margin:.25em 0}
+strong{color:var(--fg)}
+code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:.86rem}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0f172a}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+footer{max-width:920px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.85rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6em 1em;margin:1em 0}
+summary{cursor:pointer;font-weight:700}
+.themes{position:fixed;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);
+border-radius:999px;background:var(--card);font-size:.8rem;z-index:10}
+.themes button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit}
+.themes button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+@media print{.themes{display:none}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("md-theme")}catch(e){}
+if(t!=="light"&&t!=="dim"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();</script>
+</head>
+<body>
+<div class="themes" role="group" aria-label="Theme">
+<button type="button" data-t="light">Light</button><button type="button" data-t="dim">Dim</button><button type="button" data-t="dark">Dark</button>
+</div>
+<script>(function(){var bs=document.querySelectorAll(".themes button");
+function show(t){document.documentElement.setAttribute("data-theme",t);
+bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")})}
+show(document.documentElement.getAttribute("data-theme"));
+bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);
+try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
+<main>
+<h1 id="singly-linked-list-v2-explained">Singly Linked List (Recursive), Explained</h1>
+<h2 id="in-one-sentence">In one sentence</h2>
+<p>A recursive singly linked list treats a list as empty or a node followed by a smaller list, so each operation handles one node and calls itself on node.next, returning the new first node when it changes the list; the time is unchanged and the stack grows by one frame per node.</p>
+<h2 id="the-picture">The picture</h2>
+<p><img alt="count(oak tree) waits for count(old well) ... down to count(null) = 0" src="images/structure.png"></p>
+<p><em>count(oak tree) waits for count(old well) ... down to count(null) = 0</em></p>
+<h2 id="the-everyday-idea">The everyday idea</h2>
+<p>Picture the treasure hunt run by a team of finders, one per clue. You ask the first finder how many clues are left. They do not walk the trail; they say "one, plus however many the next finder counts", and wait. The next finder says the same, and waits. The finder after the last clue finds nothing and says "zero": that is the base case. Then the answers come back up the line, each finder adding one. While the question travels down, every finder asked is standing there waiting: that is the call stack.</p>
+<h2 id="the-5-acts">The 5 acts</h2>
+<h3 id="act-1-a-list-is-a-node-followed-by-a-smaller-list">Act 1: A list is a node followed by a smaller list</h3>
+<p>The recursive view of a list: either it is empty, <code>null</code>, or it is a node followed by a smaller list, <code>node.next</code>. Counting follows directly: the empty list has 0 nodes, and any other list has 1 plus the count of the rest. The demo traces it: <code>count(the oak tree) = 1 + count(rest)</code>, <code>count(the old well) = 1 + count(rest)</code>, and so on to <code>count(null) = 0</code>, the base case. Then the additions happen on the way back up, and the answer is 6. At the deepest point six calls were waiting on the call stack.</p>
+<p><img alt="Six count calls waiting on the stack, and the base case count(null) on top" src="images/act-1-1.png"></p>
+<p><strong>Six count calls waiting on the stack, and the base case count(null) on top</strong> Here is the call stack. One frame per clue, each waiting for the count of the rest. On top, the empty list answers zero, and the answers flow back down.</p>
+<p>What the demo printed:</p>
+<pre><code>count(the oak tree) = 1 + count(rest)
+  count(the old well) = 1 + count(rest) ... count(the chest)
+    count(null) = 0   &lt;- base case: the empty list
+count() = 6, with 6 calls waiting at once</code></pre>
+<h3 id="act-2-forwards-and-backwards">Act 2: Forwards and backwards</h3>
+<p><code>display</code> appends this node's data and then displays the rest, so the clues come out from the oak tree to the chest. <code>displayReverse</code> does the same two things in the other order: it displays the rest first, and appends this node's data when that call returns, so the chest is printed first and the oak tree last. Both go six calls deep. With a loop, printing a singly linked list backwards needs a stack of your own; here the call stack does it.</p>
+<p><img alt="displayReverse: the deepest call, the chest, prints first; each call prints as it returns" src="images/act-2-1.png"></p>
+<p><strong>displayReverse: the deepest call, the chest, prints first; each call prints as it returns</strong> Here is the order of printing. The calls go down from the oak tree to the chest. The printing happens on the way back, so the chest is first.</p>
+<p>What the demo printed:</p>
+<pre><code>display():        head -&gt; the oak tree -&gt; ... -&gt; the chest -&gt; null   depth 6
+displayReverse(): the chest &lt;- the fountain &lt;- the bridge &lt;- the red gate &lt;- the old well &lt;- the oak tree &lt;- (head)   depth 6
+printing after the recursive call instead of before it reverses the order</code></pre>
+<h3 id="act-3-search-and-insertion-recursively">Act 3: Search and insertion, recursively</h3>
+<p><code>search</code> compares this node with the key and, if it does not match, searches the rest with position + 1: the fountain is found at position 4 after 5 comparisons, 5 calls deep. <code>get(3)</code> calls itself three times. <code>insertAtEnd</code> uses the textbook pattern for changing a list: each call stores the result of the recursive call in <code>node.next</code> and returns itself, and the base case, the empty list after the chest, returns the new node, "the island". <code>insertAtPosition(1, &quot;the mill&quot;)</code> recurses once, and at position 0 of the rest returns a new node pointing to the old well: 2 pointer changes.</p>
+<p><img alt="insertAtEnd: the empty list after the chest is replaced by the new node" src="images/act-3-1.png"></p>
+<p><strong>insertAtEnd: the empty list after the chest is replaced by the new node</strong> Here is the insertion at the end. The recursion reached the empty list after the chest. The base case returned the new node, the island, and the chest stored it as its next.</p>
+<p>What the demo printed:</p>
+<pre><code>search(&quot;the fountain&quot;) = position 4: 5 comparisons, depth 5
+get(3) = &quot;the bridge&quot;: depth 3
+insertAtEnd(&quot;the island&quot;): depth 6; the base case, the empty list at the end, becomes the new node
+insertAtPosition(1, &quot;the mill&quot;): depth 1, 2 pointers changed
+head -&gt; the oak tree -&gt; the mill -&gt; the old well -&gt; ... -&gt; the chest -&gt; the island -&gt; null</code></pre>
+<h3 id="act-4-deletion-and-reversal-recursively">Act 4: Deletion and reversal, recursively</h3>
+<p><code>deleteByKey</code> needs no <code>prev</code> pointer. Each call compares its node with the key; the call holding "the red gate" returns <code>node.next</code>, the bridge, instead of itself, and the call before it, the old well, stores that as its next: the red gate is skipped. 4 comparisons, depth 4. <code>deleteAtEnd</code> recurses to the last node, "the island", whose call returns <code>null</code>, so the chest's next becomes null: depth 6. <code>reverse</code> reverses the rest first, then hangs this node on its end with <code>node.next.next = node; node.next = null</code>; on 6 nodes it goes 5 deep, and the old last node, the chest, comes back as the new head.</p>
+<p><img alt="reverse: the rest is already reversed; now bridge.next.next = bridge and bridge.next = null" src="images/act-4-1.png"></p>
+<p><strong>reverse: the rest is already reversed; now bridge.next.next = bridge and bridge.next = null</strong> Here is one step of reverse. The rest of the list, from the fountain on, is already reversed. The fountain is pointed back at the bridge, and the bridge's next becomes null.</p>
+<p>What the demo printed:</p>
+<pre><code>deleteByKey(&quot;the red gate&quot;): 4 comparisons, depth 4; that call returns node.next instead of itself
+deleteAtEnd() removed &quot;the island&quot;: depth 6
+reverse(): depth 5; reverse the rest, then hang this node on its end
+head -&gt; the chest -&gt; the fountain -&gt; the bridge -&gt; the old well -&gt; the mill -&gt; the oak tree -&gt; null</code></pre>
+<h3 id="act-5-the-limit-of-recursion">Act 5: The limit of recursion</h3>
+<p>Building a million-node list with <code>insertAtBeginning</code> is fine: each insertion is two pointer changes with no recursion. Counting it recursively is not: one frame per node, and the call stack runs out long before a million, so Java throws <code>StackOverflowError</code>. The loop in <code>singly-linked-list-v1</code> counts the same list with O(1) extra space. On lists, recursion depth equals the length; on balanced trees, later in the course, it is only the height, which is why recursion is the natural tool there.</p>
+<p><img alt="One frame per node: a million-node recursion overflows the stack" src="images/act-5-1.png"></p>
+<p><strong>One frame per node: a million-node recursion overflows the stack</strong> One count call per node, all waiting. A million is far too many.</p>
+<p>What the demo printed:</p>
+<pre><code>1,000,000 nodes, built with insertAtBeginning: no recursion, O(1) each
+count(): StackOverflowError, one frame per node
+the loop in the singly-linked-list-v1 project counts them in O(1) extra space</code></pre>
+<h2 id="the-operations-in-code">The operations in code</h2>
+<h3 id="count">Count</h3>
+<pre><code>/** Count: 0 for the empty list, otherwise 1 + the count of the rest. O(n) time and stack. */
+public int count() {
+    return count(head);
+}
+
+private int count(Node node) {
+    if (node == null) {
+        return 0;                  // base case: the empty list has no nodes
+    }
+    steps.enter();
+    steps.step();
+    int c = 1 + count(node.next);
+    steps.exit();
+    return c;
+}</code></pre>
+<p>The recursive definition, word for word: the empty list has 0 nodes; any other list has 1 plus the count of the rest. The addition waits for the call, so every node's frame is on the stack at the deepest point.</p>
+<h3 id="display-in-reverse">Display in reverse</h3>
+<pre><code>/**
+ * Display in reverse: the rest of the list first, then this node. Printing after the recursive
+ * call is all it takes; a loop would need a stack of its own. O(n) time and stack.
+ */
+public String displayReverse() {
+    StringBuilder s = new StringBuilder();
+    displayReverse(head, s);
+    return s.append(&quot;(head)&quot;).toString();
+}
+
+private void displayReverse(Node node, StringBuilder s) {
+    if (node == null) {
+        return;
+    }
+    steps.enter();
+    steps.step();
+    displayReverse(node.next, s);  // the rest first ...
+    s.append(node.data).append(&quot; &lt;- &quot;);  // ... then this node, on the way back
+    steps.exit();
+}</code></pre>
+<p>The only change from <code>display</code> is the order of two lines: the recursive call comes first, and the node's data is appended afterwards, on the way back. A loop would need its own stack to do this; the call stack is that stack.</p>
+<h3 id="insertion-at-the-end">Insertion at the end</h3>
+<pre><code>/** Insertion at the end: the end of the empty list is a new node; otherwise insert into the rest. O(n). */
+public void insertAtEnd(String data) {
+    head = insertAtEnd(head, data);
+}
+
+private Node insertAtEnd(Node node, String data) {
+    if (node == null) {            // base case: reached the end
+        steps.pointer();
+        return new Node(data, null);
+    }
+    steps.enter();
+    steps.step();
+    node.next = insertAtEnd(node.next, data);
+    steps.exit();
+    return node;
+}</code></pre>
+<p>The textbook pattern for a changing operation: the method returns the first node of the list it was given. At the end, the empty list is replaced by the new node (the base case); every other call stores the result in <code>node.next</code> and returns <code>node</code> unchanged.</p>
+<h3 id="deletion-by-key">Deletion by key</h3>
+<pre><code>/**
+ * Deletion by key: if this node holds the key, the list becomes the rest; otherwise delete from
+ * the rest. O(n) time and stack.
+ *
+ * @return true if a node was deleted
+ */
+public boolean deleteByKey(String key) {
+    boolean[] found = new boolean[1];
+    head = deleteByKey(head, key, found);
+    return found[0];
+}
+
+private Node deleteByKey(Node node, String key, boolean[] found) {
+    if (node == null) {            // base case: not found
+        return null;
+    }
+    steps.enter();
+    steps.compare();
+    Node result;
+    if (node.data.equals(key)) {   // base case: skip this node
+        found[0] = true;
+        steps.pointer();
+        result = node.next;
+    } else {
+        node.next = deleteByKey(node.next, key, found);
+        result = node;
+    }
+    steps.exit();
+    return result;
+}</code></pre>
+<p>No <code>prev</code> pointer is needed. The call that finds the key returns <code>node.next</code> instead of <code>node</code>, and its caller stores that in its own <code>next</code>: the node is skipped. The earlier calls just return themselves.</p>
+<h3 id="reversal">Reversal</h3>
+<pre><code>/**
+ * Reverses the list: reverse the rest, then hang this node on the end of the reversed rest.
+ * The last node is the base case and becomes the new head. O(n) time and stack.
+ */
+public void reverse() {
+    head = reverse(head);
+    steps.pointer();
+}
+
+private Node reverse(Node node) {
+    if (node == null || node.next == null) {
+        return node;               // base case: an empty or one-node list is its own reverse
+    }
+    steps.enter();
+    Node newHead = reverse(node.next);
+    node.next.next = node;         // the node after this one now points back to it
+    node.next = null;              // and this node is, for now, the last
+    steps.pointer();
+    steps.exit();
+    return newHead;
+}</code></pre>
+<p>Reverse the rest first; its last node is <code>node.next</code>, still reachable from <code>node</code>. Then <code>node.next.next = node</code> hangs this node after it, and <code>node.next = null</code> makes it the end. The old last node, the base case, is returned all the way up as the new head.</p>
+<h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space (call stack)</th><th>Same operation as a loop</th><th>Steps counted in the demo</th></tr></thead><tbody><tr><td>Display / display in reverse</td><td>This node, then the rest (or the rest, then this node)</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1); in reverse, O(n) for a stack</td><td>depth 6 for 6 clues</td></tr><tr><td>Count</td><td>0 for null, otherwise 1 + count(node.next)</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>6, depth 6</td></tr><tr><td>Insert at beginning / delete at beginning</td><td>Change head: no recursion needed</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>O(1)</td><td>2 and 1 pointer changes</td></tr><tr><td>Insert at end</td><td>null becomes the new node; otherwise node.next = insertAtEnd(node.next)</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 6</td></tr><tr><td>Insert at position</td><td>pos 0: new node in front; otherwise insert at pos - 1 of the rest</td><td>O(1) at 0 / O(n) / O(n)</td><td>O(pos)</td><td>O(1)</td><td>depth 1 for position 1</td></tr><tr><td>Delete at end</td><td>The last node is replaced by null</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 6 on 7 nodes</td></tr><tr><td>Delete by key</td><td>If this node matches, return node.next; otherwise delete from the rest</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>4 comparisons, depth 4</td></tr><tr><td>Search / get</td><td>Match here, or search the rest with pos + 1</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>5 comparisons, depth 5; get(3) depth 3</td></tr><tr><td>Reverse</td><td>Reverse the rest, then node.next.next = node; node.next = null</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 5 on 6 nodes</td></tr></tbody></table>
+<h2 id="compared-with-related-structures">Compared with related structures</h2>
+<p>The recursive singly linked list against the loop version and its neighbours (n nodes):</p>
+<table><thead><tr><th>Operation</th><th>Recursive singly list</th><th>Singly list (loops)</th><th>Recursive static array</th></tr></thead><tbody><tr><td>Insert / delete at the beginning</td><td>O(1), no recursion</td><td>O(1)</td><td>O(n) shifts, O(n) stack</td></tr><tr><td>Insert / delete at the end</td><td>O(n) time and stack</td><td>O(n) time, O(1) space</td><td>O(1) at the end</td></tr><tr><td>Search, count, display</td><td>O(n) time and stack</td><td>O(n) time, O(1) space</td><td>O(n) time and stack</td></tr><tr><td>Display in reverse</td><td>O(n) time and stack, natural</td><td>O(n) and an explicit stack</td><td>O(n) time and stack</td></tr><tr><td>Delete by key</td><td>no prev pointer needed</td><td>needs prev</td><td>shifts</td></tr><tr><td>A million elements</td><td>StackOverflowError</td><td>fine</td><td>StackOverflowError</td></tr></tbody></table>
+<h2 id="the-verdict">The verdict</h2>
+<p>Learn list recursion here, especially display in reverse and reverse, because the same patterns run trees. For long lists in real code, use loops.</p>
+<h2 id="how-to-recognise-it-in-code-you-did-not-write">How to recognise it in code you did not write</h2>
+<ul><li><code>if (node == null) return ...;</code> at the top of a method taking a <code>Node</code>.</li><li><code>node.next = operation(node.next, ...); return node;</code>.</li><li><code>node.next.next = node; node.next = null;</code> in a reverse.</li></ul>
+<h2 id="where-you-have-already-met-this">Where you have already met this</h2>
+<ul><li>Lisp and Haskell lists: <code>(cons head rest)</code> and <code>x : xs</code>, defined exactly this way.</li><li>The recursive reverse, a classic interview question.</li><li>Tree traversals, which recurse on two children instead of one next pointer.</li></ul>
+</main>
+<footer>Generated from <code>singly-linked-list-v2-explained.md</code>; edit the Markdown, not this file.</footer>
+</body>
+</html>

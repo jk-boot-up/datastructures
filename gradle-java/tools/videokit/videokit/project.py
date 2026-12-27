@@ -7,6 +7,7 @@ carry `key` and `narration`) and `make_slides.py` (which renders one
 """
 
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -15,12 +16,17 @@ from . import config, script
 REPO = Path(__file__).resolve().parents[3]
 
 
+def slug_of(folder):
+    """The slug of a project folder: its name without a leading order number (01-static-array-v1)."""
+    return re.sub(r"^\d\d-", "", Path(folder).name)
+
+
 class Project:
     def __init__(self, video_dir):
         self.video_dir = Path(video_dir).resolve()
         self.dir = self.video_dir.parent
-        self.name = self.dir.name                       # e.g. dynamic-array
-        self.slug = self.name                           # the folder name is the slug
+        self.name = slug_of(self.dir)                   # e.g. dynamic-array-v1
+        self.slug = self.name                           # the folder name without its order number
         # A named version builds beside the main one and never overwrites it.
         self.version = config.load(self.video_dir).version
         tag = "-" + self.version if self.version else ""
@@ -40,7 +46,7 @@ class Project:
             if (cand / "scenes.py").exists():
                 return cls(cand)
         slug = str(target).rstrip("/").split("/")[-1]
-        hits = sorted(REPO.glob("*/%s/video/scenes.py" % slug))
+        hits = sorted(p for p in REPO.glob("*/*/video/scenes.py") if slug_of(p.parents[1]) == slug_of(slug))
         if len(hits) != 1:
             raise SystemExit("videokit: %s project for %r" % (
                 "no" if not hits else "more than one", target))

@@ -11,6 +11,17 @@ import org.junit.jupiter.api.Test;
 /** Every behaviour the singly linked list must have, and the steps each operation takes. */
 class SinglyLinkedListTest {
 
+    private static final String[] HUNT = {"the oak tree", "the old well", "the red gate", "the bridge", "the fountain", "the chest"};
+
+    private static SinglyLinkedList hunt() {
+        SinglyLinkedList list = new SinglyLinkedList();
+        for (String clue : HUNT) {
+            list.insertAtEnd(clue);
+        }
+        list.steps().reset();
+        return list;
+    }
+
     private static SinglyLinkedList of(String... values) {
         SinglyLinkedList list = new SinglyLinkedList();
         for (String v : values) {
@@ -78,7 +89,7 @@ class SinglyLinkedListTest {
 
     @Test
     void theWrongPointerOrderLosesTheRestOfTheList() {
-        SinglyLinkedList list = SinglyLinkedListDemo.hunt();
+        SinglyLinkedList list = hunt();
         list.insertAtPositionWrongOrder(2, "the mill");
         SinglyLinkedList.Reach r = list.reach(100);
         assertTrue(r.selfLoop());

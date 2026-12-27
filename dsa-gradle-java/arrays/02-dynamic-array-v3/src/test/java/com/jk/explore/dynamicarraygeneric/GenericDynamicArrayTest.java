@@ -10,6 +10,11 @@ import org.junit.jupiter.api.Test;
 /** Every behaviour the generic dynamic array must have, for more than one element type. */
 class GenericDynamicArrayTest {
 
+    private static final Song[] SONGS = {new Song("Blue Sky", 214), new Song("Rain Dance", 187),
+            new Song("Night Drive", 243), new Song("Sunrise", 198), new Song("Paper Moon", 176),
+            new Song("Wild Honey", 225), new Song("Echoes", 201), new Song("Firefly", 169),
+            new Song("Last Train", 232)};
+
     private static GenericDynamicArray<String> of(String... values) {
         GenericDynamicArray<String> a = new GenericDynamicArray<>();
         for (String v : values) {
@@ -221,11 +226,11 @@ class GenericDynamicArrayTest {
     @Test
     void aResizeCopiesReferencesNotObjects() {
         GenericDynamicArray<Song> songs = new GenericDynamicArray<>();
-        for (Song s : GenericDynamicArrayDemo.SONGS) {
+        for (Song s : SONGS) {
             songs.append(s);
         }
-        for (int i = 0; i < GenericDynamicArrayDemo.SONGS.length; i++) {
-            assertTrue(songs.holdsSameObject(i, GenericDynamicArrayDemo.SONGS[i]));
+        for (int i = 0; i < SONGS.length; i++) {
+            assertTrue(songs.holdsSameObject(i, SONGS[i]));
         }
     }
 }

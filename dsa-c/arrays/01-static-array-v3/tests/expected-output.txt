@@ -1,32 +1,37 @@
-ONE. One array type, any element type.
-  ints:     [21, 23, 19, 25, 24, 22, 20]
-  names:    [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
-  readings: [Mon 21 C, Tue 23 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
-  the same functions for all three; insert_at(&temps, 0, &DAYS[0]) would compile too: void * is never checked
+Numbers that have lost their days
+  temperatures: [21, 23, 19, 25, 24, 22, 20]
+  days, in a second array: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+  sort or shorten one and forget the other, and every day has the wrong temperature
+  one array type holds both: it is told only the size of an element, 4 bytes and 8 bytes
 
-TWO. Inside: bytes and an element size.
-  elem_size: int 4, char * 8, Reading 12 bytes
-  element 3 of the readings is at data + 3 x 12 = data + 36
-  copy_with_capacity(31): 7 elements copied; the names are pointers, so both arrays point at the same text: yes
+One array of whole readings
+  [Mon 21 C, Tue 23 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+  each reading is 12 bytes, so reading 3 starts at data + 3 x 12 = data + 36: 1 step
+  void * is never checked: inserting an int here would compile, and store nonsense
 
-THREE. Searching with comparison functions.
-  linear_search(24, compare_int) = index 4: 5 comparisons
-  linear_search("Fri" typed by the user, compare_name) = index 4: strcmp compares the text
-  the stored "Fri" == the typed "Fri" is false: == compares addresses
-  sorted: [19, 20, 21, 23, 24, 25, 26]
-  binary_search(24) = index 4, 3 comparisons
-  sorted: [Fri, Mon, Sat, Sun, Thu, Tue, Wed]
-  binary_search("Thu") = index 4, 3 comparisons
+Which day was the hottest?
+  find_max: index 3, Thu 25 C, after 6 comparisons
+  "hottest" is decided by compare_reading, which is handed to find_max; qsort works the same way
 
-FOUR. Insertion, deletion, overflow.
-  insert_at(2, Wed* 18 C): 5 shifts of 12 bytes each, n = 8
-  delete_at(0) removed Mon 21 C: 7 shifts
-  [Tue 23 C, Wed* 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
-  n = 10, insert_at(0, Thu 30 C): overflow: the array is full
+Which day was 24 degrees?
+  linear search: index 4 after 5 comparisons
+  a sorted copy: [19, 20, 21, 23, 24, 25, 26]
+  binary search: index 4 after 3 comparisons, because each one halves what is left
 
-FIVE. One algorithm, many orders.
-  readings, find_max(compare_reading): Thu 25 C, 6 comparisons
-  day names, find_max(compare_name): Wed
-  reverse: 3 swaps of 12 bytes; [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Tue 23 C, Mon 21 C]
-  no sum(): adding needs numbers, and a void * element can be anything
-  already in C: qsort and bsearch take exactly this: a void * block, an element size and a compare function
+A reading left out, and a reading that was wrong
+  insert_at 2: 5 shifts: [Mon 21 C, Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+  delete_at 0: 7 shifts: [Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+  reverse: 3 swaps, from the ends inward: [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Wed 18 C, Tue 23 C]
+
+No room left
+  insert_at with 10 of 10 in use: overflow
+  a month needs a new array of 31, and 10 copies
+
+Good days and bad days
+  linear search: best 1, average 4.0, worst 7 comparisons
+  binary search: best 1, average 2.4, worst 3 comparisons
+  insert: best 0, average 3.5, worst 7 shifts
+  delete: best 0, average 3.0, worst 6 shifts
+  get and update: 1 step in every case
+  extra space: O(1); the array itself is O(capacity)
+  already in C: qsort and bsearch take exactly this: a block, an element size and a compare function

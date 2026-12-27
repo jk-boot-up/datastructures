@@ -11,6 +11,18 @@ import org.junit.jupiter.api.Test;
 /** Every behaviour the generic static array must have, for more than one element type. */
 class GenericStaticArrayTest {
 
+    private static final String[] DAYS = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
+    private static final Integer[] WEEK = {21, 23, 19, 25, 24, 22, 20};
+    private static final int CAPACITY = 10;
+
+    private static GenericStaticArray<Reading> readings() {
+        GenericStaticArray<Reading> r = new GenericStaticArray<>(CAPACITY);
+        for (int i = 0; i < WEEK.length; i++) {
+            r.insertAt(i, new Reading(DAYS[i], WEEK[i]));
+        }
+        return r;
+    }
+
     private static GenericStaticArray<Integer> week() {
         return GenericStaticArray.of(10, 21, 23, 19, 25, 24, 22, 20);
     }
@@ -126,7 +138,7 @@ class GenericStaticArrayTest {
     @Test
     void findMaxFollowsTheElementTypesOwnOrder() {
         assertEquals(3, week().findMax());
-        GenericStaticArray<Reading> r = GenericStaticArrayDemo.readings();
+        GenericStaticArray<Reading> r = readings();
         assertEquals(new Reading("Thu", 25), r.get(r.findMax()));
         assertEquals(6, r.steps().compares());
         assertEquals(2, GenericStaticArray.of(7, "Mon", "Tue", "Wed", "Thu").findMax());
@@ -143,7 +155,7 @@ class GenericStaticArrayTest {
 
     @Test
     void copyingCopiesReferencesNotObjects() {
-        GenericStaticArray<Reading> a = GenericStaticArrayDemo.readings();
+        GenericStaticArray<Reading> a = readings();
         GenericStaticArray<Reading> b = a.copyWithCapacity(31);
         assertEquals(31, b.capacity());
         assertEquals(7, a.steps().copies());

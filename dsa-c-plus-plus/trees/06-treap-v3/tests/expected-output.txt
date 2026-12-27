@@ -1,0 +1,40 @@
+Tickets come in order
+  a ticket office gives out ticket 1, then 2, then 3, and must find any of them quickly
+  that is the worst order for a plain search tree, which becomes one long line
+  tickets in a random order would make a low tree, but nobody can choose the order
+
+A number out of a hat
+  so every ticket also draws a number, and a higher number goes above a lower one
+  ticket 1 draws 40, 2 draws 90 and 3 draws 10
+  as (left, ticket:draw, right): (1:40 2:90 3:10)
+  from left to right the tickets are in order; from top to bottom the draws go down
+
+A new ticket
+  ticket 4 draws 70: below 90, but above 10, so 3 goes down on its left
+  (1:40 2:90 (3:10 4:70 -))
+
+A lucky draw
+  ticket 5 draws 95, the highest, so it goes to the very top, with all smaller tickets on its left
+  ((1:40 2:90 (3:10 4:70 -)) 5:95 -)
+  6 draws 60 and 7 draws 80: ((1:40 2:90 (3:10 4:70 -)) 5:95 (6:60 7:80 -))
+
+A ticket is finished
+  ticket 5 leaves two parts, the smaller tickets and the larger ones
+  they are merged: again and again, the top with the higher draw goes above: (1:40 2:90 ((3:10 4:70 6:60) 7:80 -))
+  contains(5) = false and contains(6) = true; the tickets left are 1, 2, 3, 4, 6, 7
+
+The order they came in does not matter
+  the same tickets with the same draws, given out in another order: (1:40 2:90 ((3:10 4:70 6:60) 7:80 -))
+  it is the same tree, because only the draws decide who is above whom
+
+Any key with an order
+  Treap<Ticket>, ordered by number: 10 Ben, 11 Cat, 12 Ann
+
+Good days and bad days
+  1,000 tickets that arrived in a mixed order: best 1, average 12.1, worst 24 tickets looked at
+  1,000 tickets that arrived in order: best 1, average 11.3, worst 20 tickets looked at
+  1,000 tickets whose draws happen to be in order too: best 1, average 500.5, worst 1000 tickets looked at
+  no order of arrival can cause that bad day, only the draws, and they are next to impossible
+  contains, insert and remove: best O(1) for the ticket at the top, average O(log n), worst O(n)
+  space: O(n), two pointers and one drawn number for each ticket
+  already in C++: nothing; std::set keeps its tree low without using chance

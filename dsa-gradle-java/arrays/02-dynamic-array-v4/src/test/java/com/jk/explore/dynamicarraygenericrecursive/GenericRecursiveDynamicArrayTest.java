@@ -9,6 +9,11 @@ import org.junit.jupiter.api.Test;
 /** Every behaviour the generic recursive dynamic array must have, and how deep each recursion goes. */
 class GenericRecursiveDynamicArrayTest {
 
+    private static final Song[] SONGS = {new Song("Blue Sky", 214), new Song("Rain Dance", 187),
+            new Song("Night Drive", 243), new Song("Sunrise", 198), new Song("Paper Moon", 176),
+            new Song("Wild Honey", 225), new Song("Echoes", 201), new Song("Firefly", 169),
+            new Song("Last Train", 232)};
+
     private static GenericRecursiveDynamicArray<String> of(String... values) {
         GenericRecursiveDynamicArray<String> a = new GenericRecursiveDynamicArray<>();
         for (String v : values) {
@@ -163,11 +168,11 @@ class GenericRecursiveDynamicArrayTest {
     @Test
     void aRecursiveResizeCopiesReferencesNotObjects() {
         GenericRecursiveDynamicArray<Song> songs = new GenericRecursiveDynamicArray<>();
-        for (Song s : GenericRecursiveDynamicArrayDemo.SONGS) {
+        for (Song s : SONGS) {
             songs.append(s);
         }
-        for (int i = 0; i < GenericRecursiveDynamicArrayDemo.SONGS.length; i++) {
-            assertTrue(songs.holdsSameObject(i, GenericRecursiveDynamicArrayDemo.SONGS[i]));
+        for (int i = 0; i < SONGS.length; i++) {
+            assertTrue(songs.holdsSameObject(i, SONGS[i]));
         }
     }
 }

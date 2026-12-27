@@ -12,6 +12,17 @@ import org.junit.jupiter.api.Test;
 /** Every behaviour the doubly linked list must have, and the steps each operation takes. */
 class DoublyLinkedListTest {
 
+    private static final String[] ALBUM = {"beach", "cake", "dog", "forest", "mountain"};
+
+    private static DoublyLinkedList album() {
+        DoublyLinkedList list = new DoublyLinkedList();
+        for (String p : ALBUM) {
+            list.insertAtEnd(p);
+        }
+        list.steps().reset();
+        return list;
+    }
+
     private static DoublyLinkedList of(String... values) {
         DoublyLinkedList list = new DoublyLinkedList();
         for (String v : values) {
@@ -76,7 +87,7 @@ class DoublyLinkedListTest {
 
     @Test
     void forgettingThePrevPointerBreaksTheBackwardWalk() {
-        DoublyLinkedList list = DoublyLinkedListDemo.album();
+        DoublyLinkedList list = album();
         list.insertAfterForgettingPrev(list.head(), "garden");
         assertEquals(6, list.count());
         assertEquals(5, list.countBackward());

@@ -12,6 +12,18 @@ import org.junit.jupiter.api.Test;
 /** Every behaviour the generic doubly linked list must have, and the steps each operation takes. */
 class GenericDoublyLinkedListTest {
 
+    private static final String[] NAMES = {"beach", "cake", "dog", "forest", "mountain"};
+    private static final int[] KB = {820, 540, 610, 930, 1200};
+
+    private static GenericDoublyLinkedList<Photo> album() {
+        GenericDoublyLinkedList<Photo> list = new GenericDoublyLinkedList<>();
+        for (int i = 0; i < NAMES.length; i++) {
+            list.insertAtEnd(new Photo(NAMES[i], KB[i]));
+        }
+        list.steps().reset();
+        return list;
+    }
+
     private static GenericDoublyLinkedList<String> of(String... values) {
         GenericDoublyLinkedList<String> list = new GenericDoublyLinkedList<String>();
         for (String v : values) {
@@ -149,7 +161,7 @@ class GenericDoublyLinkedListTest {
 
     @Test
     void recordsAreMatchedWithEquals() {
-        GenericDoublyLinkedList<Photo> album = GenericDoublyLinkedListDemo.album();
+        GenericDoublyLinkedList<Photo> album = album();
         assertEquals(2, album.search(new Photo("dog", 610)));
         assertEquals(-1, album.search(new Photo("dog", 611)));
         assertTrue(album.deleteByKey(new Photo("beach", 820)));

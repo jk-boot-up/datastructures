@@ -1,0 +1,55 @@
+Looking along every shelf
+  1,000 books in the order they arrived: finding one takes 500.5 comparisons on average
+  sorting them helps, but then every new book has to be squeezed into its place
+
+A sum that names the shelf
+  "Emma": E is 69, m is 109, m is 109, a is 97
+  ((69 x 31 + 109) x 31 + 109) x 31 + 97 = 2163804
+  divided by 8 shelves, the remainder is 4: Emma goes on shelf 4
+  five books, each on the shelf its title gives:
+    shelf 0: Ulysses
+    shelf 2: Dracula
+    shelf 4: Emma
+    shelf 6: Middlemarch
+    shelf 7: Persuasion
+
+Two books, one shelf
+  Ivanhoe gives shelf 4 too, so the two make a chain:
+    shelf 0: Ulysses
+    shelf 2: Dracula
+    shelf 4: Ivanhoe -> Emma
+    shelf 6: Middlemarch
+    shelf 7: Persuasion
+  get(Emma) = Austen: 2 comparisons, one call for each, because Ivanhoe is looked at first
+  get(Walden) finds nothing: 0 comparisons, because its shelf is empty
+
+More shelves
+  a seventh book would be more than 3 for every 4 shelves, so there are now 16 shelves
+  every title is divided by 16 instead of 8, and 6 books are put in place again:
+    shelf 0: Ulysses
+    shelf 4: Ivanhoe
+    shelf 7: Persuasion
+    shelf 10: Dracula
+    shelf 12: Emma
+    shelf 14: Middlemarch
+    shelf 15: Beloved
+  Emma and Ivanhoe are no longer together
+
+Changed and taken away
+  put(Emma, Jane Austen) replaces the old value, and there are still 7 books
+  remove(Dracula) leaves 6
+  get(Dracula) finds nothing
+
+Any key with a hash
+  ChainedHashTable<Edition, std::string>: where is the 1815 Emma? basement
+  Edition has its own hash_of and ==, and both use the title and the year
+  if they disagreed, equal keys could be sent to different shelves
+
+Good days and bad days
+  get among 1,000 ordinary titles: best 1, average 1.4, worst 3 comparisons
+  get among 1,024 titles chosen to have one hash: best 1, average 512.5, worst 1024 comparisons
+  "Aa" and "BB" have the same hash, so any mixture of them does too: one chain of 1,024
+  get, put and remove: O(1) on average, O(n) at worst; a put that has to grow costs O(n), but rarely
+  call stack: one call for each node, so 3 deep in the fair table and 1,024 in the unlucky one
+  space: O(n), with 2048 shelves for 1,000 books
+  already in C++: std::unordered_map, which chains as well

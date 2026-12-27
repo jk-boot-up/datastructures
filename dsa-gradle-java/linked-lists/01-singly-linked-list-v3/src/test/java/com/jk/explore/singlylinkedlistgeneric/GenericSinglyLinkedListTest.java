@@ -11,6 +11,18 @@ import org.junit.jupiter.api.Test;
 /** Every behaviour the generic singly linked list must have, for more than one element type. */
 class GenericSinglyLinkedListTest {
 
+    private static final String[] PLACES = {"the oak tree", "the old well", "the red gate", "the bridge", "the fountain", "the chest"};
+    private static final int[] METRES = {40, 25, 60, 35, 50, 20};
+
+    private static GenericSinglyLinkedList<Clue> clues() {
+        GenericSinglyLinkedList<Clue> list = new GenericSinglyLinkedList<>();
+        for (int i = PLACES.length - 1; i >= 0; i--) {
+            list.insertAtBeginning(new Clue(PLACES[i], METRES[i]));
+        }
+        list.steps().reset();
+        return list;
+    }
+
     private static GenericSinglyLinkedList<String> of(String... values) {
         GenericSinglyLinkedList<String> list = new GenericSinglyLinkedList<String>();
         for (String v : values) {
@@ -174,7 +186,7 @@ class GenericSinglyLinkedListTest {
 
     @Test
     void searchAndDeleteMatchWithEquals() {
-        GenericSinglyLinkedList<Clue> clues = GenericSinglyLinkedListDemo.clues();
+        GenericSinglyLinkedList<Clue> clues = clues();
         assertEquals(4, clues.search(new Clue("the fountain", 50)));
         assertEquals(-1, clues.search(new Clue("the fountain", 51)));
         assertTrue(clues.deleteByKey(new Clue("the red gate", 60)));

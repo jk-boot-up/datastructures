@@ -11,6 +11,18 @@ import org.junit.jupiter.api.Test;
 /** Every behaviour the generic recursive singly linked list must have, and how deep each recursion goes. */
 class GenericRecursiveSinglyLinkedListTest {
 
+    private static final String[] PLACES = {"the oak tree", "the old well", "the red gate", "the bridge", "the fountain", "the chest"};
+    private static final int[] METRES = {40, 25, 60, 35, 50, 20};
+
+    private static GenericRecursiveSinglyLinkedList<Clue> clues() {
+        GenericRecursiveSinglyLinkedList<Clue> list = new GenericRecursiveSinglyLinkedList<>();
+        for (int i = PLACES.length - 1; i >= 0; i--) {
+            list.insertAtBeginning(new Clue(PLACES[i], METRES[i]));
+        }
+        list.steps().reset();
+        return list;
+    }
+
     private static GenericRecursiveSinglyLinkedList<String> of(String... values) {
         GenericRecursiveSinglyLinkedList<String> list = new GenericRecursiveSinglyLinkedList<String>();
         for (int i = values.length - 1; i >= 0; i--) {
@@ -141,7 +153,7 @@ class GenericRecursiveSinglyLinkedListTest {
 
     @Test
     void recordsAreMatchedWithEqualsRecursively() {
-        GenericRecursiveSinglyLinkedList<Clue> clues = GenericRecursiveSinglyLinkedListDemo.clues();
+        GenericRecursiveSinglyLinkedList<Clue> clues = clues();
         assertEquals(2, clues.search(new Clue("the red gate", 60)));
         assertEquals(3, clues.steps().maxDepth());
         assertTrue(clues.deleteByKey(new Clue("the bridge", 35)));

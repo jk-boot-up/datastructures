@@ -1,22 +1,22 @@
 package com.jk.explore.staticarrayrecursive;
 
-/**
- * Tells the story of the recursive static array in five acts, printing the real counts and the real
- * depth of every recursion.
- *
- * <p>The worked example is the same week of daily temperatures as the non-recursive project, in an
- * array of capacity 10.
- */
+/** Follows a weather station's week of temperatures: every question is answered by one call for the rest of the list. */
 public final class RecursiveStaticArrayDemo {
 
+    static final String[] DAYS = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
     static final int[] WEEK = {21, 23, 19, 25, 24, 22, 20};
-    static final int CAPACITY = 10;
 
     private RecursiveStaticArrayDemo() {
     }
 
     public static void main(String[] args) {
         System.out.print(run());
+    }
+
+    static RecursiveStaticArray week() {
+        RecursiveStaticArray week = RecursiveStaticArray.of(10, WEEK);
+        week.steps().reset();
+        return week;
     }
 
     /** Prints how sum(i) unfolds: each call waits for the one below it, down to the base case. */
@@ -33,68 +33,96 @@ public final class RecursiveStaticArrayDemo {
     public static String run() {
         Lines out = new Lines();
 
-        out.add("ONE. Thinking recursively.");
-        out.add("  the sum of the week = the first element + the sum of the rest");
+        out.heading("The total, one day at a time");
+        out.add("  the sum of the week = the first day + the sum of the rest");
         traceSum(WEEK, 0, "  ", out);
-        RecursiveStaticArray a = RecursiveStaticArray.of(CAPACITY, WEEK);
-        a.steps().reset();
-        out.add("  sum() = " + a.sum() + ", after " + a.steps().maxDepth() + " calls waiting on the stack at once");
+        RecursiveStaticArray a = week();
+        long sum = a.sum();
+        out.add("  sum() = " + sum + ", with " + a.steps().maxDepth() + " calls waiting on the call stack at the deepest point");
 
-        out.add("");
-        out.add("TWO. The call stack.");
-        a.steps().reset();
-        out.add("  traverse: " + a.traverse());
-        out.add("  call-stack depth " + a.steps().maxDepth() + ": one frame per element, each waiting for the rest");
+        out.heading("Which day was the hottest?");
         a.steps().reset();
         int max = a.findMax();
-        out.add("  findMax = index " + max + " (" + a.get(max) + " C): depth " + a.steps().maxDepth()
-                + ", " + a.steps().compares() + " comparisons on the way back up");
+        out.add("  findMax() = index " + max + ", " + a.get(max) + " C" + ": " + a.steps().compares() + " comparisons"
+                + ", depth " + a.steps().maxDepth());
 
-        out.add("");
-        out.add("THREE. Searching recursively.");
+        out.heading("Which day was 24 degrees?");
         a.steps().reset();
         int at = a.linearSearch(24);
-        out.add("  linearSearch(24) = index " + at + ": " + a.steps().compares() + " comparisons, depth "
-                + a.steps().maxDepth());
-        RecursiveStaticArray sorted = RecursiveStaticArray.of(CAPACITY, 19, 20, 21, 23, 24, 25, 26);
+        out.add("  linear search: index " + at + " after " + a.steps().compares() + " comparisons" + ", depth " + a.steps().maxDepth());
+        RecursiveStaticArray sorted = RecursiveStaticArray.of(10, 19, 20, 21, 23, 24, 25, 26);
         sorted.steps().reset();
         int found = sorted.binarySearch(24);
-        out.add("  sorted " + sorted + ": binarySearch(24) = index " + found + ", "
-                + sorted.steps().compares() + " comparisons, depth " + sorted.steps().maxDepth());
+        out.add("  binary search in the sorted copy " + sorted + ": index " + found + " after " + sorted.steps().compares()
+                + " comparisons" + ", depth " + sorted.steps().maxDepth());
 
-        out.add("");
-        out.add("FOUR. Insertion, deletion and reversal, recursively.");
+        out.heading("A reading left out, and a reading that was wrong");
         a.steps().reset();
         a.insertAt(2, 18);
-        out.add("  insertAt(2, 18): " + a.steps().shifts() + " shifts, depth " + a.steps().maxDepth() + "; " + a);
+        out.add("  insertAt(2): " + a.steps().shifts() + " shifts" + ", one call each" + ": " + a);
         a.steps().reset();
         a.deleteAt(0);
-        out.add("  deleteAt(0): " + a.steps().shifts() + " shifts, depth " + a.steps().maxDepth() + "; " + a);
+        out.add("  deleteAt(0): " + a.steps().shifts() + " shifts" + ", one call each" + ": " + a);
         a.steps().reset();
         a.reverse();
-        out.add("  reverse: " + a.steps().swaps() + " swaps, depth " + a.steps().maxDepth() + "; " + a);
+        out.add("  reverse(): " + a.steps().swaps() + " swaps, from the ends inward: " + a);
 
-        out.add("");
-        out.add("FIVE. The limit of recursion.");
-        int million = 1_000_000;
-        int[] big = new int[million];
-        for (int i = 0; i < million; i++) {
-            big[i] = i * 2;
+        out.heading("No room left");
+        while (!a.isFull()) {
+            a.insertAt(a.size(), 20);
         }
-        RecursiveStaticArray bigR = RecursiveStaticArray.of(million, big);
-        bigR.steps().reset();
-        bigR.binarySearch(1_333_332);
-        out.add("  binarySearch on 1,000,000: " + bigR.steps().compares() + " comparisons, depth "
-                + bigR.steps().maxDepth() + ": halving keeps the stack small");
-        bigR.steps().reset();
         try {
-            bigR.linearSearch(-1);
-            out.add("  linearSearch on 1,000,000: finished");
-        } catch (StackOverflowError e) {
-            out.add("  linearSearch on 1,000,000: StackOverflowError, one frame per element");
+            a.insertAt(a.size(), 20);
+            throw new AssertionError("a full array took an element");
+        } catch (IllegalStateException e) {
+            out.add("  insertAt on a full array: " + e.getMessage());
         }
-        out.add("  the same loop in the static-array-v1 project needs O(1) extra space and finishes");
-        out.add("  Java does not remove tail calls, so even tail-recursive code keeps every frame");
+
+        out.heading("A million readings");
+        int million = 1_000_000;
+        RecursiveStaticArray big = new RecursiveStaticArray(million);
+        for (int i = 0; i < million; i++) {
+            big.insertAt(i, i * 2);
+        }
+        big.steps().reset();
+        big.binarySearch(1_333_332);
+        out.add("  binary search: " + big.steps().compares() + " comparisons, depth " + big.steps().maxDepth()
+                + ": halving keeps the call stack small");
+        try {
+            big.linearSearch(-1);
+            throw new AssertionError("a million calls fitted on the stack");
+        } catch (StackOverflowError e) {
+            out.add("  linear search: StackOverflowError, because every element needs its own waiting call");
+        }
+        out.add("  a loop does the same search with one variable, so long arrays are walked with loops");
+
+        out.heading("Good days and bad days");
+        long[] linear = new long[WEEK.length];
+        long[] binary = new long[WEEK.length];
+        long[] insert = new long[WEEK.length + 1];
+        long[] delete = new long[WEEK.length];
+        for (int i = 0; i < WEEK.length; i++) {
+            RecursiveStaticArray week = week();
+            week.linearSearch(WEEK[i]);
+            linear[i] = week.steps().compares();
+            week.deleteAt(i);
+            delete[i] = week.steps().shifts();
+            sorted.steps().reset();
+            sorted.binarySearch(sorted.get(i));
+            binary[i] = sorted.steps().compares();
+        }
+        for (int pos = 0; pos <= WEEK.length; pos++) {
+            RecursiveStaticArray week = week();
+            week.insertAt(pos, 18);
+            insert[pos] = week.steps().shifts();
+        }
+        out.add("  linear search: " + Costs.bestAverageWorst(linear) + " comparisons");
+        out.add("  binary search: " + Costs.bestAverageWorst(binary) + " comparisons");
+        out.add("  insert: " + Costs.bestAverageWorst(insert) + " shifts");
+        out.add("  delete: " + Costs.bestAverageWorst(delete) + " shifts");
+        out.add("  get and update: 1 step in every case");
+        out.add("  extra space: one call-stack frame for each comparison or shift");
+        out.add("  already in Java: int[] itself, and java.util.Arrays, which uses loops");
         return out.text();
     }
 }

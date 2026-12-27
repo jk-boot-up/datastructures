@@ -1,8 +1,7 @@
 package com.jk.explore.skiplist;
 
 /**
- * Counts what a linked-list operation costs: traversal steps (moving forward to the next node on some level)
- * and pointer changes (setting one forward pointer).
+ * Counts what a skip list operation costs, so the demo prints real numbers instead of claims.
  */
 public final class StepCounter {
 
@@ -17,12 +16,12 @@ public final class StepCounter {
         pointerChanges += n;
     }
 
-    /** Traversal steps: forward pointers followed. */
+    /** Nodes stepped on: one for each move forward, and one for the last look on the bottom level. */
     public long steps() {
         return steps;
     }
 
-    /** Pointers set to a different node. */
+    /** Forward pointers set or changed. */
     public long pointerChanges() {
         return pointerChanges;
     }

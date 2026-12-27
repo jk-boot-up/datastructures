@@ -1,6 +1,5 @@
 package com.jk.explore.dynamicarraygeneric;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -15,41 +14,69 @@ class DemoRunsTest {
     }
 
     @Test
-    void theDemoTellsFiveActs() {
-        assertEquals(5, out.lines().filter(l -> l.matches("^[A-Z]+\\. .*")).count());
+    void aPlaylistWithAFixedLength() {
+        prints("  a plain array of 4 songs is full after 4, and the fifth has nowhere to go");
+        prints("  room for 10,000 songs would nearly always be empty");
     }
 
     @Test
-    void actOneHoldsThreeTypes() {
-        prints("  GenericDynamicArray<Integer>: [10, 20, 30]");
-        prints("  GenericDynamicArray<Song>:    [Blue Sky (3:34), Rain Dance (3:07), Night Drive (4:03)]");
-        prints("  inside each: (T[]) new Object[4], capacity 4, size 3");
+    void songsAreAdded() {
+        prints("  a new playlist: size 0, capacity 4");
+        prints("  four songs: [Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Harbour (3:19)]");
+        prints("  size 4, capacity 4: full");
     }
 
     @Test
-    void actTwoCopiesReferences() {
-        prints("  append(Paper Moon (2:56)): full, new array of 8 places, 4 references copied");
-        prints("  index 0 still holds the very same Song object: true");
-        prints("  9 songs appended, 2 resizes, capacity 16");
+    void theFifthSong() {
+        prints("  append(Lanterns): a new array of 8, 4 songs copied, 1 written");
+        prints("  append(Fireflies): 0 copied, 1 written, because there is room again");
     }
 
     @Test
-    void actThreeUsesEquals() {
-        prints("  insertAt(0, Intro (0:42)): 9 songs shifted right");
-        prints("  deleteAt(5) removed Paper Moon (2:56): 4 songs shifted left");
-        prints("  linearSearch(new Song(\"Echoes\", 201)) = index 6 after 7 comparisons: a record's equals compares title and length");
-        prints("  but it is a different object: holdsSameObject = false");
+    void findingAndMovingSongs() {
+        prints("  linearSearch(Harbour) = 3: 4 comparisons");
+        prints("  deleteAt(3) = Harbour (3:19): 2 shifts left");
+        prints("  insertAt(0): 5 shifts right");
+        prints("  [Harbour (3:19), Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Lanterns (3:21), Fireflies (3:08)]");
     }
 
     @Test
-    void actFourClearsReferences() {
-        prints("  deleteAtEnd() removed Last Train (3:52); its place is set to null so the Song can be freed");
-        prints("  shrinkToFit(): capacity 8, 8 references copied");
+    void songsAreTakenOff() {
+        prints("  down to 2 songs in 8 places: only a quarter full, so the array halves to 4");
+        prints("  deleteAtEnd() on an empty playlist: underflow: the array is empty");
     }
 
     @Test
-    void actFivePresentsTheBill() {
-        prints("  1,000 appends: 1,020 references copied, about 1 per append");
-        prints("  deleteAtEnd down to 256 of capacity 1024: capacity halves to 512");
+    void oneDynamicArrayAnyType() {
+        prints("  GenericDynamicArray<Integer> for lengths in seconds: [180, 215]");
+        prints("  appending a String to it does not compile; inside is an Object[], because Java cannot create new T[n]");
+        prints("  search finds an equal Song, not only the same object, because it calls equals");
+    }
+
+    @Test
+    void goodDaysAndBadDays() {
+        prints("  append, 1,025 times: best 1, average 3.0, worst 1,025 copies and writes");
+        prints("  the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised");
+        prints("  search: best 1, average 513.0, worst 1,025 comparisons");
+        prints("  insert or delete at the beginning: every song shifts, O(n); at the end: none");
+        prints("  space: O(n), with 1,025 songs in 2,048 places just after doubling: the most waste there is while growing");
+        prints("  already in Java: java.util.ArrayList");
+    }
+
+    @Test
+    void theStoryIsToldInOrder() {
+        String[] headings = {"A playlist with a fixed length",
+            "Songs are added",
+            "The fifth song",
+            "Finding and moving songs",
+            "Songs are taken off",
+            "One dynamic array, any type",
+            "Good days and bad days"};
+        int from = 0;
+        for (String heading : headings) {
+            int at = out.indexOf(heading + "\n", from);
+            assertTrue(at >= 0, "missing or out of order: " + heading);
+            from = at;
+        }
     }
 }

@@ -14,6 +14,14 @@ final class Lines {
         text.append(line).append('\n');
     }
 
+    /** A blank line, then a heading: the next part of the story. */
+    void heading(String line) {
+        if (text.length() > 0) {
+            text.append('\n');
+        }
+        add(line);
+    }
+
     /** Every line, each ending in a newline. */
     String text() {
         return text.toString();

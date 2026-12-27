@@ -1,13 +1,7 @@
 package com.jk.explore.circularlinkedlist;
 
-/**
- * Tells the story of the circular linked list in five acts, printing the real step counts.
- *
- * <p>The worked example is players taking turns round a board game.
- */
+/** Follows a board game from the first turn to the last player left, round and round the table. */
 public final class CircularLinkedListDemo {
-
-    static final String[] PLAYERS = {"Ann", "Ben", "Cat", "Dan"};
 
     private CircularLinkedListDemo() {
     }
@@ -16,95 +10,92 @@ public final class CircularLinkedListDemo {
         System.out.print(run());
     }
 
-    static CircularLinkedList table() {
-        CircularLinkedList list = new CircularLinkedList();
-        for (String p : PLAYERS) {
-            list.insertAtEnd(p);
-        }
-        list.steps().reset();
-        return list;
+    static String player(String name, int score) {
+        return name;
     }
 
     /** Every line the demo prints, in order, each ending in a newline, so the tests can check them. */
     public static String run() {
         Lines out = new Lines();
 
-        out.add("ONE. Players in a straight line.");
-        out.add("  Ann -> Ben -> Cat -> Dan -> null");
-        StringBuilder six = new StringBuilder();
-        int specialCases = 0;
-        int at = 0;
-        for (int turn = 0; turn < 6; turn++) {
-            six.append(turn > 0 ? ", " : "").append(PLAYERS[at]);
-            at++;
-            if (at == PLAYERS.length) {         // fell off the end: back to the first player
-                at = 0;
-                specialCases++;
-            }
-        }
-        out.add("  6 turns: " + six + "; after Dan the line ends, and " + specialCases
-                + " special case sends it back to Ann");
+        out.heading("After the last player");
+        out.add("  Ann, Ben, Cat, Dan; and after Dan it is Ann's turn again");
+        out.add("  a straight list ends at Dan: every turn needs a check for null, and a jump back to the start");
 
-        out.add("");
-        out.add("TWO. Join the ends: last.next is the first node.");
+        out.heading("Joining the two ends");
         CircularLinkedList table = new CircularLinkedList();
-        for (String p : PLAYERS) {
-            table.insertAtEnd(p);
+        table.insertAtEnd(player("Ann", 7));
+        out.add("  a table for one points back at itself: " + table);
+        table.insertAtEnd(player("Ben", 4));
+        table.insertAtEnd(player("Cat", 9));
+        table.insertAtEnd(player("Dan", 6));
+        out.add("  " + table.display());
+        out.add("  the list keeps one pointer, last = " + table.last().data() + "; the first is one step on, last.next = " + table.first().data());
+        StringBuilder turns = new StringBuilder();
+        Node turn = table.first();
+        for (int i = 0; i < 6; i++) {
+            turns.append(i > 0 ? ", " : "").append(turn.data());
+            turn = turn.next();
         }
-        out.add("  built with insertAtEnd: " + table.steps().steps() + " steps, " + table.steps().pointerChanges()
-                + " pointer changes; the list keeps only last");
-        table.steps().reset();
-        out.add("  display(): " + table.display());
-        out.add("  last = " + table.last().data() + ", last.next = " + table.first().data()
-                + ": both ends are one step from one pointer");
+        out.add("  six turns: " + turns + ": 1 step each, and nothing special happens after Dan");
 
-        out.add("");
-        out.add("THREE. Turns, insertion and deletion.");
+        out.heading("Joining and leaving the game");
         table.steps().reset();
-        out.add("  6 turns: " + table.turns(6) + "; " + table.steps().steps() + " steps, no special case");
+        table.insertAtEnd(player("Eve", 0));
+        out.add("  insertAtEnd(Eve): " + table.steps().steps() + " steps, " + table.steps().pointerChanges() + " pointers set");
+        table.insertAtPosition(2, player("Fay", 3));
         table.steps().reset();
-        table.insertAtBeginning("Eve");
-        out.add("  insertAtBeginning(\"Eve\"): " + table.steps().steps() + " steps, " + table.steps().pointerChanges() + " pointer changes");
-        table.steps().reset();
-        table.insertAtEnd("Fay");
-        out.add("  insertAtEnd(\"Fay\"): " + table.steps().steps() + " steps, " + table.steps().pointerChanges()
-                + " pointer changes: insert at the beginning, then move last on");
-        table.steps().reset();
-        table.insertAtPosition(3, "Gus");
-        out.add("  insertAtPosition(3, \"Gus\"): " + table.steps().steps() + " steps, " + table.steps().pointerChanges() + " pointer changes");
+        table.deleteByKey(player("Ann", 7));
+        out.add("  Fay sits down at position 2, and Ann leaves: " + table.steps().pointerChanges() + " pointer changed");
         out.add("  " + table);
         table.steps().reset();
-        String first = table.deleteAtBeginning();
-        out.add("  deleteAtBeginning() removed " + first + ": " + table.steps().pointerChanges() + " pointer change");
+        out.add("  search(Dan) = " + table.search(player("Dan", 6)) + ": that many turns to wait, " + table.steps().compares()
+                + " comparisons" + "");
         table.steps().reset();
-        String lastGone = table.deleteAtEnd();
-        out.add("  deleteAtEnd() removed " + lastGone + ": " + table.steps().steps()
-                + " steps round to the node before last");
+        out.add("  search(Ann) = " + table.search(player("Ann", 7)) + ": one whole lap, " + table.steps().compares() + " comparisons");
+
+        out.heading("Going home");
         table.steps().reset();
-        table.deleteByKey("Cat");
-        out.add("  deleteByKey(\"Cat\"): " + table.steps().compares() + " comparisons, " + table.steps().pointerChanges() + " pointer change");
-        out.add("  " + table);
+        out.add("  deleteAtBeginning() = " + table.deleteAtBeginning() + ": " + table.steps().steps() + " steps");
+        table.steps().reset();
+        out.add("  deleteAtEnd() = " + table.deleteAtEnd() + ": " + table.steps().steps() + " steps round to the node before it");
+        while (!table.isEmpty()) {
+            table.deleteAtBeginning();
+        }
+        try {
+            table.deleteAtBeginning();
+            throw new AssertionError("an empty table gave a player");
+        } catch (IllegalStateException e) {
+            out.add("  when nobody is left: " + e.getMessage());
+        }
 
-        out.add("");
-        out.add("FOUR. Waiting for null.");
-        out.add("  a loop \"while (current != null)\" walked " + table().walkUntilNull(1000)
-                + " steps and never found null; it was stopped");
-        out.add("  a circular traversal is a do-while that stops when it is back at the first node");
-        CircularLinkedList one = new CircularLinkedList();
-        one.insertAtEnd("Zoe");
-        out.add("  a list of one node: " + one + "; its next points to itself");
-        one.deleteAtEnd();
-        out.add("  and when that player leaves: " + one + ", last is null");
-
-        out.add("");
-        out.add("FIVE. Counting out, and the bill.");
-        CircularLinkedList game = table();
-        game.insertAtEnd("Eve");
+        out.heading("Last one standing");
+        CircularLinkedList game = new CircularLinkedList();
+        String[] names = {"Ann", "Ben", "Cat", "Dan", "Eve"};
+        for (int i = 0; i < names.length; i++) {
+            game.insertAtEnd(player(names[i], 0));
+        }
+        out.add("  five players, and every third one is out: " + game);
         game.steps().reset();
-        out.add("  counting out every third player: " + game.countOut(3));
-        out.add("  " + game.steps().steps() + " steps and " + game.steps().pointerChanges() + " pointer changes for the whole game");
-        out.add("  the bill: no end to stop at, so every traversal needs a starting node to come back to");
-        out.add("  already in Java: no circular linked list in java.util; ArrayDeque goes round a circular array instead");
+        out.add("  " + game.countOut(3) + ", after " + game.steps().steps() + " steps round the table");
+
+        out.heading("Good days and bad days");
+        int n = 1000;
+        CircularLinkedList big = new CircularLinkedList();
+        for (int i = 0; i < n; i++) {
+            big.insertAtEnd("player " + i);
+        }
+        long[] search = new long[n];
+        for (int i = 0; i < n; i++) {
+            big.steps().reset();
+            big.search("player " + i);
+            search[i] = big.steps().compares();
+        }
+        out.add("  next turn, insert at either end, delete at the beginning: 1 step in every case");
+        out.add("  search, and delete by key, among 1,000: " + Costs.bestAverageWorst(search) + " comparisons");
+        out.add("  delete at the end: a whole lap to find the node before the last, O(n), every time");
+        out.add("  space: one node and one pointer for each element, O(n)");
+        out.add("  already in Java: nothing circular in java.util; games usually keep an index and use % size");
         return out.text();
     }
 }

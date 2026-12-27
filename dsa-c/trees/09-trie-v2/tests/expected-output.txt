@@ -1,0 +1,32 @@
+The rest of a word
+  you type c, a, r, and the phone already offers card, care and cart
+  it must find every word that starts with those letters, again after each letter typed
+
+A tree of letters
+  car is three steps down, with a star where a word ends: (c(a(r*)))
+  card, care and cat share its beginning: (c(a(r*(d* e*) t*)))
+  cart, do and dog: (c(a(r*(d* e* t*) t*)) d(o*(g*)))
+  7 words with 23 letters fit in 11 nodes, counting the empty one at the top
+
+Is it a word?
+  contains care: yes, after 4 letters
+  contains ca: no, the letters are there, but no star
+  contains zebra: no, after 1 letter, because nothing starts with z
+
+What the phone suggests
+  c, a, r: car, card, care, cart
+  d: do, dog
+  only the first two after c, a: car, card
+  the letters lead to one node, and every word below it is a suggestion, already in order
+
+A word taken out
+  without card its d goes: (c(a(r*(e* t*) t*)) d(o*(g*)))
+  without do only a star goes, because dog still needs the letters: (c(a(r*(e* t*) t*)) d(o(g*)))
+
+Good days and bad days
+  among 1,000 words, finding one of six letters takes 6 steps, and among a million it would too
+  contains, insert and delete: O(length of the word); best O(1), when nothing starts with its first letter
+  suggestions: O(letters typed), and then the part of the trie that is shown
+  call stack: one call for each letter and one for the end of the word, 7 deep here
+  space: those 1,000 words need 4111 nodes of 216 bytes, and nearly all their places are empty
+  already in C: nothing

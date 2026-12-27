@@ -1,14 +1,7 @@
 package com.jk.explore.circularlinkedlistrecursive;
 
-/**
- * Tells the story of the recursive circular linked list in five acts, printing the real counts and
- * the real depth of every recursion.
- *
- * <p>The worked example is the board game of the circular-linked-list-v1 project.
- */
+/** Follows a board game from the first turn to the last player left, round and round the table. */
 public final class RecursiveCircularLinkedListDemo {
-
-    static final String[] PLAYERS = {"Ann", "Ben", "Cat", "Dan"};
 
     private RecursiveCircularLinkedListDemo() {
     }
@@ -17,88 +10,102 @@ public final class RecursiveCircularLinkedListDemo {
         System.out.print(run());
     }
 
-    static RecursiveCircularLinkedList table() {
-        RecursiveCircularLinkedList list = new RecursiveCircularLinkedList();
-        for (String p : PLAYERS) {
-            list.insertAtEnd(p);
-        }
-        list.steps().reset();
-        return list;
-    }
-
-    /** Prints how count(node) unfolds round one lap, stopping at last instead of null. */
-    static void traceCount(Node node, Node last, String indent, Lines out) {
-        if (node == last) {
-            out.add(indent + "count(" + node.data() + ") = 1   <- base case: this is last, the lap is over");
-            return;
-        }
-        out.add(indent + "count(" + node.data() + ") = 1 + count(" + node.next().data() + ")");
-        traceCount(node.next(), last, indent + "  ", out);
+    static String player(String name, int score) {
+        return name;
     }
 
     /** Every line the demo prints, in order, each ending in a newline, so the tests can check them. */
     public static String run() {
         Lines out = new Lines();
 
-        out.add("ONE. The base case is last, not null.");
-        RecursiveCircularLinkedList table = table();
-        traceCount(table.first(), table.last(), "  ", out);
-        out.add("  count() = " + table.count() + ", depth " + table.steps().maxDepth()
-                + "; waiting for null would recurse for ever and overflow");
+        out.heading("After the last player");
+        out.add("  Ann, Ben, Cat, Dan; and after Dan it is Ann's turn again");
+        out.add("  a straight list ends at Dan: every turn needs a check for null, and a jump back to the start");
 
-        out.add("");
-        out.add("TWO. One lap, recursively.");
-        table.steps().reset();
-        out.add("  display(): " + table.display() + ", depth " + table.steps().maxDepth());
-        table.steps().reset();
-        table.insertAtBeginning("Eve");
-        table.insertAtEnd("Fay");
-        out.add("  insertAtBeginning(\"Eve\") and insertAtEnd(\"Fay\"): depth " + table.steps().maxDepth()
-                + ", " + table.steps().pointerChanges() + " pointer changes");
+        out.heading("Joining the two ends");
+        RecursiveCircularLinkedList table = new RecursiveCircularLinkedList();
+        table.insertAtEnd(player("Ann", 7));
+        out.add("  a table for one points back at itself: " + table);
+        table.insertAtEnd(player("Ben", 4));
+        table.insertAtEnd(player("Cat", 9));
+        table.insertAtEnd(player("Dan", 6));
+        out.add("  " + table.display());
+        out.add("  the list keeps one pointer, last = " + table.last().data() + "; the first is one step on, last.next = " + table.first().data());
+        StringBuilder turns = new StringBuilder();
+        Node turn = table.first();
+        for (int i = 0; i < 6; i++) {
+            turns.append(i > 0 ? ", " : "").append(turn.data());
+            turn = turn.next();
+        }
+        out.add("  six turns: " + turns + ": 1 step each, and nothing special happens after Dan");
 
-        out.add("");
-        out.add("THREE. Find recursively, link in O(1).");
+        out.heading("Joining and leaving the game");
         table.steps().reset();
-        out.add("  search(\"Dan\") = position " + table.search("Dan") + ": " + table.steps().compares()
-                + " comparisons, depth " + table.steps().maxDepth());
+        table.insertAtEnd(player("Eve", 0));
+        out.add("  insertAtEnd(Eve): " + table.steps().steps() + " steps, " + table.steps().pointerChanges() + " pointers set");
+        table.insertAtPosition(2, player("Fay", 3));
         table.steps().reset();
-        table.insertAtPosition(3, "Gus");
-        out.add("  insertAtPosition(3, \"Gus\"): the node before found at depth " + table.steps().maxDepth()
-                + ", " + table.steps().pointerChanges() + " pointers changed");
-        table.steps().reset();
-        table.deleteByKey("Cat");
-        out.add("  deleteByKey(\"Cat\"): " + table.steps().compares() + " comparisons, depth " + table.steps().maxDepth());
-        table.steps().reset();
-        String gone = table.deleteAtEnd();
-        out.add("  deleteAtEnd() removed " + gone + ": the node before last found at depth " + table.steps().maxDepth());
+        table.deleteByKey(player("Ann", 7));
+        out.add("  Fay sits down at position 2, and Ann leaves: " + table.steps().pointerChanges() + " pointer changed");
         out.add("  " + table);
+        table.steps().reset();
+        out.add("  search(Dan) = " + table.search(player("Dan", 6)) + ": that many turns to wait, " + table.steps().compares()
+                + " comparisons" + ", depth " + table.steps().maxDepth());
+        table.steps().reset();
+        out.add("  search(Ann) = " + table.search(player("Ann", 7)) + ": one whole lap, " + table.steps().compares() + " comparisons");
 
-        out.add("");
-        out.add("FOUR. Counting out, by a recursive formula.");
-        RecursiveCircularLinkedList game = table();
-        game.insertAtEnd("Eve");
-        game.steps().reset();
-        int w = game.winnerPosition(5, 3);
-        out.add("  J(1) = 0, J(n) = (J(n - 1) + k) mod n: winner at position " + w + " of 5 with k = 3, depth "
-                + game.steps().maxDepth());
-        out.add("  position " + w + " is " + PLAYERS[w] + ": the same winner the list simulation finds, without the list");
-        game.steps().reset();
-        game.winnerPosition(41, 3);
-        out.add("  41 players, k = 3: winner at position " + game.winnerPosition(41, 3) + ", depth " + game.steps().maxDepth());
-
-        out.add("");
-        out.add("FIVE. The limit of recursion.");
-        RecursiveCircularLinkedList big = new RecursiveCircularLinkedList();
-        for (int i = 0; i < 1_000_000; i++) {
-            big.insertAtEnd("player");
+        out.heading("Going home");
+        table.steps().reset();
+        out.add("  deleteAtBeginning() = " + table.deleteAtBeginning() + ": " + table.steps().steps() + " steps");
+        table.steps().reset();
+        out.add("  deleteAtEnd() = " + table.deleteAtEnd() + ": " + table.steps().steps() + " steps round to the node before it");
+        while (!table.isEmpty()) {
+            table.deleteAtBeginning();
         }
-        out.add("  1,000,000 players, joined with insertAtEnd: no recursion, O(1) each");
         try {
-            out.add("  count() = " + big.count());
-        } catch (StackOverflowError e) {
-            out.add("  count(): StackOverflowError, one frame per player in the lap");
+            table.deleteAtBeginning();
+            throw new AssertionError("an empty table gave a player");
+        } catch (IllegalStateException e) {
+            out.add("  when nobody is left: " + e.getMessage());
         }
-        out.add("  the do-while loops of the circular-linked-list-v1 project need O(1) extra space");
+
+        out.heading("Last one standing");
+        RecursiveCircularLinkedList game = new RecursiveCircularLinkedList();
+        out.add("  five players, and every third one is out: who is left?");
+        out.add("  one player: position 0 wins; n players: (the winner among n - 1, plus 3) mod n");
+        int winner = game.winnerPosition(5, 3);
+        out.add("  winnerPosition(5, 3) = " + winner + ", the fourth player, in " + game.steps().maxDepth() + " calls and without a list");
+
+        out.heading("How deep the calls go");
+        RecursiveCircularLinkedList deep = new RecursiveCircularLinkedList();
+        for (int i = 0; i < 1_000_000; i++) {
+            deep.insertAtEnd("player");
+        }
+        out.add("  there is no null to stop at: the base case is the last node of the lap");
+        try {
+            deep.count();
+            throw new AssertionError("a million calls fitted on the stack");
+        } catch (StackOverflowError e) {
+            out.add("  counting a table of 1,000,000: StackOverflowError, one waiting call for each node");
+        }
+
+        out.heading("Good days and bad days");
+        int n = 1000;
+        RecursiveCircularLinkedList big = new RecursiveCircularLinkedList();
+        for (int i = 0; i < n; i++) {
+            big.insertAtEnd("player " + i);
+        }
+        long[] search = new long[n];
+        for (int i = 0; i < n; i++) {
+            big.steps().reset();
+            big.search("player " + i);
+            search[i] = big.steps().compares();
+        }
+        out.add("  next turn, insert at either end, delete at the beginning: 1 step in every case");
+        out.add("  search, and delete by key, among 1,000: " + Costs.bestAverageWorst(search) + " comparisons");
+        out.add("  delete at the end: a whole lap to find the node before the last, O(n), every time");
+        out.add("  space: one node and one pointer for each element, O(n); and O(n) of call stack for each lap");
+        out.add("  already in Java: nothing circular in java.util; games usually keep an index and use % size");
         return out.text();
     }
 }

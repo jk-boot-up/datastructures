@@ -1,6 +1,5 @@
 package com.jk.explore.staticarraygeneric;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -15,43 +14,70 @@ class DemoRunsTest {
     }
 
     @Test
-    void theDemoTellsFiveActs() {
-        assertEquals(5, out.lines().filter(l -> l.matches("^[A-Z]+\\. .*")).count());
+    void numbersThatHaveLostTheirDays() {
+        prints("  temperatures: [21, 23, 19, 25, 24, 22, 20]");
+        prints("  days, in a second array: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]");
+        prints("  sort or shorten one and forget the other, and every day has the wrong temperature");
+        prints("  yet both came from one class: <Integer> in one, <String> in the other");
     }
 
     @Test
-    void actOneHoldsThreeTypes() {
-        prints("  GenericStaticArray<Integer>: [21, 23, 19, 25, 24, 22, 20]");
-        prints("  GenericStaticArray<String>:  [Mon, Tue, Wed, Thu, Fri, Sat, Sun]");
-        prints("  GenericStaticArray<Reading>: [Mon 21 C, Tue 23 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]");
+    void oneArrayOfWholeReadings() {
+        prints("  [Mon 21 C, Tue 23 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]");
+        prints("  get(3) = Thu 25 C: 1 step, day and temperature together");
+        prints("  putting a String in this array does not compile, so the mistake never runs");
+        prints("  the array holds references: an int is boxed into an Integer object first");
     }
 
     @Test
-    void actTwoStoresReferences() {
-        prints("  so arr = (T[]) new Comparable[10]: 10 references, n = 7");
-        prints("  copyWithCapacity(31): 7 references copied; index 0 is the same object: true");
+    void whichDayWasTheHottest() {
+        prints("  findMax() = index 3, Thu 25 C: 6 comparisons with compareTo");
+        prints("  \"hottest\" comes from Reading.compareTo, which compares temperatures; the array only calls it");
     }
 
     @Test
-    void actThreeSearches() {
-        prints("  linearSearch(24) = index 4: 5 comparisons with equals");
-        prints("  linearSearch(new String(\"Fri\")) = index 4: equals compares the text");
-        prints("  days.get(4) == new String(\"Fri\") is false: == compares references");
-        prints("  sorted [19, 20, 21, 23, 24, 25, 26]: binarySearch(24) = index 4, 3 comparisons with compareTo");
-        prints("  sorted [Fri, Mon, Sat, Sun, Thu, Tue, Wed]: binarySearch(\"Thu\") = index 4, 3 comparisons");
+    void whichDayWas24Degrees() {
+        prints("  linear search: index 4 after 5 comparisons with equals");
+        prints("  binary search in the sorted copy [19, 20, 21, 23, 24, 25, 26]: index 4 after 3 comparisons");
     }
 
     @Test
-    void actFourInsertsAndDeletes() {
-        prints("  insertAt(2, Wed* 18 C): 5 shifts, n = 8");
-        prints("  deleteAt(0) removed Mon 21 C: 7 shifts; the freed place is set to null");
-        prints("  n = 10, insertAt(0, Thu 30 C): overflow: the array is full (10 of 10)");
+    void aReadingLeftOutAndAReadingThatWasWrong() {
+        prints("  insertAt(2): 5 shifts: [Mon 21 C, Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]");
+        prints("  deleteAt(0): 7 shifts: [Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]");
+        prints("  reverse(): 3 swaps, from the ends inward: [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Wed 18 C, Tue 23 C]");
     }
 
     @Test
-    void actFiveUsesEachTypesOrder() {
-        prints("  readings, findMax by temperature: Thu 25 C, 6 comparisons");
-        prints("  day names, findMax alphabetically: Wed");
-        prints("  reverse: 3 swaps; [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Tue 23 C, Mon 21 C]");
+    void noRoomLeft() {
+        prints("  insertAt on a full array: overflow: the array is full (10 of 10)");
+    }
+
+    @Test
+    void goodDaysAndBadDays() {
+        prints("  linear search: best 1, average 4.0, worst 7 comparisons");
+        prints("  binary search: best 1, average 2.4, worst 3 comparisons");
+        prints("  insert: best 0, average 3.5, worst 7 shifts");
+        prints("  delete: best 0, average 3.0, worst 6 shifts");
+        prints("  get and update: 1 step in every case");
+        prints("  extra space: O(1); the array itself is O(capacity)");
+        prints("  already in Java: ArrayList<E> and Arrays.asList hold any type; a plain T[] is what they are built on");
+    }
+
+    @Test
+    void theStoryIsToldInOrder() {
+        String[] headings = {"Numbers that have lost their days",
+            "One array of whole readings",
+            "Which day was the hottest?",
+            "Which day was 24 degrees?",
+            "A reading left out, and a reading that was wrong",
+            "No room left",
+            "Good days and bad days"};
+        int from = 0;
+        for (String heading : headings) {
+            int at = out.indexOf(heading + "\n", from);
+            assertTrue(at >= 0, "missing or out of order: " + heading);
+            from = at;
+        }
     }
 }

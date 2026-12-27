@@ -1,6 +1,5 @@
 package com.jk.explore.staticarraygenericrecursive;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -15,41 +14,78 @@ class DemoRunsTest {
     }
 
     @Test
-    void theDemoTellsFiveActs() {
-        assertEquals(5, out.lines().filter(l -> l.matches("^[A-Z]+\\. .*")).count());
+    void numbersThatHaveLostTheirDays() {
+        prints("  temperatures: [21, 23, 19, 25, 24, 22, 20]");
+        prints("  days, in a second array: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]");
+        prints("  sort or shorten one and forget the other, and every day has the wrong temperature");
+        prints("  yet both came from one class: <Integer> in one, <String> in the other");
     }
 
     @Test
-    void actOneTracesARecursiveSearch() {
-        prints("  linearSearch(0): Mon.equals(Thu)? no -> linearSearch(1)");
-        prints("        linearSearch(3): Thu.equals(Thu) -> found, index 3   <- base case");
-        prints("  linearSearch(\"Thu\") = index 3: 4 equals calls, depth 4");
+    void oneArrayOfWholeReadings() {
+        prints("  [Mon 21 C, Tue 23 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]");
+        prints("  get(3) = Thu 25 C: 1 step, day and temperature together");
+        prints("  putting a String in this array does not compile, so the mistake never runs");
+        prints("  the array holds references: an int is boxed into an Integer object first");
     }
 
     @Test
-    void actTwoUsesThreeTypes() {
-        prints("  <Integer> traverse: [21, 23, 19, 25, 24, 22, 20], depth 7");
-        prints("  <String>  traverse: [Mon, Tue, Wed, Thu, Fri, Sat, Sun], depth 7");
-        prints("  linearSearch(new String(\"Fri\")) = index 4 at depth 5: equals compares the text, == would not match");
+    void whichDayWasTheHottest() {
+        prints("  findMax() = index 3, Thu 25 C: 6 comparisons, depth 6");
+        prints("  \"hottest\" comes from Reading.compareTo, which compares temperatures; the array only calls it");
     }
 
     @Test
-    void actThreeComparesRecursively() {
-        prints("  sorted [Fri, Mon, Sat, Sun, Thu, Tue, Wed]: binarySearch(\"Thu\") = index 4, 3 compareTo calls, depth 3");
-        prints("  findMax on readings = Thu 25 C: 6 compareTo calls on the way back up, depth 6");
-        prints("  findMax on day names = Wed: the same method, alphabetical order");
+    void whichDayWas24Degrees() {
+        prints("  linear search: index 4 after 5 comparisons, depth 5");
+        prints("  binary search in the sorted copy [19, 20, 21, 23, 24, 25, 26]: index 4 after 3 comparisons, depth 3");
     }
 
     @Test
-    void actFourShiftsRecursively() {
-        prints("  insertAt(2, Wed* 18 C): 5 shifts, depth 5");
-        prints("  deleteAt(0) removed Mon 21 C: 7 shifts, depth 7; the freed place is set to null");
-        prints("  reverse: 3 swaps, depth 3; [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Wed* 18 C, Tue 23 C]");
+    void aReadingLeftOutAndAReadingThatWasWrong() {
+        prints("  insertAt(2): 5 shifts, one call each: [Mon 21 C, Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]");
+        prints("  deleteAt(0): 7 shifts, one call each: [Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]");
+        prints("  reverse(): 3 swaps, from the ends inward: [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Wed 18 C, Tue 23 C]");
     }
 
     @Test
-    void actFiveFindsTheLimit() {
-        prints("  binarySearch on 1,000,000 Integers: 20 compareTo calls, depth 20");
-        prints("  linearSearch on 1,000,000: StackOverflowError, one frame per element");
+    void noRoomLeft() {
+        prints("  insertAt on a full array: overflow: the array is full (10 of 10)");
+    }
+
+    @Test
+    void aMillionReadings() {
+        prints("  binary search: 20 comparisons, depth 20: halving keeps the call stack small");
+        prints("  linear search: StackOverflowError, because every element needs its own waiting call");
+        prints("  a loop does the same search with one variable, so long arrays are walked with loops");
+    }
+
+    @Test
+    void goodDaysAndBadDays() {
+        prints("  linear search: best 1, average 4.0, worst 7 comparisons");
+        prints("  binary search: best 1, average 2.4, worst 3 comparisons");
+        prints("  insert: best 0, average 3.5, worst 7 shifts");
+        prints("  delete: best 0, average 3.0, worst 6 shifts");
+        prints("  get and update: 1 step in every case");
+        prints("  extra space: one call-stack frame for each comparison or shift");
+        prints("  already in Java: ArrayList<E> and Arrays.asList hold any type; a plain T[] is what they are built on");
+    }
+
+    @Test
+    void theStoryIsToldInOrder() {
+        String[] headings = {"Numbers that have lost their days",
+            "One array of whole readings",
+            "Which day was the hottest?",
+            "Which day was 24 degrees?",
+            "A reading left out, and a reading that was wrong",
+            "No room left",
+            "A million readings",
+            "Good days and bad days"};
+        int from = 0;
+        for (String heading : headings) {
+            int at = out.indexOf(heading + "\n", from);
+            assertTrue(at >= 0, "missing or out of order: " + heading);
+            from = at;
+        }
     }
 }

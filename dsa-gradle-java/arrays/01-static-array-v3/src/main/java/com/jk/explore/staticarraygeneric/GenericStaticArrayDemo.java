@@ -1,17 +1,10 @@
 package com.jk.explore.staticarraygeneric;
 
-/**
- * Tells the story of the generic static array in five acts, printing the real step counts.
- *
- * <p>The worked example is the same week of temperatures as the static-array-v1 project, stored three
- * ways by one class: as {@code Integer} temperatures, as {@code String} day names, and as
- * {@code Reading} records of our own.
- */
+/** Follows a weather station's week of temperatures: one array type now holds temperatures, names and whole readings. */
 public final class GenericStaticArrayDemo {
 
     static final String[] DAYS = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
-    static final Integer[] WEEK = {21, 23, 19, 25, 24, 22, 20};
-    static final int CAPACITY = 10;
+    static final int[] WEEK = {21, 23, 19, 25, 24, 22, 20};
 
     private GenericStaticArrayDemo() {
     }
@@ -20,86 +13,110 @@ public final class GenericStaticArrayDemo {
         System.out.print(run());
     }
 
-    static GenericStaticArray<Reading> readings() {
-        GenericStaticArray<Reading> r = new GenericStaticArray<>(CAPACITY);
+    /** The week as readings: each knows its day as well as its temperature. */
+    static GenericStaticArray<Reading> week() {
+        GenericStaticArray<Reading> week = new GenericStaticArray<>(10);
         for (int i = 0; i < WEEK.length; i++) {
-            r.insertAt(i, new Reading(DAYS[i], WEEK[i]));
+            week.insertAt(i, new Reading(DAYS[i], WEEK[i]));
         }
-        return r;
+        week.steps().reset();
+        return week;
     }
 
     /** Every line the demo prints, in order, each ending in a newline, so the tests can check them. */
     public static String run() {
         Lines out = new Lines();
 
-        out.add("ONE. One class, any element type.");
-        GenericStaticArray<Integer> temps = GenericStaticArray.of(CAPACITY, WEEK);
-        GenericStaticArray<String> days = GenericStaticArray.of(CAPACITY, DAYS);
-        GenericStaticArray<Reading> readings = readings();
-        out.add("  GenericStaticArray<Integer>: " + temps.traverse());
-        out.add("  GenericStaticArray<String>:  " + days.traverse());
-        out.add("  GenericStaticArray<Reading>: " + readings.traverse());
-        out.add("  one class, three element types; temps.update(0, \"hot\") does not compile");
+        out.heading("Numbers that have lost their days");
+        GenericStaticArray<Integer> temperatures = new GenericStaticArray<>(10);
+        GenericStaticArray<String> names = new GenericStaticArray<>(10);
+        for (int i = 0; i < WEEK.length; i++) {
+            temperatures.insertAt(i, WEEK[i]);
+            names.insertAt(i, DAYS[i]);
+        }
+        out.add("  temperatures: " + temperatures.traverse());
+        out.add("  days, in a second array: " + names.traverse());
+        out.add("  sort or shorten one and forget the other, and every day has the wrong temperature");
+        out.add("  yet both came from one class: <Integer> in one, <String> in the other");
 
-        out.add("");
-        out.add("TWO. Inside: an array of references.");
-        out.add("  new T[10] is not allowed: T is erased when the program runs");
-        out.add("  so arr = (T[]) new Comparable[10]: " + temps.capacity() + " references, n = " + temps.size());
-        GenericStaticArray<Integer> copy = temps.copyWithCapacity(31);
-        out.add("  copyWithCapacity(31): " + temps.steps().copies() + " references copied; index 0 is the same object: "
-                + temps.sameObjectAt(0, copy));
+        out.heading("One array of whole readings");
+        GenericStaticArray<Reading> a = week();
+        out.add("  " + a.traverse());
+        a.steps().reset();
+        out.add("  get(3) = " + a.get(3) + ": " + a.steps().reads() + " step, day and temperature together");
+        out.add("  putting a String in this array does not compile, so the mistake never runs");
+        out.add("  the array holds references: an int is boxed into an Integer object first");
 
-        out.add("");
-        out.add("THREE. Searching with equals and compareTo.");
-        temps.steps().reset();
-        int at = temps.linearSearch(24);
-        out.add("  linearSearch(24) = index " + at + ": " + temps.steps().compares() + " comparisons with equals");
-        String fri = new String("Fri");
-        out.add("  linearSearch(new String(\"Fri\")) = index " + days.linearSearch(fri) + ": equals compares the text");
-        out.add("  days.get(4) == new String(\"Fri\") is " + (days.get(4) == fri) + ": == compares references");
-        GenericStaticArray<Integer> sorted = GenericStaticArray.of(CAPACITY, 19, 20, 21, 23, 24, 25, 26);
+        out.heading("Which day was the hottest?");
+        a.steps().reset();
+        int max = a.findMax();
+        out.add("  findMax() = index " + max + ", " + a.get(max) + "" + ": " + a.steps().compares() + " comparisons"
+                + " with compareTo");
+        out.add("  \"hottest\" comes from Reading.compareTo, which compares temperatures; the array only calls it");
+
+        out.heading("Which day was 24 degrees?");
+        a.steps().reset();
+        int at = a.linearSearch(new Reading("Fri", 24));
+        out.add("  linear search: index " + at + " after " + a.steps().compares() + " comparisons" + " with equals");
+        GenericStaticArray<Integer> sorted = new GenericStaticArray<>(10);
+        int[] inOrder = {19, 20, 21, 23, 24, 25, 26};
+        for (int i = 0; i < inOrder.length; i++) {
+            sorted.insertAt(i, inOrder[i]);
+        }
         sorted.steps().reset();
         int found = sorted.binarySearch(24);
-        out.add("  sorted " + sorted + ": binarySearch(24) = index " + found + ", "
-                + sorted.steps().compares() + " comparisons with compareTo");
-        GenericStaticArray<String> names = GenericStaticArray.of(CAPACITY, "Fri", "Mon", "Sat", "Sun", "Thu", "Tue", "Wed");
-        names.steps().reset();
-        int thu = names.binarySearch("Thu");
-        out.add("  sorted " + names + ": binarySearch(\"Thu\") = index " + thu + ", "
-                + names.steps().compares() + " comparisons");
+        out.add("  binary search in the sorted copy " + sorted + ": index " + found + " after " + sorted.steps().compares()
+                + " comparisons" + "");
 
-        out.add("");
-        out.add("FOUR. Insertion, deletion, overflow.");
-        readings.steps().reset();
-        readings.insertAt(2, new Reading("Wed*", 18));
-        out.add("  insertAt(2, Wed* 18 C): " + readings.steps().shifts() + " shifts, n = " + readings.size());
-        readings.steps().reset();
-        Reading gone = readings.deleteAt(0);
-        out.add("  deleteAt(0) removed " + gone + ": " + readings.steps().shifts()
-                + " shifts; the freed place is set to null");
-        out.add("  " + readings);
-        readings.insertAt(readings.size(), new Reading("Mon", 27));
-        readings.insertAt(readings.size(), new Reading("Tue", 28));
-        readings.insertAt(readings.size(), new Reading("Wed", 29));
+        out.heading("A reading left out, and a reading that was wrong");
+        a.steps().reset();
+        a.insertAt(2, new Reading("Wed", 18));
+        out.add("  insertAt(2): " + a.steps().shifts() + " shifts" + "" + ": " + a);
+        a.steps().reset();
+        a.deleteAt(0);
+        out.add("  deleteAt(0): " + a.steps().shifts() + " shifts" + "" + ": " + a);
+        a.steps().reset();
+        a.reverse();
+        out.add("  reverse(): " + a.steps().swaps() + " swaps, from the ends inward: " + a);
+
+        out.heading("No room left");
+        while (!a.isFull()) {
+            a.insertAt(a.size(), new Reading("new", 20));
+        }
         try {
-            readings.insertAt(0, new Reading("Thu", 30));
-            out.add("  one more insert fits");
+            a.insertAt(a.size(), new Reading("new", 20));
+            throw new AssertionError("a full array took an element");
         } catch (IllegalStateException e) {
-            out.add("  n = " + readings.size() + ", insertAt(0, Thu 30 C): " + e.getMessage());
+            out.add("  insertAt on a full array: " + e.getMessage());
         }
 
-        out.add("");
-        out.add("FIVE. One algorithm, many orders.");
-        GenericStaticArray<Reading> week = readings();
-        week.steps().reset();
-        int hottest = week.findMax();
-        out.add("  readings, findMax by temperature: " + week.get(hottest) + ", " + week.steps().compares() + " comparisons");
-        out.add("  day names, findMax alphabetically: " + days.get(days.findMax()));
-        week.steps().reset();
-        week.reverse();
-        out.add("  reverse: " + week.steps().swaps() + " swaps; " + week);
-        out.add("  no sum(): adding needs numbers, and T can be any type");
-        out.add("  already in Java: java.util.ArrayList<E> and Arrays.binarySearch(T[], key) are generic the same way");
+        out.heading("Good days and bad days");
+        long[] linear = new long[WEEK.length];
+        long[] binary = new long[WEEK.length];
+        long[] insert = new long[WEEK.length + 1];
+        long[] delete = new long[WEEK.length];
+        for (int i = 0; i < WEEK.length; i++) {
+            GenericStaticArray<Reading> week = week();
+            week.linearSearch(new Reading(DAYS[i], WEEK[i]));
+            linear[i] = week.steps().compares();
+            week.deleteAt(i);
+            delete[i] = week.steps().shifts();
+            sorted.steps().reset();
+            sorted.binarySearch(sorted.get(i));
+            binary[i] = sorted.steps().compares();
+        }
+        for (int pos = 0; pos <= WEEK.length; pos++) {
+            GenericStaticArray<Reading> week = week();
+            week.insertAt(pos, new Reading("new", 18));
+            insert[pos] = week.steps().shifts();
+        }
+        out.add("  linear search: " + Costs.bestAverageWorst(linear) + " comparisons");
+        out.add("  binary search: " + Costs.bestAverageWorst(binary) + " comparisons");
+        out.add("  insert: " + Costs.bestAverageWorst(insert) + " shifts");
+        out.add("  delete: " + Costs.bestAverageWorst(delete) + " shifts");
+        out.add("  get and update: 1 step in every case");
+        out.add("  extra space: O(1); the array itself is O(capacity)");
+        out.add("  already in Java: ArrayList<E> and Arrays.asList hold any type; a plain T[] is what they are built on");
         return out.text();
     }
 }

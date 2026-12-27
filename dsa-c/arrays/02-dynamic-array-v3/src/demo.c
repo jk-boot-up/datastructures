@@ -1,111 +1,102 @@
-/**
- * Tells the story of the generic dynamic array in five acts.
- *
- * The worked example is the growing playlist of the dynamic-array-v1 project, now holding Song structs
- * of our own, beside the same code holding titles and play counts. Copies are counted from outside:
- * whenever an append changes the capacity, every element already there was copied.
- */
+/** Follows a music playlist from its first song to a long one: it grows, is searched, reordered and shortened. */
 #include <stdio.h>
 
+#include "costs.h"
 #include "elements.h"
 #include "generic_dynamic_array.h"
 
-static const Song SONGS[] = {{"Blue Sky", 214}, {"Rain Dance", 187}, {"Night Drive", 243},
-                             {"Sunrise", 198}, {"Paper Moon", 176}, {"Wild Honey", 225},
-                             {"Echoes", 201}, {"Firefly", 169}, {"Last Train", 232}};
+typedef GenericDynamicArray Playlist;
 
-static int calls = 0;
+static const Song SONGS[] = {{"Sunrise", 180}, {"Rainfall", 215}, {"Midnight", 242}, {"Harbour", 199},
+    {"Lanterns", 201}, {"Fireflies", 188}};
 
-static int counting_compare_song(const void *a, const void *b) {
-    calls++;
-    return compare_song(a, b);
+/** A new array of an element size, with room for 4, which doubles when it is full. */
+static int create_playlist(Playlist *a) {
+    return create(a, sizeof(Song));
 }
 
-/** Appends elem and returns how many elements the append copied (0 unless it resized). */
-static int append_counting(GenericDynamicArray *a, const void *elem) {
-    int size = a->size, capacity = a->capacity;
-    append(a, elem);
-    return a->capacity != capacity ? size : 0;
+static void show(const char *label, const Playlist *a) {
+    printf("  %s", label);
+    traverse(a, print_song);
 }
 
 int main(void) {
-    printf("ONE. One array type, any element type.\n");
-    GenericDynamicArray titles, plays, playlist;
-    create(&titles, sizeof(const char *));
-    create(&plays, sizeof(int));
-    create(&playlist, sizeof(Song));
-    for (int i = 0; i < 3; i++) {
-        const char *t = SONGS[i].title;
-        int count = 10 * (i + 1);
-        append(&titles, &t);
-        append(&plays, &count);
+    printf("A playlist with a fixed length\n");
+    printf("  a plain array of 4 songs is full after 4, and the fifth has nowhere to go\n");
+    printf("  room for 10,000 songs would nearly always be empty\n");
+
+    printf("\nSongs are added\n");
+    Playlist playlist;
+    if (!create_playlist(&playlist)) {
+        return 1;
+    }
+    printf("  a new playlist: size %d, capacity %d\n", playlist.size, playlist.capacity);
+    for (int i = 0; i < 4; i++) {
         append(&playlist, &SONGS[i]);
     }
-    printf("  titles (char *): ");
-    traverse(&titles, print_title);
-    printf("  plays (int):     ");
-    traverse(&plays, print_int);
-    printf("  songs (Song):    ");
-    traverse(&playlist, print_song);
-    printf("  elem_size %zu, %zu and %zu bytes; capacity %d, size %d each\n",
-           titles.elem_size, plays.elem_size, playlist.elem_size, playlist.capacity, playlist.size);
+    show("four songs: ", &playlist);
+    printf("  size %d, capacity %d: full\n", playlist.size, playlist.capacity);
 
-    printf("\nTWO. Full? Double it, copying bytes.\n");
-    append(&playlist, &SONGS[3]);
-    int copies = append_counting(&playlist, &SONGS[4]);
-    printf("  append(Paper Moon): full, new block of %d songs, %d songs copied (%zu bytes)\n",
-           playlist.capacity, copies, copies * playlist.elem_size);
-    for (int i = 5; i < 9; i++) {
-        append(&playlist, &SONGS[i]);
+    printf("\nThe fifth song\n");
+    int before = playlist.size;
+    append(&playlist, &SONGS[4]);
+    printf("  appending Lanterns: a new array of %d, %d songs copied, 1 written\n", playlist.capacity, before);
+    before = playlist.capacity;
+    append(&playlist, &SONGS[5]);
+    printf("  appending Fireflies: capacity still %d, so nothing is copied\n", playlist.capacity);
+
+    printf("\nFinding and moving songs\n");
+    int at = linear_search(&playlist, &SONGS[3], compare_song);
+    printf("  linear_search for Harbour: index %d, %d comparisons\n", at, at + 1);
+    Song moved;
+    delete_at(&playlist, at, &moved);
+    printf("  delete_at %d: %d shifts left\n", at, playlist.size - at);
+    insert_at(&playlist, 0, &moved);
+    printf("  insert_at 0: %d shifts right\n", playlist.size - 1);
+    show("", &playlist);
+
+    printf("\nSongs are taken off\n");
+    before = playlist.capacity;
+    while (playlist.capacity == before) {
+        delete_at_end(&playlist, &moved);
     }
-    printf("  9 songs appended, capacity %d\n", playlist.capacity);
-
-    printf("\nTHREE. The middle, and comparison functions.\n");
-    Song intro = {"Intro", 42};
-    int size = playlist.size;
-    insert_at(&playlist, 0, &intro);
-    printf("  insert_at(0, Intro (0:42)): %d songs shifted right\n", size);
-    Song removed;
-    size = playlist.size;
-    delete_at(&playlist, 5, &removed);
-    printf("  delete_at(5) removed %s: %d songs shifted left\n", removed.title, size - 5 - 1);
-    Song echoes = {"Echoes", 201};
-    calls = 0;
-    int at = linear_search(&playlist, &echoes, counting_compare_song);
-    printf("  linear_search(Echoes (3:21), compare_song) = index %d after %d comparisons: title and length compared\n",
-           at, calls);
-    Song other = {"Echoes", 200};
-    printf("  linear_search(Echoes (3:20)) = %d: a different length is a different song\n",
-           linear_search(&playlist, &other, compare_song));
-
-    printf("\nFOUR. Deleting, and giving memory back.\n");
-    printf("  capacity %d, size %d: %d places spare\n", playlist.capacity, playlist.size, playlist.capacity - playlist.size);
-    Song last;
-    delete_at_end(&playlist, &last);
-    printf("  delete_at_end() removed %s; its bytes were copied out to the caller\n", last.title);
-    size = playlist.size;
-    shrink_to_fit(&playlist);
-    printf("  shrink_to_fit(): capacity %d, %d songs copied\n", playlist.capacity, size);
-
-    printf("\nFIVE. The bill.\n");
-    GenericDynamicArray big;
-    create(&big, sizeof(int));
-    long total = 0;
-    for (int i = 0; i < 1000; i++) {
-        total += append_counting(&big, &i);
+    printf("  down to %d songs in %d places: only a quarter full, so the array halves to %d\n",
+           playlist.size, before, playlist.capacity);
+    while (delete_at_end(&playlist, &moved) == STATUS_OK) {
     }
-    printf("  1,000 appends of ints: %ld,%03ld elements copied, about 1 per append\n", total / 1000, total % 1000);
-    int gone;
-    int before = big.capacity;
-    while (big.size > 256) {
-        delete_at_end(&big, &gone);
-    }
-    printf("  delete_at_end down to 256 of capacity %d: capacity halves to %d\n", before, big.capacity);
-    destroy(&big);
-    destroy(&titles);
-    destroy(&plays);
+    printf("  delete_at_end on an empty playlist: %s\n",
+           delete_at_end(&playlist, &moved) == STATUS_UNDERFLOW ? "underflow" : "ok");
     destroy(&playlist);
-    printf("  the same costs as the char * dynamic array: void * changes the type, not the algorithm\n");
-    printf("  already in C: realloc does the grow-and-copy for any block of bytes\n");
+
+    printf("\nOne dynamic array, any type\n");
+    GenericDynamicArray lengths;
+    create(&lengths, sizeof(int));
+    for (int i = 0; i < 3; i++) {
+        append(&lengths, &SONGS[i].seconds);
+    }
+    printf("  the same array for lengths in seconds: ");
+    traverse(&lengths, print_int);
+    printf("  a song is %zu bytes and a length %zu: the size is all the array knows about its elements\n",
+           sizeof(Song), lengths.elem_size);
+    destroy(&lengths);
+
+    printf("\nGood days and bad days\n");
+    enum { N = 1025 };
+    static long cost[N], looks[N];
+    Playlist big;
+    create_playlist(&big);
+    for (int i = 0; i < N; i++) {
+        cost[i] = 1 + (big.size == big.capacity ? big.size : 0);    /* the write, and any copies */
+        append(&big, &SONGS[0]);
+        looks[i] = i + 1;                   /* a song at index i is found after i + 1 comparisons */
+    }
+    print_costs("append, 1,025 times", cost, N, "copies and writes");
+    printf("  the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised\n");
+    print_costs("search", looks, N, "comparisons");
+    printf("  insert or delete at the beginning: every song shifts, O(n); at the end: none\n");
+    printf("  space: O(n), with %d songs in %d places just after doubling: the most waste there is while growing\n",
+           big.size, big.capacity);
+    destroy(&big);
+    printf("  already in C: only the parts; malloc and realloc make room, and the rest is written by hand\n");
     return 0;
 }

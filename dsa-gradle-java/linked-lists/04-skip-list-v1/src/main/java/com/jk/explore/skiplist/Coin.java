@@ -1,10 +1,10 @@
 package com.jk.explore.skiplist;
 
 /**
- * A coin to toss when deciding how tall a new station is: heads, go up a level; tails, stop.
+ * A coin to toss when deciding how many levels a new node is on: heads, one level more; tails, stop.
  *
  * <p>Written by hand as a tiny xorshift generator rather than using {@code java.util.Random}, so
- * the idea is visible and a fixed seed makes every run of the demo toss exactly the same coins.
+ * the idea is visible and a fixed seed makes every run toss exactly the same coins.
  */
 public final class Coin {
 
@@ -21,7 +21,7 @@ public final class Coin {
         return new Coin(seed, false);
     }
 
-    /** An unlucky coin that never comes up heads: every station stays on the bottom level. */
+    /** An unlucky coin that never comes up heads: every node stays on the bottom level. */
     public static Coin alwaysTails() {
         return new Coin(1, true);
     }

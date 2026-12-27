@@ -9,6 +9,18 @@ import org.junit.jupiter.api.Test;
 /** Every behaviour the generic recursive static array must have, and how deep each recursion goes. */
 class GenericRecursiveStaticArrayTest {
 
+    private static final String[] DAYS = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
+    private static final Integer[] WEEK = {21, 23, 19, 25, 24, 22, 20};
+    private static final int CAPACITY = 10;
+
+    private static GenericRecursiveStaticArray<Reading> readings() {
+        Reading[] r = new Reading[WEEK.length];
+        for (int i = 0; i < WEEK.length; i++) {
+            r[i] = new Reading(DAYS[i], WEEK[i]);
+        }
+        return GenericRecursiveStaticArray.of(CAPACITY, r);
+    }
+
     private static GenericRecursiveStaticArray<Integer> week() {
         return GenericRecursiveStaticArray.of(10, 21, 23, 19, 25, 24, 22, 20);
     }
@@ -65,7 +77,7 @@ class GenericRecursiveStaticArrayTest {
 
     @Test
     void findMaxComparesOnTheWayBackUp() {
-        GenericRecursiveStaticArray<Reading> r = GenericRecursiveStaticArrayDemo.readings();
+        GenericRecursiveStaticArray<Reading> r = readings();
         assertEquals(new Reading("Thu", 25), r.get(r.findMax()));
         assertEquals(6, r.steps().compares());
         assertEquals(6, r.steps().maxDepth());

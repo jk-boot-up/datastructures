@@ -1,0 +1,116 @@
+/** Follows a phone that keeps the contacts you call most at the top. */
+#include <iostream>
+#include <string>
+
+#include "costs.hpp"
+#include "mixed.hpp"
+#include "splay_tree.hpp"
+
+using Phone = SplayTree;
+
+/** Writes each part of the tree in brackets: (left key right). */
+static void shape(const Phone::Node *node) {
+    if (node == nullptr) {
+        std::cout << '-';
+    } else if (node->left == nullptr && node->right == nullptr) {
+        std::cout << node->key;
+    } else {
+        std::cout << '(';
+        shape(node->left);
+        std::cout << ' ' << node->key << ' ';
+        shape(node->right);
+        std::cout << ')';
+    }
+}
+
+static void show(const char *label, const Phone &phone) {
+    std::cout << "  " << label;
+    shape(phone.root());
+    std::cout << '\n';
+}
+
+/** The contacts a search looks at: those from the top down to the name, or to where it would be. */
+static int looks(const Phone &phone, const std::string &name) {
+    int n = 0;
+    for (const Phone::Node *node = phone.root(); node != nullptr; node = name < node->key ? node->left : node->right) {
+        n++;
+        if (node->key == name) {
+            break;
+        }
+    }
+    return n;
+}
+
+/** One of 1,000 made-up names, c000 to c999, which are in order. */
+static std::string made_up(int i) {
+    return "c" + std::to_string(i / 100) + std::to_string(i / 10 % 10) + std::to_string(i % 10);
+}
+
+int main() {
+    std::cout << std::boolalpha;
+    std::cout << "Some contacts are called more than others\n";
+    std::cout << "  you call Ann every day and the plumber once a year\n";
+    std::cout << "  a tree that keeps all its sides even makes both of them equally hard to find\n";
+    std::cout << "  this one keeps no sides even: it puts whoever you just called at the top\n";
+
+    std::cout << "\nSeven contacts\n";
+    Phone phone;
+    for (const char *name : {"Ann", "Ben", "Cat", "Dan", "Eve", "Fay", "Gus"}) {
+        phone.insert(name);
+    }
+    std::cout << "  a new contact goes on top, so from Ann to Gus they make one long line\n";
+    show("as (left, name, right): ", phone);
+
+    std::cout << "\nCalling Ann\n";
+    std::cout << "  Ann is at the bottom, so the search looks at " << looks(phone, "Ann") << " contacts\n";
+    phone.contains("Ann");
+    show("then turns bring Ann to the top: ", phone);
+    std::cout << "  calling Ann again looks at " << looks(phone, "Ann") << '\n';
+    std::cout << "  Ben was just above Ann, sixth from the top, and now needs " << looks(phone, "Ben") << ": the whole path became shorter\n";
+
+    std::cout << "\nCalling two others\n";
+    phone.contains("Dan");
+    show("Dan: ", phone);
+    phone.contains("Ann");
+    show("Ann: ", phone);
+    std::cout << "  those called lately are near the top, and the rest sink slowly\n";
+
+    std::cout << "\nSomeone who is not there\n";
+    bool found = phone.contains("Bob");
+    std::cout << "  contains(Bob) = " << found << ", and the last contact looked at, " << phone.root()->key << ", comes to the top\n";
+    phone.insert("Bob");
+    show("that is a neighbour of Bob, so Bob can go right above: ", phone);
+
+    std::cout << "\nA contact deleted\n";
+    phone.remove("Bob");
+    show("Bob comes to the top and is taken off, and the two sides are joined: ", phone);
+
+    std::cout << "\nGood days and bad days\n";
+    const int n = 1000;
+    static int order[n];
+    static long looked[n];
+    mixed_order(order, n);
+    Phone tree;
+    for (int i = 0; i < n; i++) {
+        tree.insert(made_up(i));
+    }
+    std::cout << "  1,000 contacts typed in from A to Z make a line: calling the first looks at " << looks(tree, made_up(0)) << '\n';
+    tree.contains(made_up(0));
+    std::cout << "  calling the same one again looks at " << looks(tree, made_up(0)) << '\n';
+    for (int i = 0; i < n; i++) {
+        looked[i] = looks(tree, made_up(order[i]));
+        tree.contains(made_up(order[i]));
+    }
+    print_costs("calling everyone once, in a mixed order", looked, n, "contacts looked at");
+    for (int i = 0; i < n; i++) {               /* nine calls in ten go to one of five favourites */
+        std::string name = made_up(order[i] % 10 == 0 ? order[i] : order[i] % 5 * 200);
+        looked[i] = looks(tree, name);
+        tree.contains(name);
+    }
+    print_costs("1,000 calls, nine in ten to the same five", looked, n, "contacts looked at");
+    std::cout << "  contains, insert and remove: best O(1), average O(log n) over many calls, worst O(n) for a single one\n";
+    std::cout << "  space: O(n), two pointers for each contact and nothing to keep the tree in shape\n";
+    std::cout << "  the price: even a search changes the tree, so two threads cannot search at the same time\n";
+    std::cout << "  already in C++: nothing; std::map usually keeps its sides even instead\n";
+    return 0;
+}

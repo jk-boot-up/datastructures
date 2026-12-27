@@ -12,6 +12,18 @@ import org.junit.jupiter.api.Test;
 /** Every behaviour the generic recursive doubly linked list must have, and how deep each recursion goes. */
 class GenericRecursiveDoublyLinkedListTest {
 
+    private static final String[] NAMES = {"beach", "cake", "dog", "forest", "mountain"};
+    private static final int[] KB = {820, 540, 610, 930, 1200};
+
+    private static GenericRecursiveDoublyLinkedList<Photo> album() {
+        GenericRecursiveDoublyLinkedList<Photo> list = new GenericRecursiveDoublyLinkedList<>();
+        for (int i = 0; i < NAMES.length; i++) {
+            list.insertAtEnd(new Photo(NAMES[i], KB[i]));
+        }
+        list.steps().reset();
+        return list;
+    }
+
     private static GenericRecursiveDoublyLinkedList<String> of(String... values) {
         GenericRecursiveDoublyLinkedList<String> list = new GenericRecursiveDoublyLinkedList<String>();
         for (String v : values) {
@@ -126,7 +138,7 @@ class GenericRecursiveDoublyLinkedListTest {
 
     @Test
     void recordsAreFoundRecursivelyWithEquals() {
-        GenericRecursiveDoublyLinkedList<Photo> album = GenericRecursiveDoublyLinkedListDemo.album();
+        GenericRecursiveDoublyLinkedList<Photo> album = album();
         assertEquals(2, album.search(new Photo("dog", 610)));
         assertEquals(3, album.steps().maxDepth());
         assertTrue(album.deleteByKey(new Photo("mountain", 1200)));

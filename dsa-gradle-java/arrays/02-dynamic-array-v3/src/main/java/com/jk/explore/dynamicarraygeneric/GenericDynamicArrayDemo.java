@@ -1,17 +1,7 @@
 package com.jk.explore.dynamicarraygeneric;
 
-/**
- * Tells the story of the generic dynamic array in five acts, printing the real step counts.
- *
- * <p>The worked example is the growing playlist of the dynamic-array-v1 project, now holding
- * {@code Song} records of our own, beside the same class holding titles and play counts.
- */
+/** Follows a music playlist from its first song to a long one: it grows, is searched, reordered and shortened. */
 public final class GenericDynamicArrayDemo {
-
-    static final Song[] SONGS = {new Song("Blue Sky", 214), new Song("Rain Dance", 187),
-            new Song("Night Drive", 243), new Song("Sunrise", 198), new Song("Paper Moon", 176),
-            new Song("Wild Honey", 225), new Song("Echoes", 201), new Song("Firefly", 169),
-            new Song("Last Train", 232)};
 
     private GenericDynamicArrayDemo() {
     }
@@ -20,75 +10,96 @@ public final class GenericDynamicArrayDemo {
         System.out.print(run());
     }
 
+    static Song song(String title, int seconds) {
+        return new Song(title, seconds);
+    }
+
     /** Every line the demo prints, in order, each ending in a newline, so the tests can check them. */
     public static String run() {
         Lines out = new Lines();
 
-        out.add("ONE. One class, any element type.");
-        GenericDynamicArray<String> titles = new GenericDynamicArray<>();
-        GenericDynamicArray<Integer> plays = new GenericDynamicArray<>();
+        out.heading("A playlist with a fixed length");
+        out.add("  a plain array of 4 songs is full after 4, and the fifth has nowhere to go");
+        out.add("  room for 10,000 songs would nearly always be empty");
+
+        out.heading("Songs are added");
         GenericDynamicArray<Song> playlist = new GenericDynamicArray<>();
-        for (int i = 0; i < 3; i++) {
-            titles.append(SONGS[i].title());
-            plays.append(10 * (i + 1));
-            playlist.append(SONGS[i]);
+        out.add("  a new playlist: size " + playlist.size() + ", capacity " + playlist.capacity());
+        playlist.append(song("Sunrise", 180));
+        playlist.append(song("Rainfall", 215));
+        playlist.append(song("Midnight", 242));
+        playlist.append(song("Harbour", 199));
+        out.add("  four songs: " + playlist.traverse());
+        out.add("  size " + playlist.size() + ", capacity " + playlist.capacity() + ": full");
+
+        out.heading("The fifth song");
+        playlist.steps().reset();
+        playlist.append(song("Lanterns", 201));
+        out.add("  append(Lanterns): a new array of " + playlist.capacity() + ", " + playlist.steps().copies()
+                + " songs copied, 1 written" + "");
+        playlist.steps().reset();
+        playlist.append(song("Fireflies", 188));
+        out.add("  append(Fireflies): " + playlist.steps().copies() + " copied, " + playlist.steps().writes()
+                + " written, because there is room again");
+
+        out.heading("Finding and moving songs");
+        playlist.steps().reset();
+        int at = playlist.linearSearch(song("Harbour", 199));
+        out.add("  linearSearch(Harbour) = " + at + ": " + playlist.steps().compares() + " comparisons" + "");
+        playlist.steps().reset();
+        Song moved = playlist.deleteAt(at);
+        out.add("  deleteAt(" + at + ") = " + moved + ": " + playlist.steps().shifts() + " shifts left");
+        playlist.steps().reset();
+        playlist.insertAt(0, moved);
+        out.add("  insertAt(0): " + playlist.steps().shifts() + " shifts right");
+        out.add("  " + playlist);
+
+        out.heading("Songs are taken off");
+        int before = playlist.capacity();
+        while (playlist.capacity() == before) {
+            playlist.deleteAtEnd();
         }
-        out.add("  GenericDynamicArray<String>:  " + titles.traverse());
-        out.add("  GenericDynamicArray<Integer>: " + plays.traverse());
-        out.add("  GenericDynamicArray<Song>:    " + playlist.traverse());
-        out.add("  inside each: (T[]) new Object[4], capacity " + playlist.capacity() + ", size " + playlist.size());
-
-        out.add("");
-        out.add("TWO. Full? Double it, copying references.");
-        playlist.append(SONGS[3]);
-        playlist.steps().reset();
-        playlist.append(SONGS[4]);
-        out.add("  append(" + SONGS[4] + "): full, new array of " + playlist.capacity() + " places, "
-                + playlist.steps().copies() + " references copied");
-        out.add("  index 0 still holds the very same Song object: " + playlist.holdsSameObject(0, SONGS[0]));
-        for (int i = 5; i < 9; i++) {
-            playlist.append(SONGS[i]);
+        out.add("  down to " + playlist.size() + " songs in " + before + " places: only a quarter full, so the array halves to "
+                + playlist.capacity());
+        while (!playlist.isEmpty()) {
+            playlist.deleteAtEnd();
         }
-        out.add("  9 songs appended, " + playlist.resizes() + " resizes, capacity " + playlist.capacity());
+        try {
+            playlist.deleteAtEnd();
+            throw new AssertionError("an empty playlist gave a song");
+        } catch (IllegalStateException e) {
+            out.add("  deleteAtEnd() on an empty playlist: " + e.getMessage());
+        }
 
-        out.add("");
-        out.add("THREE. The middle, and equals.");
-        playlist.steps().reset();
-        playlist.insertAt(0, new Song("Intro", 42));
-        out.add("  insertAt(0, Intro (0:42)): " + playlist.steps().shifts() + " songs shifted right");
-        playlist.steps().reset();
-        Song removed = playlist.deleteAt(5);
-        out.add("  deleteAt(5) removed " + removed + ": " + playlist.steps().shifts() + " songs shifted left");
-        Song echoes = new Song("Echoes", 201);
-        playlist.steps().reset();
-        int at = playlist.linearSearch(echoes);
-        out.add("  linearSearch(new Song(\"Echoes\", 201)) = index " + at + " after " + playlist.steps().compares()
-                + " comparisons: a record's equals compares title and length");
-        out.add("  but it is a different object: holdsSameObject = " + playlist.holdsSameObject(at, echoes));
+        out.heading("One dynamic array, any type");
+        GenericDynamicArray<Integer> lengths = new GenericDynamicArray<>();
+        lengths.append(180);
+        lengths.append(215);
+        out.add("  GenericDynamicArray<Integer> for lengths in seconds: " + lengths);
+        out.add("  appending a String to it does not compile; inside is an Object[], because Java cannot create new T[n]");
+        out.add("  search finds an equal Song, not only the same object, because it calls equals");
 
-        out.add("");
-        out.add("FOUR. Deleting clears references.");
-        out.add("  capacity " + playlist.capacity() + ", size " + playlist.size() + ": "
-                + (playlist.capacity() - playlist.size()) + " places spare, all null");
-        Song last = playlist.deleteAtEnd();
-        out.add("  deleteAtEnd() removed " + last + "; its place is set to null so the Song can be freed");
-        playlist.steps().reset();
-        playlist.shrinkToFit();
-        out.add("  shrinkToFit(): capacity " + playlist.capacity() + ", " + playlist.steps().copies() + " references copied");
-
-        out.add("");
-        out.add("FIVE. The bill.");
+        out.heading("Good days and bad days");
+        int n = 1025;
+        long[] append = new long[n];
         GenericDynamicArray<Integer> big = new GenericDynamicArray<>();
-        for (int i = 0; i < 1000; i++) {
+        for (int i = 0; i < n; i++) {
+            big.steps().reset();
             big.append(i);
+            append[i] = big.steps().copies() + big.steps().writes();
         }
-        out.add("  1,000 appends: " + String.format("%,d", big.steps().copies()) + " references copied, about 1 per append");
-        while (big.size() > 256) {
-            big.deleteAtEnd();
+        out.add("  append, 1,025 times: " + Costs.bestAverageWorst(append) + " copies and writes");
+        out.add("  the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised");
+        long[] search = new long[n];
+        for (int i = 0; i < n; i++) {
+            big.steps().reset();
+            big.linearSearch(i);
+            search[i] = big.steps().compares();
         }
-        out.add("  deleteAtEnd down to 256 of capacity 1024: capacity halves to " + big.capacity());
-        out.add("  the same costs as the String-only dynamic array: generics change the type, not the algorithm");
-        out.add("  already in Java: java.util.ArrayList<E>, written exactly this way on an Object[]");
+        out.add("  search: " + Costs.bestAverageWorst(search) + " comparisons");
+        out.add("  insert or delete at the beginning: every song shifts, O(n); at the end: none");
+        out.add("  space: O(n), with 1,025 songs in " + Costs.number(big.capacity()) + " places just after doubling: the most waste there is while growing");
+        out.add("  already in Java: java.util.ArrayList");
         return out.text();
     }
 }

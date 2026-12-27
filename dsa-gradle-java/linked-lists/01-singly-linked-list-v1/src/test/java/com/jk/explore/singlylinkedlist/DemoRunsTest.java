@@ -1,6 +1,5 @@
 package com.jk.explore.singlylinkedlist;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -15,45 +14,68 @@ class DemoRunsTest {
     }
 
     @Test
-    void theDemoTellsFiveActs() {
-        assertEquals(5, out.lines().filter(l -> l.matches("^[A-Z]+\\. .*")).count());
+    void aRouteThatKeepsChanging() {
+        prints("  the clues are at the oak, the bridge and the barn, in that order");
+        prints("  in an array, a new first clue shifts all 3; in a route of 1,000 clues, all 1,000");
     }
 
     @Test
-    void actOneShiftsTheArray() {
-        prints("  a new clue at index 1: 5 clues shifted one place right");
+    void eachCluePointsAtTheNext() {
+        prints("  head -> oak -> bridge -> barn -> null");
+        prints("  the list itself keeps only the first pointer, head, to oak");
+        prints("  count() = 3: 3 steps along the next pointers");
     }
 
     @Test
-    void actTwoBuildsTheList() {
-        prints("  built with insertAtEnd: 10 steps in all, each walking to the last node");
-        prints("  head -> the oak tree -> the old well -> the red gate -> the bridge -> the fountain -> the chest -> null");
-        prints("  count() = 6: 6 steps, because only head is stored");
+    void aNewPlaceToStart() {
+        prints("  insertAtBeginning(gate): 2 pointers set, 0 steps, nothing shifted");
+        prints("  insertAtPosition(2, well): steps along 1, then 2 pointers set");
+        prints("  [gate -> oak -> well -> bridge -> barn -> null]");
     }
 
     @Test
-    void actThreeSearchesInsertsAndDeletes() {
-        prints("  search(\"the fountain\") = position 4: 5 comparisons");
-        prints("  get(3) = \"the bridge\": 3 steps from the head");
-        prints("  insertAtPosition(1, \"the mill\"): 2 pointers changed, 0 clues shifted");
-        prints("  insertAtBeginning(\"the start\"): 2 pointers changed");
-        prints("  deleteByKey(\"the red gate\"): 5 comparisons, 1 pointer changed");
-        prints("  deleteAtBeginning() removed \"the start\": 1 pointer changed");
-        prints("  deleteAtEnd() removed \"the chest\": 4 steps to reach the second-to-last node");
-        prints("  head -> the oak tree -> the mill -> the old well -> the bridge -> the fountain -> null");
+    void whereIsTheBarn() {
+        prints("  search(barn) = 4: 5 comparisons");
+        prints("  search(pond) = -1: 5 comparisons, every node");
     }
 
     @Test
-    void actFourBreaksTheList() {
-        prints("  \"the mill\" now points at itself");
-        prints("  3 of 7 clues reachable; the other 4 are lost");
-        prints("  an empty list, deleteAtBeginning(): underflow: the list is empty");
+    void cluesTakenAway() {
+        prints("  deleteByKey(bridge): the well now points past it, 1 pointer changed");
+        prints("  deleteAtBeginning() = gate: 0 steps");
+        prints("  deleteAtEnd() = barn: 1 steps to reach the node before it");
+        prints("  [oak -> well -> null]");
     }
 
     @Test
-    void actFiveReversesAndPresentsTheBill() {
-        prints("  reverse(): 7 pointer changes (6 next pointers turned around, then head), no data moved");
-        prints("  get(999) of 1,000: 999 steps (an array: 1 step)");
-        prints("  insertAtEnd on 1,000 with only a head: 999 steps");
+    void theHuntInReverse() {
+        prints("  every pointer turned round: [barn -> well -> oak -> null]");
+        prints("  and when every clue is gone: underflow: the list is empty");
+    }
+
+    @Test
+    void goodDaysAndBadDays() {
+        prints("  insert or delete at the beginning: 1 step in the best, average and worst case");
+        prints("  search among 1,000: best 1, average 500.5, worst 1,000 comparisons");
+        prints("  insert or delete at the end: the whole walk, O(n), every time");
+        prints("  space: one node and one pointer for each element, O(n); a walk needs O(1) more");
+        prints("  already in Java: java.util.LinkedList, which links both ways");
+    }
+
+    @Test
+    void theStoryIsToldInOrder() {
+        String[] headings = {"A route that keeps changing",
+            "Each clue points at the next",
+            "A new place to start",
+            "Where is the barn?",
+            "Clues taken away",
+            "The hunt in reverse",
+            "Good days and bad days"};
+        int from = 0;
+        for (String heading : headings) {
+            int at = out.indexOf(heading + "\n", from);
+            assertTrue(at >= 0, "missing or out of order: " + heading);
+            from = at;
+        }
     }
 }

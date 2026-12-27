@@ -1,15 +1,7 @@
 package com.jk.explore.doublylinkedlistgeneric;
 
-/**
- * Tells the story of the generic doubly linked list in five acts, printing the real step counts.
- *
- * <p>The worked example is the photo viewer of the doubly-linked-list-v1 project, now holding
- * {@code Photo} records, beside the same class holding names and sizes.
- */
+/** Follows someone looking through holiday photos: next, previous, and deleting the bad ones. */
 public final class GenericDoublyLinkedListDemo {
-
-    static final String[] NAMES = {"beach", "cake", "dog", "forest", "mountain"};
-    static final int[] KB = {820, 540, 610, 930, 1200};
 
     private GenericDoublyLinkedListDemo() {
     }
@@ -18,83 +10,85 @@ public final class GenericDoublyLinkedListDemo {
         System.out.print(run());
     }
 
-    static GenericDoublyLinkedList<Photo> album() {
-        GenericDoublyLinkedList<Photo> list = new GenericDoublyLinkedList<>();
-        for (int i = 0; i < NAMES.length; i++) {
-            list.insertAtEnd(new Photo(NAMES[i], KB[i]));
-        }
-        list.steps().reset();
-        return list;
+    static Photo photo(String name, int kilobytes) {
+        return new Photo(name, kilobytes);
     }
 
     /** Every line the demo prints, in order, each ending in a newline, so the tests can check them. */
     public static String run() {
         Lines out = new Lines();
 
-        out.add("ONE. One class, any element type.");
-        GenericDoublyLinkedList<String> names = new GenericDoublyLinkedList<>();
-        GenericDoublyLinkedList<Integer> sizes = new GenericDoublyLinkedList<>();
-        for (int i = 0; i < NAMES.length; i++) {
-            names.insertAtEnd(NAMES[i]);
-            sizes.insertAtEnd(KB[i]);
-        }
-        GenericDoublyLinkedList<Photo> album = album();
-        out.add("  <String>:  " + names.displayForward());
-        out.add("  <Integer>: " + sizes.displayBackward());
-        out.add("  <Photo>:   " + album.displayForward());
+        out.heading("A viewer that can only go forwards");
+        out.add("  beach, harbour, blurry, sunset: next is one step");
+        out.add("  with next pointers only, previous means walking again from the first photo");
 
-        out.add("");
-        out.add("TWO. Node<T>: prev, a reference to the data, next.");
-        Node<Photo> first = album.head();
-        out.add("  head.data = " + first.data() + ", head.prev = " + first.prev() + ", head.next.data = " + first.next().data());
-        Node<Photo> last = album.tail();
-        out.add("  tail.data = " + last.data() + ", tail.prev.data = " + last.prev().data() + ", tail.next = " + last.next());
-
-        out.add("");
-        out.add("THREE. Both ends, and equals in the middle.");
-        album.steps().reset();
-        album.insertAtBeginning(new Photo("airport", 700));
-        album.insertAtEnd(new Photo("river", 880));
-        out.add("  insertAtBeginning and insertAtEnd: " + album.steps().steps() + " steps, "
-                + album.steps().pointerChanges() + " pointer changes");
-        Photo dog = new Photo("dog", 610);
-        album.steps().reset();
-        int at = album.search(dog);
-        out.add("  search(new Photo(\"dog\", 610)) = position " + at + ": " + album.steps().compares()
-                + " comparisons; equals compares name and size");
-        album.steps().reset();
-        album.insertAtPosition(3, new Photo("garden", 760));
-        out.add("  insertAtPosition(3, garden 760KB): " + album.steps().pointerChanges() + " pointer changes");
-        album.steps().reset();
-        boolean gone = album.deleteByKey(new Photo("cake", 540));
-        out.add("  deleteByKey(new Photo(\"cake\", 540)) = " + gone + ": " + album.steps().compares()
-                + " comparisons, " + album.steps().pointerChanges() + " pointer changes");
+        out.heading("A pointer each way");
+        GenericDoublyLinkedList<Photo> album = new GenericDoublyLinkedList<>();
+        album.insertAtEnd(photo("beach", 400));
+        album.insertAtEnd(photo("harbour", 520));
+        album.insertAtEnd(photo("blurry", 310));
+        album.insertAtEnd(photo("sunset", 640));
         out.add("  " + album.displayForward());
+        Node<Photo> shown = album.head();
+        out.add("  showing " + shown.data() + "; next is " + shown.next().data() + "; previous is "
+                + shown.next().prev().data() + " again: 1 step each");
+        out.add("  from the last photo back: " + album.displayBackward());
 
-        out.add("");
-        out.add("FOUR. Deleting at the ends through head and tail.");
+        out.heading("The bad photo goes");
         album.steps().reset();
-        Photo a = album.deleteAtBeginning();
-        Photo r = album.deleteAtEnd();
-        out.add("  deleteAtBeginning() = " + a + ", deleteAtEnd() = " + r + ": " + album.steps().steps()
-                + " steps, " + album.steps().pointerChanges() + " pointer changes");
+        album.deleteByKey(photo("blurry", 310));
+        out.add("  deleteByKey(blurry): " + album.steps().compares() + " comparisons, then " + album.steps().pointerChanges()
+                + " pointers changed: harbour and sunset now point at each other");
+        album.steps().reset();
+        out.add("  deleteAtEnd() = " + album.deleteAtEnd() + ": " + album.steps().steps() + " steps, because tail knows the node before it");
+        out.add("  " + album);
+
+        out.heading("Photos added anywhere");
+        album.insertAtBeginning(photo("airport", 210));
+        album.steps().reset();
+        album.insertAtPosition(2, photo("lunch", 150));
+        out.add("  insertAtPosition(2, lunch): " + album.steps().pointerChanges() + " pointers set, two of them in the neighbours");
+        out.add("  " + album);
+        out.add("  search(lunch) = " + album.search(photo("lunch", 150)) + ", search(blurry) = " + album.search(photo("blurry", 310)));
+        album.reverse();
+        out.add("  newest first, with every pair of pointers swapped: " + album);
+
+        out.heading("The last photo");
+        while (album.head() != album.tail()) {
+            album.deleteAtBeginning();
+        }
+        out.add("  one photo is both head and tail: " + album);
+        album.deleteAtEnd();
         try {
-            new GenericDoublyLinkedList<Photo>().deleteAtBeginning();
-            out.add("  deleting from an empty list works");
+            album.deleteAtEnd();
+            throw new AssertionError("an empty album gave a photo");
         } catch (IllegalStateException e) {
-            out.add("  an empty list, deleteAtBeginning(): " + e.getMessage());
+            out.add("  deleteAtEnd() on an empty album: " + e.getMessage());
         }
 
-        out.add("");
-        out.add("FIVE. The same algorithm for every type.");
-        sizes.steps().reset();
-        sizes.reverse();
-        out.add("  <Integer> reverse(): " + sizes.steps().pointerChanges() + " pointer changes; " + sizes.displayForward());
-        names.steps().reset();
-        names.reverse();
-        out.add("  <String>  reverse(): " + names.steps().pointerChanges() + " pointer changes, the very same code");
-        out.add("  every cost equals the String-only list: generics change the type, not the algorithm");
-        out.add("  already in Java: java.util.LinkedList<E>, a generic doubly linked list with head and tail");
+        out.heading("One list, any type");
+        GenericDoublyLinkedList<Integer> sizes = new GenericDoublyLinkedList<>();
+        sizes.insertAtEnd(400);
+        sizes.insertAtEnd(520);
+        out.add("  GenericDoublyLinkedList<Integer> for the sizes: " + sizes);
+        out.add("  adding a String to it does not compile; search and deleteByKey call equals");
+
+        out.heading("Good days and bad days");
+        int n = 1000;
+        GenericDoublyLinkedList<Integer> big = new GenericDoublyLinkedList<>();
+        for (int i = 0; i < n; i++) {
+            big.insertAtEnd(i);
+        }
+        long[] search = new long[n];
+        for (int i = 0; i < n; i++) {
+            big.steps().reset();
+            big.search(i);
+            search[i] = big.steps().compares();
+        }
+        out.add("  insert or delete at either end: 1 step in the best, average and worst case");
+        out.add("  search, and delete by key, among 1,000: " + Costs.bestAverageWorst(search) + " comparisons");
+        out.add("  space: two pointers for each element instead of one, O(n)");
+        out.add("  already in Java: java.util.LinkedList");
         return out.text();
     }
 }

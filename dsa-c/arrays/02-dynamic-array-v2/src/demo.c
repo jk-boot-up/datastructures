@@ -1,124 +1,103 @@
-/**
- * Tells the story of the recursive dynamic array in five acts.
- *
- * The worked example is the growing music playlist of the dynamic-array-v1 project. A resize copies
- * recursively, one call per element, so an append that resizes an array of k elements goes k calls
- * deep. Act five appends a million songs in a child process, because the resize that overflows the
- * call stack cannot be caught in C.
- */
-#define _POSIX_C_SOURCE 200809L    /* for fork and waitpid, used only in act five */
-
-#include <signal.h>
+/** Follows a music playlist from its first song to a long one: it grows, is searched, reordered and shortened. */
 #include <stdio.h>
-#include <stdlib.h>
-#include <sys/wait.h>
-#include <unistd.h>
 
+#include "child.h"
+#include "costs.h"
 #include "dynamic_array.h"
 
-static const char *SONGS[] = {"Blue Sky", "Rain Dance", "Night Drive", "Sunrise", "Paper Moon",
-                              "Wild Honey", "Echoes", "Firefly", "Last Train"};
+typedef DynamicArray Playlist;
 
-/** Prints how copy_from(i) unfolds during a resize: one call per element, down to the base case. */
-static void trace_copy(const char *const *a, int n, int i, int indent) {
-    if (i == n) {
-        printf("%*scopy_from(%d): no elements left   <- base case\n", indent, "", i);
-        return;
-    }
-    printf("%*scopy_from(%d): new_arr[%d] = %s, then copy_from(%d)\n", indent, "", i, i, a[i], i + 1);
-    trace_copy(a, n, i + 1, indent + 2);
+static const char *SONGS[] = {"Sunrise", "Rainfall", "Midnight", "Harbour", "Lanterns", "Fireflies"};
+
+/** A new array of an element size, with room for 4, which doubles when it is full. */
+static int create_playlist(Playlist *a) {
+    return create(a, 4);
 }
 
-/** Appends value and returns how many elements the append copied (0 unless it resized). */
-static int append_counting(DynamicArray *a, const char *value) {
-    int size = a->size;
-    int capacity = a->capacity;
-    append(a, value);
-    return a->capacity != capacity ? size : 0;
+static void show(const char *label, const Playlist *a) {
+    printf("  %s", label);
+    traverse(a);
 }
 
-static const char *a_million_appends(void) {
-    fflush(stdout);
-    pid_t child = fork();
-    if (child == 0) {
-        DynamicArray big;
-        create(&big, INITIAL_CAPACITY);
-        for (int i = 0; i < 1000000; i++) {
-            append(&big, "song");
-        }
-        _exit(0);
+/** Appends a million songs: every resize copies one song per call. */
+static void append_a_million(void) {
+    Playlist big;
+    create_playlist(&big);
+    for (int i = 0; i < 1000000; i++) {
+        append(&big, SONGS[0]);
     }
-    int status;
-    waitpid(child, &status, 0);
-    if (WIFSIGNALED(status)) {
-        int sig = WTERMSIG(status);
-        return sig == SIGSEGV ? "the child process was killed by SIGSEGV inside a resize, long before the end"
-             : sig == SIGBUS ? "the child process was killed by SIGBUS inside a resize, long before the end"
-             : "the child process was killed by a signal inside a resize, long before the end";
-    }
-    return "finished";
+    destroy(&big);
 }
 
 int main(void) {
-    printf("ONE. A recursive copy.\n");
-    DynamicArray playlist;
-    create(&playlist, INITIAL_CAPACITY);
+    printf("A playlist with a fixed length\n");
+    printf("  a plain array of 4 songs is full after 4, and the fifth has nowhere to go\n");
+    printf("  room for 10,000 songs would nearly always be empty\n");
+
+    printf("\nSongs are added\n");
+    Playlist playlist;
+    if (!create_playlist(&playlist)) {
+        return 1;
+    }
+    printf("  a new playlist: size %d, capacity %d\n", playlist.size, playlist.capacity);
     for (int i = 0; i < 4; i++) {
         append(&playlist, SONGS[i]);
     }
-    printf("  capacity %d, size %d: full\n", playlist.capacity, playlist.size);
-    printf("  append(\"%s\") must resize to 8, copying recursively:\n", SONGS[4]);
-    trace_copy(SONGS, 4, 0, 4);
-    int copies = append_counting(&playlist, SONGS[4]);
-    printf("  %d copies, one call each, depth %d, then 1 write; capacity %d\n", copies, copies, playlist.capacity);
+    show("four songs: ", &playlist);
+    printf("  size %d, capacity %d: full\n", playlist.size, playlist.capacity);
 
-    printf("\nTWO. Growing.\n");
-    int total = copies;
-    for (int i = 5; i < 8; i++) {
-        total += append_counting(&playlist, SONGS[i]);
+    printf("\nThe fifth song\n");
+    int before = playlist.size;
+    append(&playlist, SONGS[4]);
+    printf("  appending Lanterns: a new array of %d, %d songs copied, 1 written\n", playlist.capacity, before);
+    before = playlist.capacity;
+    append(&playlist, SONGS[5]);
+    printf("  appending Fireflies: capacity still %d, so nothing is copied\n", playlist.capacity);
+
+    printf("\nFinding and moving songs\n");
+    int at = linear_search(&playlist, SONGS[3]);
+    printf("  linear_search for Harbour: index %d, %d comparisons\n", at, at + 1);
+    const char *moved;
+    delete_at(&playlist, at, &moved);
+    printf("  delete_at %d: %d shifts left\n", at, playlist.size - at);
+    insert_at(&playlist, 0, moved);
+    printf("  insert_at 0: %d shifts right\n", playlist.size - 1);
+    show("", &playlist);
+
+    printf("\nSongs are taken off\n");
+    before = playlist.capacity;
+    while (playlist.capacity == before) {
+        delete_at_end(&playlist, &moved);
     }
-    copies = append_counting(&playlist, SONGS[8]);
-    total += copies;
-    printf("  append(\"%s\"): capacity %d, %d copies at depth %d\n", SONGS[8], playlist.capacity, copies, copies);
-    printf("  9 songs appended, 2 resizes, %d copies in total\n", total);
-    printf("  traverse: ");
-    traverse(&playlist);
-    printf("  that traversal was %d calls deep\n", playlist.size);
-
-    printf("\nTHREE. The middle, recursively.\n");
-    int size = playlist.size;
-    insert_at(&playlist, 0, "Intro");
-    printf("  insert_at(0, \"Intro\"): %d shifts, depth %d\n", size, size);
-    const char *removed;
-    size = playlist.size;
-    delete_at(&playlist, 5, &removed);
-    printf("  delete_at(5) removed \"%s\": %d shifts, depth %d\n", removed, size - 5 - 1, size - 5 - 1);
-    int at = linear_search(&playlist, "Firefly");
-    printf("  linear_search(\"Firefly\") = index %d: %d comparisons, depth %d\n", at, at + 1, at + 1);
-
-    printf("\nFOUR. Shrinking, recursively.\n");
-    printf("  capacity %d, size %d\n", playlist.capacity, playlist.size);
-    size = playlist.size;
-    shrink_to_fit(&playlist);
-    printf("  shrink_to_fit(): capacity %d, %d copies at depth %d\n", playlist.capacity, size, size);
+    printf("  down to %d songs in %d places: only a quarter full, so the array halves to %d\n",
+           playlist.size, before, playlist.capacity);
+    while (delete_at_end(&playlist, &moved) == STATUS_OK) {
+    }
+    printf("  delete_at_end on an empty playlist: %s\n",
+           delete_at_end(&playlist, &moved) == STATUS_UNDERFLOW ? "underflow" : "ok");
     destroy(&playlist);
-    DynamicArray many;
-    create(&many, INITIAL_CAPACITY);
-    for (int i = 0; i < 17; i++) {
-        append(&many, "song");
-    }
-    const char *gone;
-    int before = many.capacity;
-    while (many.size > 8) {
-        delete_at_end(&many, &gone);
-    }
-    printf("  17 songs in %d places, delete_at_end down to %d: capacity %d (a resize copying %d songs, depth %d)\n",
-           before, many.size, many.capacity, many.size, many.size);
-    destroy(&many);
 
-    printf("\nFIVE. The limit of recursion.\n");
-    printf("  1,000,000 appends: %s\n", a_million_appends());
-    printf("  a recursive copy needs one frame per element, so a large resize overflows the call stack\n");
-    printf("  the dynamic-array-v1 project copies with a loop, in O(1) extra space, and finishes\n");
+    printf("\nHow deep the calls go\n");
+    printf("  copying one song per call works for a playlist; for 1,000,000 songs %s\n", run_in_child(append_a_million));
+    printf("  each waiting call keeps a frame, so copying n songs needs O(n) of call stack; a loop needs none\n");
+
+    printf("\nGood days and bad days\n");
+    enum { N = 1025 };
+    static long cost[N], looks[N];
+    Playlist big;
+    create_playlist(&big);
+    for (int i = 0; i < N; i++) {
+        cost[i] = 1 + (big.size == big.capacity ? big.size : 0);    /* the write, and any copies */
+        append(&big, SONGS[0]);
+        looks[i] = i + 1;                   /* a song at index i is found after i + 1 comparisons */
+    }
+    print_costs("append, 1,025 times", cost, N, "copies and writes");
+    printf("  the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised\n");
+    print_costs("search", looks, N, "comparisons");
+    printf("  insert or delete at the beginning: every song shifts, O(n); at the end: none\n");
+    printf("  space: O(n), with %d songs in %d places just after doubling: the most waste there is while growing\n",
+           big.size, big.capacity);
+    destroy(&big);
+    printf("  already in C: only the parts; malloc and realloc make room, and the rest is written by hand\n");
     return 0;
 }

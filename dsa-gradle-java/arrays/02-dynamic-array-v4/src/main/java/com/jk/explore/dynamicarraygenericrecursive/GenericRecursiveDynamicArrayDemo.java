@@ -1,17 +1,7 @@
 package com.jk.explore.dynamicarraygenericrecursive;
 
-/**
- * Tells the story of the generic, recursive dynamic array in five acts, printing the real counts
- * and the real depth of every recursion.
- *
- * <p>The worked example is the playlist of {@code Song} records from dynamic-array-v3.
- */
+/** Follows a music playlist from its first song to a long one: it grows, is searched, reordered and shortened. */
 public final class GenericRecursiveDynamicArrayDemo {
-
-    static final Song[] SONGS = {new Song("Blue Sky", 214), new Song("Rain Dance", 187),
-            new Song("Night Drive", 243), new Song("Sunrise", 198), new Song("Paper Moon", 176),
-            new Song("Wild Honey", 225), new Song("Echoes", 201), new Song("Firefly", 169),
-            new Song("Last Train", 232)};
 
     private GenericRecursiveDynamicArrayDemo() {
     }
@@ -20,83 +10,108 @@ public final class GenericRecursiveDynamicArrayDemo {
         System.out.print(run());
     }
 
-    /** Prints how copy(i) unfolds during a resize: one call per reference, down to the base case. */
-    static void traceCopy(Song[] a, int i, String indent, Lines out) {
-        if (i == a.length) {
-            out.add(indent + "copy(" + i + "): no references left   <- base case");
-            return;
-        }
-        out.add(indent + "copy(" + i + "): newArr[" + i + "] = reference to " + a[i].title() + ", then copy(" + (i + 1) + ")");
-        traceCopy(a, i + 1, indent + "  ", out);
+    static Song song(String title, int seconds) {
+        return new Song(title, seconds);
     }
 
     /** Every line the demo prints, in order, each ending in a newline, so the tests can check them. */
     public static String run() {
         Lines out = new Lines();
 
-        out.add("ONE. A recursive copy of references.");
+        out.heading("A playlist with a fixed length");
+        out.add("  a plain array of 4 songs is full after 4, and the fifth has nowhere to go");
+        out.add("  room for 10,000 songs would nearly always be empty");
+
+        out.heading("Songs are added");
         GenericRecursiveDynamicArray<Song> playlist = new GenericRecursiveDynamicArray<>();
-        for (int i = 0; i < 4; i++) {
-            playlist.append(SONGS[i]);
+        out.add("  a new playlist: size " + playlist.size() + ", capacity " + playlist.capacity());
+        playlist.append(song("Sunrise", 180));
+        playlist.append(song("Rainfall", 215));
+        playlist.append(song("Midnight", 242));
+        playlist.append(song("Harbour", 199));
+        out.add("  four songs: " + playlist.traverse());
+        out.add("  size " + playlist.size() + ", capacity " + playlist.capacity() + ": full");
+
+        out.heading("The fifth song");
+        playlist.steps().reset();
+        playlist.append(song("Lanterns", 201));
+        out.add("  append(Lanterns): a new array of " + playlist.capacity() + ", " + playlist.steps().copies()
+                + " songs copied, 1 written" + "; the copying is one call per song");
+        playlist.steps().reset();
+        playlist.append(song("Fireflies", 188));
+        out.add("  append(Fireflies): " + playlist.steps().copies() + " copied, " + playlist.steps().writes()
+                + " written, because there is room again");
+
+        out.heading("Finding and moving songs");
+        playlist.steps().reset();
+        int at = playlist.linearSearch(song("Harbour", 199));
+        out.add("  linearSearch(Harbour) = " + at + ": " + playlist.steps().compares() + " comparisons" + ", depth " + playlist.steps().maxDepth());
+        playlist.steps().reset();
+        Song moved = playlist.deleteAt(at);
+        out.add("  deleteAt(" + at + ") = " + moved + ": " + playlist.steps().shifts() + " shifts left");
+        playlist.steps().reset();
+        playlist.insertAt(0, moved);
+        out.add("  insertAt(0): " + playlist.steps().shifts() + " shifts right");
+        out.add("  " + playlist);
+
+        out.heading("Songs are taken off");
+        int before = playlist.capacity();
+        while (playlist.capacity() == before) {
+            playlist.deleteAtEnd();
         }
-        out.add("  GenericRecursiveDynamicArray<Song>: capacity " + playlist.capacity() + ", size " + playlist.size() + ", full");
-        traceCopy(new Song[] {SONGS[0], SONGS[1], SONGS[2], SONGS[3]}, 0, "    ", out);
-        playlist.steps().reset();
-        playlist.append(SONGS[4]);
-        out.add("  append(" + SONGS[4] + "): " + playlist.steps().copies() + " references copied at depth "
-                + playlist.steps().maxDepth() + "; index 0 is still the same Song: " + playlist.holdsSameObject(0, SONGS[0]));
-
-        out.add("");
-        out.add("TWO. Growing, and any type.");
-        for (int i = 5; i < 9; i++) {
-            playlist.append(SONGS[i]);
+        out.add("  down to " + playlist.size() + " songs in " + before + " places: only a quarter full, so the array halves to "
+                + playlist.capacity());
+        while (!playlist.isEmpty()) {
+            playlist.deleteAtEnd();
         }
-        out.add("  9 songs: " + playlist.resizes() + " resizes, capacity " + playlist.capacity() + ", "
-                + playlist.steps().copies() + " references copied since the first resize, deepest copy "
-                + playlist.steps().maxDepth());
-        GenericRecursiveDynamicArray<Integer> plays = new GenericRecursiveDynamicArray<>();
-        for (int i = 1; i <= 5; i++) {
-            plays.append(i * 10);
+        try {
+            playlist.deleteAtEnd();
+            throw new AssertionError("an empty playlist gave a song");
+        } catch (IllegalStateException e) {
+            out.add("  deleteAtEnd() on an empty playlist: " + e.getMessage());
         }
-        plays.steps().reset();
-        out.add("  GenericRecursiveDynamicArray<Integer>: " + plays.traverse() + ", depth " + plays.steps().maxDepth());
 
-        out.add("");
-        out.add("THREE. The middle, and equals, recursively.");
-        playlist.steps().reset();
-        playlist.insertAt(0, new Song("Intro", 42));
-        out.add("  insertAt(0, Intro (0:42)): " + playlist.steps().shifts() + " shifts, depth " + playlist.steps().maxDepth());
-        playlist.steps().reset();
-        Song removed = playlist.deleteAt(5);
-        out.add("  deleteAt(5) removed " + removed + ": " + playlist.steps().shifts() + " shifts, depth "
-                + playlist.steps().maxDepth());
-        Song echoes = new Song("Echoes", 201);
-        playlist.steps().reset();
-        int at = playlist.linearSearch(echoes);
-        out.add("  linearSearch(new Song(\"Echoes\", 201)) = index " + at + ": " + playlist.steps().compares()
-                + " equals calls, depth " + playlist.steps().maxDepth());
+        out.heading("One dynamic array, any type");
+        GenericRecursiveDynamicArray<Integer> lengths = new GenericRecursiveDynamicArray<>();
+        lengths.append(180);
+        lengths.append(215);
+        out.add("  GenericRecursiveDynamicArray<Integer> for lengths in seconds: " + lengths);
+        out.add("  appending a String to it does not compile; inside is an Object[], because Java cannot create new T[n]");
+        out.add("  search finds an equal Song, not only the same object, because it calls equals");
 
-        out.add("");
-        out.add("FOUR. Shrinking, recursively.");
-        Song last = playlist.deleteAtEnd();
-        out.add("  deleteAtEnd() removed " + last + " and set its place to null");
-        playlist.steps().reset();
-        playlist.shrinkToFit();
-        out.add("  shrinkToFit(): capacity " + playlist.capacity() + ", " + playlist.steps().copies()
-                + " references copied at depth " + playlist.steps().maxDepth());
-
-        out.add("");
-        out.add("FIVE. The limit of recursion.");
-        GenericRecursiveDynamicArray<Integer> big = new GenericRecursiveDynamicArray<>();
+        out.heading("How deep the calls go");
+        GenericRecursiveDynamicArray<Integer> deep = new GenericRecursiveDynamicArray<>();
         try {
             for (int i = 0; i < 1_000_000; i++) {
-                big.append(i);
+                deep.append(i);
             }
-            out.add("  1,000,000 appends: finished");
+            throw new AssertionError("a million calls fitted on the stack");
         } catch (StackOverflowError e) {
-            out.add("  1,000,000 appends: StackOverflowError inside a resize, long before the end");
+            out.add("  copying one song per call works for a playlist, but not for a million songs: StackOverflowError");
         }
-        out.add("  generics change what is stored; recursion changes how much stack a resize needs");
+        out.add("  each waiting call keeps a frame, so copying n songs needs O(n) of call stack; a loop needs none");
+
+        out.heading("Good days and bad days");
+        int n = 1025;
+        long[] append = new long[n];
+        GenericRecursiveDynamicArray<Integer> big = new GenericRecursiveDynamicArray<>();
+        for (int i = 0; i < n; i++) {
+            big.steps().reset();
+            big.append(i);
+            append[i] = big.steps().copies() + big.steps().writes();
+        }
+        out.add("  append, 1,025 times: " + Costs.bestAverageWorst(append) + " copies and writes");
+        out.add("  the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised");
+        long[] search = new long[n];
+        for (int i = 0; i < n; i++) {
+            big.steps().reset();
+            big.linearSearch(i);
+            search[i] = big.steps().compares();
+        }
+        out.add("  search: " + Costs.bestAverageWorst(search) + " comparisons");
+        out.add("  insert or delete at the beginning: every song shifts, O(n); at the end: none");
+        out.add("  space: O(n), with 1,025 songs in " + Costs.number(big.capacity()) + " places just after doubling: the most waste there is while growing");
+        out.add("  already in Java: java.util.ArrayList");
         return out.text();
     }
 }

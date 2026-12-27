@@ -1,31 +1,25 @@
-/**
- * Tells the story of the generic, recursive static array in five acts.
- *
- * The worked example is the same week, held as day names (char *), ints and Reading structs.
- * Comparisons are counted from outside by comparison functions that count their calls; the
- * recursion depth follows from them (one call per comparison here). Act five runs a million-deep
- * recursion in a child process, because a stack overflow cannot be caught in C.
- */
-#define _POSIX_C_SOURCE 200809L    /* for fork and waitpid, used only in act five */
-
-#include <signal.h>
+/** Follows a weather station's week of temperatures: read, searched, corrected, and grown out of. */
 #include <stdio.h>
-#include <stdlib.h>
-#include <sys/wait.h>
-#include <unistd.h>
 
+#include "child.h"
+#include "costs.h"
 #include "elements.h"
 #include "generic_array.h"
 
-static const char *DAYS[] = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
+typedef GenericArray Week;
+
 static const int WEEK[] = {21, 23, 19, 25, 24, 22, 20};
+static const char *DAYS[] = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
 
-static int calls = 0;
-
-static int counting_compare_name(const void *a, const void *b) {
-    calls++;
-    return compare_name(a, b);
+static Reading reading(const char *day, int celsius) {
+    Reading r;
+    snprintf(r.day, sizeof r.day, "%s", day);
+    r.celsius = celsius;
+    return r;
 }
+
+/* Comparison functions that count their calls: the array never knows it is being watched. */
+static int calls = 0;
 
 static int counting_compare_reading(const void *a, const void *b) {
     calls++;
@@ -37,128 +31,139 @@ static int counting_compare_int(const void *a, const void *b) {
     return compare_int(a, b);
 }
 
-/** Prints how the recursive search for key unfolds over the day names, one call per line. */
-static void trace_search(const char *const *names, int n, const char *key, int i, int indent) {
-    if (i == n) {
-        printf("%*slinear_search(%d): no elements left, -1   <- base case\n", indent, "", i);
-        return;
-    }
-    if (compare_name(&names[i], &key) == 0) {
-        printf("%*slinear_search(%d): %s equals %s -> found, index %d   <- base case\n", indent, "", i, names[i], key, i);
-        return;
-    }
-    printf("%*slinear_search(%d): %s is not %s -> linear_search(%d)\n", indent, "", i, names[i], key, i + 1);
-    trace_search(names, n, key, i + 1, indent + 2);
-}
-
-static void make_readings(GenericArray *r) {
-    create(r, 10, sizeof(Reading));
+static void make_week(Week *a) {
+    create(a, 10, sizeof(Reading));
     for (int i = 0; i < 7; i++) {
-        Reading x;
-        snprintf(x.day, sizeof x.day, "%s", DAYS[i]);
-        x.celsius = WEEK[i];
-        insert_at(r, i, &x);
+        Reading r = reading(DAYS[i], WEEK[i]);
+        insert_at(a, i, &r);
     }
 }
 
-static const char *million_deep(const GenericArray *big) {
-    fflush(stdout);
-    pid_t child = fork();
-    if (child == 0) {
-        int missing = -1;
-        linear_search(big, &missing, compare_int);
-        _exit(0);
+static void show(const char *label, const Week *a) {
+    printf("%s", label);
+    traverse(a, print_reading);
+}
+
+/** The comparisons binary search makes to find position at among n: count the halvings. */
+static int halvings_to(int at, int n) {
+    int low = 0, high = n - 1, looks = 1;
+    while (low + (high - low) / 2 != at) {
+        int mid = low + (high - low) / 2;
+        if (mid < at) {
+            low = mid + 1;
+        } else {
+            high = mid - 1;
+        }
+        looks++;
     }
-    int status;
-    waitpid(child, &status, 0);
-    if (WIFSIGNALED(status)) {
-        int sig = WTERMSIG(status);
-        return sig == SIGSEGV ? "the child process was killed by SIGSEGV: the call stack overflowed"
-             : sig == SIGBUS ? "the child process was killed by SIGBUS: the call stack overflowed"
-             : "the child process was killed by a signal: the call stack overflowed";
+    return looks;
+}
+
+static void search_a_million(void) {
+    Week big;
+    int missing = -1;
+    create(&big, 1000000, sizeof(int));
+    big.n = 1000000;
+    for (int i = 0; i < big.n; i++) {
+        update(&big, i, &i);
     }
-    return "finished";
+    linear_search(&big, &missing, compare_int);
+    destroy(&big);
 }
 
 int main(void) {
-    GenericArray days, temps, readings;
-
-    printf("ONE. Recursion, for any element type.\n");
-    trace_search(DAYS, 7, "Thu", 0, 2);
-    create(&days, 10, sizeof(const char *));
-    create(&temps, 10, sizeof(int));
-    for (int i = 0; i < 7; i++) {
-        insert_at(&days, i, &DAYS[i]);
-        insert_at(&temps, i, &WEEK[i]);
-    }
-    const char *thu = "Thu";
-    calls = 0;
-    int at = linear_search(&days, &thu, counting_compare_name);
-    printf("  linear_search(\"Thu\") = index %d: %d comparisons, one call each, depth %d\n", at, calls, calls);
-
-    printf("\nTWO. The same recursion, three types.\n");
-    make_readings(&readings);
-    printf("  ints:     ");
-    traverse(&temps, print_int);
-    printf("  names:    ");
-    traverse(&days, print_name);
-    printf("  readings: ");
-    traverse(&readings, print_reading);
-    printf("  each traversal is %d calls deep, whatever the element type\n", days.n);
-
-    printf("\nTHREE. Comparison functions, recursively.\n");
-    GenericArray names;
+    Week a;
+    printf("Numbers that have lost their days\n");
+    Week temperatures, names;
+    create(&temperatures, 10, sizeof(int));
     create(&names, 10, sizeof(const char *));
-    const char *alpha[] = {"Fri", "Mon", "Sat", "Sun", "Thu", "Tue", "Wed"};
     for (int i = 0; i < 7; i++) {
-        insert_at(&names, i, &alpha[i]);
+        insert_at(&temperatures, i, &WEEK[i]);
+        insert_at(&names, i, &DAYS[i]);
     }
-    calls = 0;
-    int t = binary_search(&names, &thu, counting_compare_name);
-    printf("  sorted: ");
+    printf("  temperatures: ");
+    traverse(&temperatures, print_int);
+    printf("  days, in a second array: ");
     traverse(&names, print_name);
-    printf("  binary_search(\"Thu\") = index %d: %d comparisons, one call each, depth %d\n", t, calls, calls);
+    printf("  sort or shorten one and forget the other, and every day has the wrong temperature\n");
+    printf("  one array type holds both: it is told only the size of an element, %zu bytes and %zu bytes\n",
+           temperatures.elem_size, names.elem_size);
+    destroy(&temperatures);
     destroy(&names);
+
+    printf("\nOne array of whole readings\n");
+    make_week(&a);
+    show("  ", &a);
+    printf("  each reading is %zu bytes, so reading 3 starts at data + 3 x %zu = data + %zu: 1 step\n",
+           a.elem_size, a.elem_size, 3 * a.elem_size);
+    printf("  void * is never checked: inserting an int here would compile, and store nonsense\n");
+
+    printf("\nWhich day was the hottest?\n");
+    int max = find_max(&a, counting_compare_reading);
+    printf("  find_max: index %d, ", max);
+    print_reading(element_at(&a, max));
+    printf(", after %d comparisons\n", calls);
+    printf("  \"hottest\" is decided by compare_reading, which is handed to find_max; qsort works the same way\n");
+
+    printf("\nWhich day was 24 degrees?\n");
+    Reading friday = reading("Fri", 24);
     calls = 0;
-    int hottest = find_max(&readings, counting_compare_reading);
-    Reading h;
-    get(&readings, hottest, &h);
-    printf("  find_max(compare_reading) = %s %d C: %d comparisons on the way back up, depth %d\n",
-           h.day, h.celsius, calls, readings.n - 1);
-    const char *last_name;
-    get(&days, find_max(&days, compare_name), &last_name);
-    printf("  find_max(compare_name) = %s: the same function, alphabetical order\n", last_name);
-
-    printf("\nFOUR. Insertion, deletion and reversal, recursively.\n");
-    Reading late = {"Wed*", 18};
-    int n = readings.n;
-    insert_at(&readings, 2, &late);
-    printf("  insert_at(2, Wed* 18 C): %d shifts, depth %d\n", n - 2, n - 2);
-    Reading gone;
-    n = readings.n;
-    delete_at(&readings, 0, &gone);
-    printf("  delete_at(0) removed %s %d C: %d shifts, depth %d\n", gone.day, gone.celsius, n - 1, n - 1);
-    reverse(&readings);
-    printf("  reverse: %d swaps, depth %d; ", readings.n / 2, readings.n / 2);
-    traverse(&readings, print_reading);
-    destroy(&readings);
-    destroy(&days);
-    destroy(&temps);
-
-    printf("\nFIVE. The limit of recursion.\n");
-    GenericArray big;
-    create(&big, 1000000, sizeof(int));
-    int *values = (int *) big.data;
-    for (int i = 0; i < 1000000; i++) {
-        values[i] = i * 2;
+    int at = linear_search(&a, &friday, counting_compare_reading);
+    printf("  linear search: index %d after %d comparisons\n", at, calls);
+    static const int IN_ORDER[] = {19, 20, 21, 23, 24, 25, 26};
+    Week sorted;
+    create(&sorted, 10, sizeof(int));
+    for (int i = 0; i < 7; i++) {
+        insert_at(&sorted, i, &IN_ORDER[i]);
     }
-    big.n = 1000000;
-    int key = 1333332;
+    printf("  a sorted copy: ");
+    traverse(&sorted, print_int);
     calls = 0;
-    int where = binary_search(&big, &key, counting_compare_int);
-    printf("  binary_search on 1,000,000 ints: index %d, %d comparisons, depth %d\n", where, calls, calls);
-    printf("  linear_search on 1,000,000: %s\n", million_deep(&big));
-    destroy(&big);
-    printf("  void * changes what is stored; recursion changes how much stack is used; neither changes the time\n");
+    int found = binary_search(&sorted, &IN_ORDER[4], counting_compare_int);
+    printf("  binary search: index %d after %d comparisons, because each one halves what is left\n", found, calls);
+    destroy(&sorted);
+
+    printf("\nA reading left out, and a reading that was wrong\n");
+    Reading extra = reading("Wed", 18), gone;
+    insert_at(&a, 2, &extra);
+    printf("  insert_at 2: %d shifts%s", a.n - 1 - 2, ", one call each: ");
+    show("", &a);
+    delete_at(&a, 0, &gone);
+    printf("  delete_at 0: %d shifts%s", a.n, ", one call each: ");
+    show("", &a);
+    reverse(&a);
+    printf("  reverse: %d swaps, from the ends inward: ", a.n / 2);
+    show("", &a);
+
+    printf("\nNo room left\n");
+    Status status;
+    do {
+        status = insert_at(&a, a.n, &extra);
+    } while (status == STATUS_OK);
+    printf("  insert_at with %d of %d in use: %s\n", a.n, a.capacity, status == STATUS_OVERFLOW ? "overflow" : "error");
+    destroy(&a);
+
+    printf("\nA million readings\n");
+    printf("  binary search: at most 20 calls deep, because 1,000,000 can be halved only 20 times\n");
+    printf("  linear search: %s\n", run_in_child(search_a_million));
+    printf("  a loop does the same search with one variable, so long arrays are walked with loops\n");
+
+    printf("\nGood days and bad days\n");
+    long linear[7], binary[7], insert[8], delete[7];
+    for (int i = 0; i < 7; i++) {
+        linear[i] = i + 1;                  /* found at index i after i + 1 comparisons */
+        binary[i] = halvings_to(i, 7);
+        delete[i] = 7 - 1 - i;              /* everything after index i shifts */
+    }
+    for (int pos = 0; pos <= 7; pos++) {
+        insert[pos] = 7 - pos;              /* everything from pos onwards shifts */
+    }
+    print_costs("linear search", linear, 7, "comparisons");
+    print_costs("binary search", binary, 7, "comparisons");
+    print_costs("insert", insert, 8, "shifts");
+    print_costs("delete", delete, 7, "shifts");
+    printf("  get and update: 1 step in every case\n");
+    printf("  extra space: one call-stack frame for each comparison or shift\n");
+    printf("  already in C: qsort and bsearch take exactly this: a block, an element size and a compare function\n");
     return 0;
 }

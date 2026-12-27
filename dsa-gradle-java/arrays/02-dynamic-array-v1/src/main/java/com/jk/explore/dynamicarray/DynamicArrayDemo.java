@@ -1,14 +1,7 @@
 package com.jk.explore.dynamicarray;
 
-/**
- * Tells the story of the dynamic array in five acts, printing the real step counts.
- *
- * <p>The worked example is a music playlist that grows as songs are added.
- */
+/** Follows a music playlist from its first song to a long one: it grows, is searched, reordered and shortened. */
 public final class DynamicArrayDemo {
-
-    static final String[] SONGS = {"Blue Sky", "Rain Dance", "Night Drive", "Sunrise", "Paper Moon",
-            "Wild Honey", "Echoes", "Firefly", "Last Train"};
 
     private DynamicArrayDemo() {
     }
@@ -17,100 +10,88 @@ public final class DynamicArrayDemo {
         System.out.print(run());
     }
 
-    /** Copies needed to append {@code n} songs one by one from capacity 4, doubling or growing by one. */
-    static long copiesToAdd(int n, boolean doubling) {
-        DynamicArray list = new DynamicArray(DynamicArray.INITIAL_CAPACITY, doubling);
-        for (int i = 0; i < n; i++) {
-            list.append("song " + i);
-        }
-        return list.steps().copies();
+    static String song(String title, int seconds) {
+        return title;
     }
 
     /** Every line the demo prints, in order, each ending in a newline, so the tests can check them. */
     public static String run() {
         Lines out = new Lines();
 
-        out.add("ONE. A playlist in a fixed array.");
-        String[] fixed = {SONGS[0], SONGS[1], SONGS[2], SONGS[3]};
-        out.add("  String[] playlist = new String[4]: " + String.join(", ", fixed));
-        try {
-            fixed[4] = SONGS[4];
-            out.add("  a fifth song fits");
-        } catch (ArrayIndexOutOfBoundsException e) {
-            out.add("  a fifth song: " + e.getClass().getSimpleName() + ": " + e.getMessage());
-        }
-        long plusOne = copiesToAdd(1000, false);
-        out.add("  growing by one place each time, 1,000 songs cost " + String.format("%,d", plusOne) + " copies");
+        out.heading("A playlist with a fixed length");
+        out.add("  a plain array of 4 songs is full after 4, and the fifth has nowhere to go");
+        out.add("  room for 10,000 songs would nearly always be empty");
 
-        out.add("");
-        out.add("TWO. Size and capacity.");
+        out.heading("Songs are added");
         DynamicArray playlist = new DynamicArray();
-        for (int i = 0; i < 3; i++) {
-            playlist.append(SONGS[i]);
-        }
-        out.add("  capacity " + playlist.capacity() + ", size " + playlist.size() + ": " + playlist);
-        playlist.steps().reset();
-        playlist.append(SONGS[3]);
-        out.add("  append(\"" + SONGS[3] + "\"): " + playlist.steps().total() + " step, capacity "
-                + playlist.capacity() + ", size " + playlist.size() + ", now full");
+        out.add("  a new playlist: size " + playlist.size() + ", capacity " + playlist.capacity());
+        playlist.append(song("Sunrise", 180));
+        playlist.append(song("Rainfall", 215));
+        playlist.append(song("Midnight", 242));
+        playlist.append(song("Harbour", 199));
+        out.add("  four songs: " + playlist.traverse());
+        out.add("  size " + playlist.size() + ", capacity " + playlist.capacity() + ": full");
 
-        out.add("");
-        out.add("THREE. Full? Double it.");
+        out.heading("The fifth song");
         playlist.steps().reset();
-        playlist.append(SONGS[4]);
-        out.add("  append(\"" + SONGS[4] + "\"): full, new array of " + playlist.capacity() + " places, "
-                + playlist.steps().copies() + " songs copied, then 1 write");
-        for (int i = 5; i < 8; i++) {
-            playlist.append(SONGS[i]);
-        }
-        out.add("  3 more songs: 1 step each, capacity " + playlist.capacity() + ", size " + playlist.size());
+        playlist.append(song("Lanterns", 201));
+        out.add("  append(Lanterns): a new array of " + playlist.capacity() + ", " + playlist.steps().copies()
+                + " songs copied, 1 written" + "");
         playlist.steps().reset();
-        playlist.append(SONGS[8]);
-        out.add("  append(\"" + SONGS[8] + "\"): full again, new array of " + playlist.capacity() + " places, "
-                + playlist.steps().copies() + " songs copied");
-        out.add("  9 songs appended, " + playlist.resizes() + " resizes, " + (4 + 8) + " copies in total");
-        long doubling = copiesToAdd(1000, true);
-        out.add("  1,000 appends by doubling: " + String.format("%,d", doubling) + " copies, about "
-                + (doubling + 500) / 1000 + " per song (growing by one: " + String.format("%,d", plusOne) + ")");
+        playlist.append(song("Fireflies", 188));
+        out.add("  append(Fireflies): " + playlist.steps().copies() + " copied, " + playlist.steps().writes()
+                + " written, because there is room again");
 
-        out.add("");
-        out.add("FOUR. The middle, and the spare places.");
+        out.heading("Finding and moving songs");
         playlist.steps().reset();
-        playlist.insertAt(0, "Intro");
-        out.add("  insertAt(0, \"Intro\"): " + playlist.steps().shifts() + " songs shifted right");
+        int at = playlist.linearSearch(song("Harbour", 199));
+        out.add("  linearSearch(Harbour) = " + at + ": " + playlist.steps().compares() + " comparisons" + "");
         playlist.steps().reset();
-        String removed = playlist.deleteAt(5);
-        out.add("  deleteAt(5) removed \"" + removed + "\": " + playlist.steps().shifts() + " songs shifted left");
-        out.add("  capacity " + playlist.capacity() + ", size " + playlist.size() + ": "
-                + (playlist.capacity() - playlist.size()) + " places spare");
+        String moved = playlist.deleteAt(at);
+        out.add("  deleteAt(" + at + ") = " + moved + ": " + playlist.steps().shifts() + " shifts left");
+        playlist.steps().reset();
+        playlist.insertAt(0, moved);
+        out.add("  insertAt(0): " + playlist.steps().shifts() + " shifts right");
+        out.add("  " + playlist);
+
+        out.heading("Songs are taken off");
+        int before = playlist.capacity();
+        while (playlist.capacity() == before) {
+            playlist.deleteAtEnd();
+        }
+        out.add("  down to " + playlist.size() + " songs in " + before + " places: only a quarter full, so the array halves to "
+                + playlist.capacity());
+        while (!playlist.isEmpty()) {
+            playlist.deleteAtEnd();
+        }
         try {
-            playlist.get(playlist.size());
-            out.add("  index " + playlist.size() + " can be read");
-        } catch (IndexOutOfBoundsException e) {
-            out.add("  get(" + playlist.size() + "), a spare place: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+            playlist.deleteAtEnd();
+            throw new AssertionError("an empty playlist gave a song");
+        } catch (IllegalStateException e) {
+            out.add("  deleteAtEnd() on an empty playlist: " + e.getMessage());
         }
-        playlist.steps().reset();
-        playlist.shrinkToFit();
-        out.add("  shrinkToFit(): capacity " + playlist.capacity() + ", " + playlist.steps().copies() + " songs copied");
 
-        out.add("");
-        out.add("FIVE. The bill.");
+        out.heading("Good days and bad days");
+        int n = 1025;
+        long[] append = new long[n];
         DynamicArray big = new DynamicArray();
-        for (int i = 0; i < 512; i++) {
+        for (int i = 0; i < n; i++) {
+            big.steps().reset();
             big.append("song " + i);
+            append[i] = big.steps().copies() + big.steps().writes();
         }
-        big.steps().reset();
-        big.append("song 512");
-        out.add("  the one append that resizes at 512 songs copies " + big.steps().copies() + " of them");
-        out.add("  513 songs: capacity " + big.capacity() + ", " + (big.capacity() - big.size())
-                + " places spare, almost half");
-        int before = big.resizes();
-        while (big.size() > 256) {
-            big.deleteAtEnd();
+        out.add("  append, 1,025 times: " + Costs.bestAverageWorst(append) + " copies and writes");
+        out.add("  the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised");
+        long[] search = new long[n];
+        for (int i = 0; i < n; i++) {
+            big.steps().reset();
+            big.linearSearch("song " + i);
+            search[i] = big.steps().compares();
         }
-        out.add("  deleteAtEnd down to 256 songs, a quarter of 1024: capacity halves to " + big.capacity()
-                + " (" + (big.resizes() - before) + " resize)");
-        out.add("  already in Java: java.util.ArrayList, which starts at 10 places and grows by half each time");
+        out.add("  search: " + Costs.bestAverageWorst(search) + " comparisons");
+        out.add("  insert or delete at the beginning: every song shifts, O(n); at the end: none");
+        out.add("  space: O(n), with 1,025 songs in " + Costs.number(big.capacity()) + " places just after doubling: the most waste there is while growing");
+        out.add("  already in Java: java.util.ArrayList");
         return out.text();
     }
 }

@@ -1,18 +1,11 @@
 package com.jk.explore.skiplist;
 
-/**
- * Tells the story of the skip list in five acts, printing the real step counts.
- *
- * <p>The worked example is a train line with a stopping service that calls at every station and
- * express services that skip most of them.
- */
+/** Follows a train line whose express trains skip most stations, and what that does for a search. */
 public final class SkipListDemo {
 
     static final String[] STATIONS = {"Ashford", "Bexley", "Carlton", "Denby", "Elstow", "Farley", "Garston",
-            "Hailey", "Ickford", "Jarrow", "Kelby", "Lydd", "Marden", "Norley", "Oakley", "Pinner"};
+        "Hailey", "Ickford", "Jarrow", "Kelby", "Lydd", "Marden", "Norley", "Oakley", "Pinner"};
     static final int[] KM = {3, 8, 12, 17, 21, 26, 30, 35, 39, 44, 48, 53, 57, 62, 66, 71};
-    /** A perfectly regular express pattern: every 2nd station on level 2, every 4th on 3, every 8th on 4. */
-    static final int[] REGULAR = {1, 2, 1, 3, 1, 2, 1, 4, 1, 2, 1, 3, 1, 2, 1, 4};
 
     private SkipListDemo() {
     }
@@ -21,89 +14,88 @@ public final class SkipListDemo {
         System.out.print(run());
     }
 
-    static SkipList line(int[] heights) {
+    private static String station(String name) {
+        return name;
+    }
+
+    /** The line with a regular pattern: every 2nd station on level 2, every 4th on 3, every 8th on 4; or none. */
+    static SkipList line(boolean express) {
         SkipList line = new SkipList(Coin.seeded(2026));
         for (int i = 0; i < STATIONS.length; i++) {
-            line.insertWithLevel(KM[i], STATIONS[i], heights[i]);
+            int height = 1;
+            for (int every = 2; express && every <= 8 && (i + 1) % every == 0; every *= 2) {
+                height++;
+            }
+            line.insertWithLevel(KM[i], station(STATIONS[i]), height);
         }
         line.steps().reset();
         return line;
-    }
-
-    /** Average steps to find every station of a line of {@code n} built with a seeded fair coin, times ten. */
-    static long averageHopsTimesTen(int n, Coin coin) {
-        SkipList line = new SkipList(coin);
-        for (int i = 0; i < n; i++) {
-            line.insert(i * 2, "s" + i);
-        }
-        line.steps().reset();
-        for (int i = 0; i < n; i++) {
-            line.find(i * 2);
-        }
-        return line.steps().steps() * 10 / n;
     }
 
     /** Every line the demo prints, in order, each ending in a newline, so the tests can check them. */
     public static String run() {
         Lines out = new Lines();
 
-        out.add("ONE. A stopping service only.");
-        int[] ones = new int[STATIONS.length];
-        for (int i = 0; i < ones.length; i++) {
-            ones[i] = 1;
-        }
-        SkipList stopping = line(ones);
-        out.add("  " + stopping.size() + " stations in order, every train calls at every one");
-        stopping.find(57);
-        out.add("  find Marden (km 57): " + stopping.steps().steps() + " steps, one station at a time");
-        out.add("  a sorted linked list cannot jump to the middle: there are no positions to jump to");
+        out.heading("A train that stops everywhere");
+        SkipList stopping = line(false);
+        out.add("  " + stopping.size() + " stations in order of kilometre, in one sorted linked list");
+        out.add("  find Marden, km 57: " + stopping.find(57) + " after " + stopping.steps().steps() + " steps, one station at a time");
+        out.add("  binary search cannot help: a linked list has no middle to jump to");
 
-        out.add("");
-        out.add("TWO. Express lanes.");
-        SkipList line = line(REGULAR);
+        out.heading("Express lines above it");
+        SkipList line = line(true);
         for (String level : line.describe().split("\n")) {
             out.add("  " + level);
         }
-        out.add("  " + line.pointers() + " forward pointers for " + line.size() + " stations");
+        out.add("  " + line.pointers() + " forward pointers for " + line.size() + " stations, instead of 16");
 
-        out.add("");
-        out.add("THREE. Ride the express, then change.");
+        out.heading("Ride the express, then change");
+        out.add("  find km 57: " + line.find(57) + " after " + line.steps().steps() + " steps" + ": Hailey, Lydd, Marden");
         line.steps().reset();
-        String found = line.find(57);
-        out.add("  find " + found + " (km 57): " + line.steps().steps() + " steps: express to Hailey, then Lydd, then step on");
+        out.add("  find km 60: " + (line.find(60) == null ? "no station" : "a station") + " after " + line.steps().steps() + " steps, because Norley at km 62 is already too far");
+
+        out.heading("A station opens, and one closes");
         line.steps().reset();
-        String missing = line.find(60);
-        out.add("  find km 60: " + (missing == null ? "no station" : missing) + ", " + line.steps().steps() + " steps to be sure");
-        line.steps().reset();
-        int height = line.insert(50, "Quarry");
-        out.add("  add Quarry (km 50): the coin gives height " + height + ", "
+        int height = line.insert(50, station("Quarry"));
+        out.add("  insert Quarry at km 50: the coin puts it on " + height + (height == 1 ? " level, " : " levels, ")
                 + line.steps().pointerChanges() + " pointers set");
         line.steps().reset();
         line.remove(35);
-        out.add("  remove Hailey (height 4): " + line.steps().pointerChanges() + " pointers changed, one per level");
-
-        out.add("");
-        out.add("FOUR. An unlucky coin.");
-        SkipList unlucky = new SkipList(Coin.alwaysTails());
-        for (int i = 0; i < STATIONS.length; i++) {
-            unlucky.insert(KM[i], STATIONS[i]);
+        out.add("  remove Hailey, which was on 4 levels: " + line.steps().pointerChanges() + " pointers changed, one on each");
+        out.add("  nothing is shifted, and no other station changes its levels");
+        try {
+            line.insert(50, station("Quarry"));
+            throw new AssertionError("the same kilometre was taken twice");
+        } catch (IllegalArgumentException e) {
+            out.add("  insert at km 50 again: " + e.getMessage());
         }
-        out.add("  every toss is tails: " + unlucky.levels() + " level, no express at all");
+
+        out.heading("An unlucky coin");
+        SkipList unlucky = new SkipList(Coin.alwaysTails());
+        for (int i = STATIONS.length - 1; i >= 0; i--) {
+            unlucky.insert(KM[i], station(STATIONS[i]));
+        }
         unlucky.steps().reset();
         unlucky.find(57);
-        out.add("  find Marden: " + unlucky.steps().steps() + " steps, the same as the stopping service");
-        out.add("  a skip list is only fast on average: bad luck makes it a plain list");
+        out.add("  every toss is tails, so there is " + unlucky.levels() + " level and no express: " + unlucky.steps().steps() + " steps to Marden again");
+        out.add("  the shape depends on the coin and never on the order the stations are added");
 
-        out.add("");
-        out.add("FIVE. The bill, at a thousand stations.");
+        out.heading("Good days and bad days");
+        int n = 1000;
         SkipList big = new SkipList(Coin.seeded(2026));
-        for (int i = 0; i < 1000; i++) {
+        for (int i = 0; i < n; i++) {
             big.insert(i * 2, "s" + i);
         }
-        long avg = averageHopsTimesTen(1000, Coin.seeded(2026));
-        out.add("  1,000 stations: " + big.levels() + " levels, finding a station takes " + avg / 10 + "." + avg % 10
-                + " steps on average (the stopping service: 500.5)");
-        out.add("  " + String.format("%,d", big.pointers()) + " forward pointers: about 2 per station instead of 1");
+        long[] fair = new long[n];
+        for (int i = 0; i < n; i++) {
+            big.steps().reset();
+            big.find(i * 2);
+            fair[i] = big.steps().steps();
+        }
+        out.add("  find among 1,000: " + Costs.bestAverageWorst(fair) + " steps, on " + big.levels() + " levels");
+        out.add("  one sorted linked list: best 1, average 500.5, worst 1,000 steps");
+        out.add("  find, insert and remove: O(log n) on average, O(n) if every toss is tails, which hardly ever happens");
+        out.add("  space: " + Costs.number(big.pointers()) + " forward pointers for 1,000 stations, about 2 each: O(n)");
         out.add("  already in Java: java.util.concurrent.ConcurrentSkipListMap");
         return out.text();
     }

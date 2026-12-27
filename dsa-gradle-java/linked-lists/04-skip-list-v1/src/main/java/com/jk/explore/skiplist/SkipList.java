@@ -3,39 +3,23 @@ package com.jk.explore.skiplist;
 /**
  * A skip list: a sorted linked list with extra levels of forward pointers that skip over many nodes.
  *
- * <p>Every node is on level 1 (the ordinary sorted list). Some nodes are also on level 2, fewer on
- * level 3, and so on. A search starts at the head on the highest level, moves forward while the
- * next key is smaller than the key sought, then drops one level, and repeats. A node's height (the
- * number of levels it is on) is chosen by tossing a coin, so on average each level has half the
- * nodes of the level below and a search takes about log2(n) steps instead of n. Written the way
- * William Pugh's original description and C textbooks write it: {@code key}, {@code value},
- * {@code forward[]} and an {@code update[]} array.
+ * <p>Every node is on level 1, the ordinary sorted list. About half are also on level 2, a quarter
+ * on level 3, and so on: a coin decides. A search starts on the highest level, moves forward while
+ * the next key is smaller than the key sought, then drops one level, and repeats. That takes about
+ * log2(n) steps on average, and n in the worst case, when the coin is unlucky.
  */
 public final class SkipList {
 
-    /** The maximum height of any node. */
+    /** The most levels a node can be on. */
     public static final int MAX_LEVEL = 12;
 
-    /** A node: its key (the kilometre marker), its value (the station name) and one forward pointer per level. */
-    static final class Node {
-        final int key;
-        final String value;
-        final Node[] forward;
-
-        Node(int key, String value, int levels) {
-            this.key = key;
-            this.value = value;
-            this.forward = new Node[levels];
-        }
-    }
-
-    private final Node head = new Node(Integer.MIN_VALUE, "head", MAX_LEVEL);
+    private final Node head = new Node(Integer.MIN_VALUE, null, MAX_LEVEL);
     private int level = 1;
     private int size;
     private final Coin coin;
     private final StepCounter steps = new StepCounter();
 
-    /** An empty skip list whose node heights come from {@code coin}. */
+    /** An empty skip list whose node heights are decided by {@code coin}. */
     public SkipList(Coin coin) {
         this.coin = coin;
     }
@@ -53,107 +37,78 @@ public final class SkipList {
         return steps;
     }
 
-    /** Tosses the coin: height 1, plus one more for every head in a row. */
-    int randomLevel() {
-        int height = 1;
-        while (height < MAX_LEVEL && coin.heads()) {
-            height++;
-        }
-        return height;
-    }
-
-    /**
-     * Search: the value stored for {@code key}, or {@code null}. On each level, move forward while
-     * the next key is smaller than {@code key}, then drop a level. Every forward move is one step.
-     */
+    /** Search: the value stored for {@code key}, or null. Best O(1), average O(log n), worst O(n). */
     public String find(int key) {
         Node x = head;
         for (int i = level - 1; i >= 0; i--) {
-            while (x.forward[i] != null && x.forward[i].key < key) {
+            while (isBefore(x.forward[i], key)) {
                 x = x.forward[i];
                 steps.step();
             }
         }
-        x = x.forward[0];
+        Node found = x.forward[0];
         steps.step();
-        return x != null && x.key == key ? x.value : null;
+        return holds(found, key) ? found.value : null;
     }
 
-    /** Inserts with a height chosen by the coin. @return the new node's height */
+    /** Insertion: the coin decides how many levels the node is on. Average O(log n), worst O(n). @return its levels */
     public int insert(int key, String value) {
-        return insertWithLevel(key, value, randomLevel());
+        return insertWithLevel(key, value, tossForLevel());
     }
 
     /**
-     * Inserts with a chosen height (used to draw a perfectly regular list). While searching,
-     * {@code update[i]} records the last node before {@code key} on level i; the new node is then
-     * linked in after {@code update[i]} on each of its levels: two pointer changes per level.
+     * Insertion with a chosen number of levels, used to draw a perfectly regular list. On each of its
+     * levels the new node is linked in after the last node whose key is smaller.
      *
-     * @return the new node's height
+     * @throws IllegalArgumentException when the key is already there
      */
     public int insertWithLevel(int key, String value, int height) {
-        Node[] update = new Node[MAX_LEVEL];
+        int top = height > level ? height : level;
+        Node node = new Node(key, value, height);
+        Node[] update = Node.levels(top);         // the last smaller node on each level
         Node x = head;
-        for (int i = level - 1; i >= 0; i--) {
-            while (x.forward[i] != null && x.forward[i].key < key) {
+        for (int i = top - 1; i >= 0; i--) {
+            while (isBefore(x.forward[i], key)) {
                 x = x.forward[i];
                 steps.step();
             }
             update[i] = x;
         }
-        if (x.forward[0] != null && x.forward[0].key == key) {
+        if (holds(x.forward[0], key)) {
             throw new IllegalArgumentException("duplicate key " + key);
         }
-        if (height > level) {
-            for (int i = level; i < height; i++) {
-                update[i] = head;           // a new top level starts from the head
-            }
-            level = height;
-        }
-        Node newNode = new Node(key, value, height);
         for (int i = 0; i < height; i++) {
-            newNode.forward[i] = update[i].forward[i];   // first the new node points on
-            update[i].forward[i] = newNode;              // then its predecessor points to it
+            node.forward[i] = update[i].forward[i];     // first the new node points on
+            update[i].forward[i] = node;                // then the node before it points to it
             steps.pointer(2);
         }
+        level = top;
         size++;
         return height;
     }
 
-    /** Deletes the node with {@code key} from every level it is on. @return true if it was there */
+    /** Deletion: unlinks the node from every level it is on. Average O(log n), worst O(n). @return true if it was there */
     public boolean remove(int key) {
-        Node[] update = new Node[MAX_LEVEL];
+        boolean removed = false;
         Node x = head;
         for (int i = level - 1; i >= 0; i--) {
-            while (x.forward[i] != null && x.forward[i].key < key) {
+            while (isBefore(x.forward[i], key)) {
                 x = x.forward[i];
                 steps.step();
             }
-            update[i] = x;
-        }
-        Node target = x.forward[0];
-        if (target == null || target.key != key) {
-            return false;
-        }
-        for (int i = 0; i < target.forward.length; i++) {
-            update[i].forward[i] = target.forward[i];
-            steps.pointer(1);
+            if (holds(x.forward[i], key)) {
+                x.forward[i] = x.forward[i].forward[i];
+                steps.pointer(1);
+                removed = true;
+            }
         }
         while (level > 1 && head.forward[level - 1] == null) {
             level--;
         }
-        size--;
-        return true;
-    }
-
-    /** The height of the node with {@code key}, or 0 if there is none (not counted as steps). */
-    public int heightOf(int key) {
-        for (Node x = head.forward[0]; x != null; x = x.forward[0]) {
-            if (x.key == key) {
-                return x.forward.length;
-            }
+        if (removed) {
+            size--;
         }
-        return 0;
+        return removed;
     }
 
     /** The total number of forward pointers in all nodes: the memory the extra levels cost. */
@@ -173,10 +128,24 @@ public final class SkipList {
             for (Node x = head.forward[i]; x != null; x = x.forward[i]) {
                 s.append(' ').append(x.value);
             }
-            if (i > 0) {
-                s.append('\n');
-            }
+            s.append(i > 0 ? "\n" : "");
         }
         return s.toString();
+    }
+
+    private int tossForLevel() {
+        int height = 1;
+        while (height < MAX_LEVEL && coin.heads()) {
+            height++;
+        }
+        return height;
+    }
+
+    private static boolean isBefore(Node node, int key) {
+        return node != null && node.key < key;
+    }
+
+    private static boolean holds(Node node, int key) {
+        return node != null && node.key == key;
     }
 }

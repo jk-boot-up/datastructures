@@ -1,6 +1,5 @@
 package com.jk.explore.doublylinkedlist;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -15,42 +14,60 @@ class DemoRunsTest {
     }
 
     @Test
-    void theDemoTellsFiveActs() {
-        assertEquals(5, out.lines().filter(l -> l.matches("^[A-Z]+\\. .*")).count());
+    void aViewerThatCanOnlyGoForwards() {
+        prints("  beach, harbour, blurry, sunset: next is one step");
+        prints("  with next pointers only, previous means walking again from the first photo");
     }
 
     @Test
-    void actOneWalksWithoutPrev() {
-        prints("  looking at \"mountain\", press Previous: walk from \"beach\", 3 steps to \"forest\"");
+    void aPointerEachWay() {
+        prints("  head -> beach <-> harbour <-> blurry <-> sunset <- tail");
+        prints("  showing beach; next is harbour; previous is beach again: 1 step each");
+        prints("  from the last photo back: tail -> sunset <-> blurry <-> harbour <-> beach <- head");
     }
 
     @Test
-    void actTwoDisplaysBothWays() {
-        prints("  built with insertAtEnd through tail: 0 steps, 14 pointer changes");
-        prints("  displayForward():  head -> beach <-> cake <-> dog <-> forest <-> mountain <- tail");
-        prints("  displayBackward(): tail -> mountain <-> forest <-> dog <-> cake <-> beach <- head");
+    void theBadPhotoGoes() {
+        prints("  deleteByKey(blurry): 3 comparisons, then 2 pointers changed: harbour and sunset now point at each other");
+        prints("  deleteAtEnd() = sunset: 0 steps, because tail knows the node before it");
+        prints("  [beach <-> harbour]");
     }
 
     @Test
-    void actThreeInsertsAndDeletes() {
-        prints("  insertAtBeginning(\"airport\"): 3 pointer changes");
-        prints("  insertAtEnd(\"river\"): 0 steps, 3 pointer changes");
-        prints("  insertAtPosition(3, \"garden\"): 2 steps, 4 pointer changes");
-        prints("  deleteAtEnd() removed \"river\": 0 steps, 2 pointer changes, through tail");
-        prints("  deleteByKey(\"cake\"): 3 comparisons, 2 pointer changes, no prev pointer to keep");
-        prints("  head -> airport <-> beach <-> garden <-> dog <-> forest <-> mountain <- tail");
+    void photosAddedAnywhere() {
+        prints("  insertAtPosition(2, lunch): 4 pointers set, two of them in the neighbours");
+        prints("  [airport <-> beach <-> lunch <-> harbour]");
+        prints("  search(lunch) = 2, search(blurry) = -1");
+        prints("  newest first, with every pair of pointers swapped: [harbour <-> lunch <-> beach <-> airport]");
     }
 
     @Test
-    void actFourForgetsAPointer() {
-        prints("  forwards:  [beach <-> garden <-> cake <-> dog <-> forest <-> mountain], 6 photos");
-        prints("  backwards: 5 photos; \"cake\".prev still points to \"beach\"");
-        prints("  delete the only photo: head is null, tail is null");
+    void theLastPhoto() {
+        prints("  one photo is both head and tail: [airport]");
+        prints("  deleteAtEnd() on an empty album: underflow: the list is empty");
     }
 
     @Test
-    void actFiveReverses() {
-        prints("  reverse(): 12 pointer changes (prev and next swapped in 5 nodes, then head and tail)");
-        prints("  head -> mountain <-> forest <-> dog <-> cake <-> beach <- tail");
+    void goodDaysAndBadDays() {
+        prints("  insert or delete at either end: 1 step in the best, average and worst case");
+        prints("  search, and delete by key, among 1,000: best 1, average 500.5, worst 1,000 comparisons");
+        prints("  space: two pointers for each element instead of one, O(n)");
+        prints("  already in Java: java.util.LinkedList");
+    }
+
+    @Test
+    void theStoryIsToldInOrder() {
+        String[] headings = {"A viewer that can only go forwards",
+            "A pointer each way",
+            "The bad photo goes",
+            "Photos added anywhere",
+            "The last photo",
+            "Good days and bad days"};
+        int from = 0;
+        for (String heading : headings) {
+            int at = out.indexOf(heading + "\n", from);
+            assertTrue(at >= 0, "missing or out of order: " + heading);
+            from = at;
+        }
     }
 }

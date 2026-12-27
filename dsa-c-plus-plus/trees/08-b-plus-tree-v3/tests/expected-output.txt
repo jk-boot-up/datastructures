@@ -1,0 +1,39 @@
+Everything from this day to that day
+  a bank keeps every payment under its day of the year, 1 to 365
+  people rarely ask for one payment; they ask for all of them between two days
+  so finding the first one must be quick, and so must going on to the next, and the next
+
+Pages, and signposts to pages
+  our pages are small, with room for 3 payments: [5 12 20]
+  day 33 does not fit, so the page is split: ([5] 12 [12 20 33])
+  the 12 at the top is only a signpost, before 12 to the left, from 12 on to the right
+  the payment of day 12 is still below, with all the others
+
+More payments
+  (([5] 12 [12]) 20 ([20] 33 [33]) 36 ([36] 41 [41] 48 [48] 54 [54 64 70]))
+  every payment is in the lowest row, and each page there points to the page after it
+
+One day
+  get(41) finds train, after opening 3 pages, one in each row
+  get(42) finds nothing
+
+From day 30 to day 60
+  33 bread, 36 rent, 41 train, 48 lamp, 54 soap
+  8 pages opened: 3 on the way down, and the others by reading on to the next page
+
+A payment taken back
+  without 36: (([5] 12 [12]) 20 ([20] 33 [33]) 36 ([41] 48 [48] 54 [54 64 70]))
+  without 41 and 48: (([5] 12 [12]) 20 ([20] 33 [33] 36 [54] 64 [64 70]))
+  a signpost may keep a day that is gone, because it still points the right way
+  from 1 to 365: 5 rent, 12 books, 20 shoes, 33 bread, 54 soap, 64 rent, 70 chair
+
+Any key with an order, and any value
+  BPlusTree<Day, int>: 2 payments in March, 760 in total
+
+Good days and bad days
+  1,000 payments, up to 99 on a page, finding one: best 2, average 2.0, worst 2 pages opened
+  get, put and remove: O(log n) in every case, since the entries are always in the lowest row
+  reading 200 in a row opens 6 pages; finding each one on its own would open 400
+  a range of m entries: O(log n + m)
+  space: O(n) for the entries, and a few signposts more
+  already in C++: std::map with lower_bound answers the same question; most databases use B+ trees for it

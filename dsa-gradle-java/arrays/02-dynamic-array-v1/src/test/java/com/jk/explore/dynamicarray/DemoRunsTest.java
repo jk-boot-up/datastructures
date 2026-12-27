@@ -1,6 +1,5 @@
 package com.jk.explore.dynamicarray;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -15,43 +14,61 @@ class DemoRunsTest {
     }
 
     @Test
-    void theDemoTellsFiveActs() {
-        assertEquals(5, out.lines().filter(l -> l.matches("^[A-Z]+\\. .*")).count());
+    void aPlaylistWithAFixedLength() {
+        prints("  a plain array of 4 songs is full after 4, and the fifth has nowhere to go");
+        prints("  room for 10,000 songs would nearly always be empty");
     }
 
     @Test
-    void actOneRunsOutOfRoom() {
-        prints("  a fifth song: ArrayIndexOutOfBoundsException: Index 4 out of bounds for length 4");
-        prints("  growing by one place each time, 1,000 songs cost 499,494 copies");
+    void songsAreAdded() {
+        prints("  a new playlist: size 0, capacity 4");
+        prints("  four songs: [Sunrise, Rainfall, Midnight, Harbour]");
+        prints("  size 4, capacity 4: full");
     }
 
     @Test
-    void actTwoSeparatesSizeFromCapacity() {
-        prints("  capacity 4, size 3: [Blue Sky, Rain Dance, Night Drive]");
-        prints("  append(\"Sunrise\"): 1 step, capacity 4, size 4, now full");
+    void theFifthSong() {
+        prints("  append(Lanterns): a new array of 8, 4 songs copied, 1 written");
+        prints("  append(Fireflies): 0 copied, 1 written, because there is room again");
     }
 
     @Test
-    void actThreeDoubles() {
-        prints("  append(\"Paper Moon\"): full, new array of 8 places, 4 songs copied, then 1 write");
-        prints("  append(\"Last Train\"): full again, new array of 16 places, 8 songs copied");
-        prints("  9 songs appended, 2 resizes, 12 copies in total");
-        prints("  1,000 appends by doubling: 1,020 copies, about 1 per song (growing by one: 499,494)");
+    void findingAndMovingSongs() {
+        prints("  linearSearch(Harbour) = 3: 4 comparisons");
+        prints("  deleteAt(3) = Harbour: 2 shifts left");
+        prints("  insertAt(0): 5 shifts right");
+        prints("  [Harbour, Sunrise, Rainfall, Midnight, Lanterns, Fireflies]");
     }
 
     @Test
-    void actFourShiftsAndSpares() {
-        prints("  insertAt(0, \"Intro\"): 9 songs shifted right");
-        prints("  deleteAt(5) removed \"Paper Moon\": 4 songs shifted left");
-        prints("  capacity 16, size 9: 7 places spare");
-        prints("  get(9), a spare place: IndexOutOfBoundsException: Index 9 out of bounds for length 9");
-        prints("  shrinkToFit(): capacity 9, 9 songs copied");
+    void songsAreTakenOff() {
+        prints("  down to 2 songs in 8 places: only a quarter full, so the array halves to 4");
+        prints("  deleteAtEnd() on an empty playlist: underflow: the array is empty");
     }
 
     @Test
-    void actFivePresentsTheBill() {
-        prints("  the one append that resizes at 512 songs copies 512 of them");
-        prints("  513 songs: capacity 1024, 511 places spare, almost half");
-        prints("  deleteAtEnd down to 256 songs, a quarter of 1024: capacity halves to 512 (1 resize)");
+    void goodDaysAndBadDays() {
+        prints("  append, 1,025 times: best 1, average 3.0, worst 1,025 copies and writes");
+        prints("  the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised");
+        prints("  search: best 1, average 513.0, worst 1,025 comparisons");
+        prints("  insert or delete at the beginning: every song shifts, O(n); at the end: none");
+        prints("  space: O(n), with 1,025 songs in 2,048 places just after doubling: the most waste there is while growing");
+        prints("  already in Java: java.util.ArrayList");
+    }
+
+    @Test
+    void theStoryIsToldInOrder() {
+        String[] headings = {"A playlist with a fixed length",
+            "Songs are added",
+            "The fifth song",
+            "Finding and moving songs",
+            "Songs are taken off",
+            "Good days and bad days"};
+        int from = 0;
+        for (String heading : headings) {
+            int at = out.indexOf(heading + "\n", from);
+            assertTrue(at >= 0, "missing or out of order: " + heading);
+            from = at;
+        }
     }
 }

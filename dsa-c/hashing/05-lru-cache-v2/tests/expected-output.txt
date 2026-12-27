@@ -1,0 +1,36 @@
+The library is far away
+  every book is in the library, but fetching one takes a long walk
+  the desk is close, with room for only three: which three should be on it?
+  a book that was just read is likely to be read again, so the one unread for longest goes back
+
+Three books on the desk
+  read Emma: fetched from the library; newest to oldest: Emma
+  read Dracula: fetched from the library; newest to oldest: Dracula, Emma
+  read Ulysses: fetched from the library; newest to oldest: Ulysses, Dracula, Emma
+
+Reading one again
+  read Emma: on the desk; newest to oldest: Emma, Ulysses, Dracula
+  Emma was the oldest, and is now the newest: it is unlinked from the end and linked at the front
+
+A fourth book
+  read Persuasion: fetched from the library, and Dracula goes back; newest to oldest: Persuasion, Emma, Ulysses
+  Emma stays because it was read again; Dracula had been left alone for longest
+  read Dracula: fetched from the library, and Ulysses goes back; newest to oldest: Dracula, Persuasion, Emma
+
+Two structures, one set of books
+  a hash table alone finds a book in one step, but cannot say which is the oldest
+  a linked list alone knows the oldest, but has to be searched from one end
+  here every book is in both, so finding, moving and dropping it take a step each
+
+Any key, any value
+  numbers as keys and structs as values, with room for two: adding 103 drops 102, and get 102 is a miss
+  number 101 is Emma, 474 pages
+
+Good days and bad days
+  1,000 reads, mostly of two favourites, on a desk for 3: 748 found on the desk
+  1,000 reads, going round 4 books in order, on a desk for 3: 0 found on the desk
+  each book is dropped just before it is wanted again; on a desk for 4: 996
+  finding one of 1,000: best 1, average 1.3, worst 2 comparisons
+  get and put: O(1) on average, O(n) if every key has the same hash
+  space: O(capacity), three pointers for each entry, however many books the library has
+  already in C: nothing

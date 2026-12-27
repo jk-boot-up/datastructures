@@ -1,6 +1,5 @@
 package com.jk.explore.circularlinkedlist;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -15,44 +14,63 @@ class DemoRunsTest {
     }
 
     @Test
-    void theDemoTellsFiveActs() {
-        assertEquals(5, out.lines().filter(l -> l.matches("^[A-Z]+\\. .*")).count());
+    void afterTheLastPlayer() {
+        prints("  Ann, Ben, Cat, Dan; and after Dan it is Ann's turn again");
+        prints("  a straight list ends at Dan: every turn needs a check for null, and a jump back to the start");
     }
 
     @Test
-    void actOneNeedsASpecialCase() {
-        prints("  6 turns: Ann, Ben, Cat, Dan, Ann, Ben; after Dan the line ends, and 1 special case sends it back to Ann");
+    void joiningTheTwoEnds() {
+        prints("  a table for one points back at itself: Ann -> (back to Ann)");
+        prints("  Ann -> Ben -> Cat -> Dan -> (back to Ann)");
+        prints("  the list keeps one pointer, last = Dan; the first is one step on, last.next = Ann");
+        prints("  six turns: Ann, Ben, Cat, Dan, Ann, Ben: 1 step each, and nothing special happens after Dan");
     }
 
     @Test
-    void actTwoJoinsTheEnds() {
-        prints("  built with insertAtEnd: 0 steps, 12 pointer changes; the list keeps only last");
-        prints("  display(): Ann -> Ben -> Cat -> Dan -> (back to Ann)");
-        prints("  last = Dan, last.next = Ann: both ends are one step from one pointer");
+    void joiningAndLeavingTheGame() {
+        prints("  insertAtEnd(Eve): 0 steps, 3 pointers set");
+        prints("  Fay sits down at position 2, and Ann leaves: 1 pointer changed");
+        prints("  Ben -> Fay -> Cat -> Dan -> Eve -> (back to Ben)");
+        prints("  search(Dan) = 3: that many turns to wait, 4 comparisons");
+        prints("  search(Ann) = -1: one whole lap, 5 comparisons");
     }
 
     @Test
-    void actThreeInsertsAndDeletes() {
-        prints("  6 turns: Ann, Ben, Cat, Dan, Ann, Ben; 6 steps, no special case");
-        prints("  insertAtBeginning(\"Eve\"): 0 steps, 2 pointer changes");
-        prints("  insertAtEnd(\"Fay\"): 0 steps, 3 pointer changes: insert at the beginning, then move last on");
-        prints("  insertAtPosition(3, \"Gus\"): 2 steps, 2 pointer changes");
-        prints("  deleteAtBeginning() removed Eve: 1 pointer change");
-        prints("  deleteAtEnd() removed Fay: 4 steps round to the node before last");
-        prints("  deleteByKey(\"Cat\"): 4 comparisons, 1 pointer change");
-        prints("  Ann -> Ben -> Gus -> Dan -> (back to Ann)");
+    void goingHome() {
+        prints("  deleteAtBeginning() = Ben: 0 steps");
+        prints("  deleteAtEnd() = Eve: 2 steps round to the node before it");
+        prints("  when nobody is left: underflow: the list is empty");
     }
 
     @Test
-    void actFourNeverFindsNull() {
-        prints("  a loop \"while (current != null)\" walked 1000 steps and never found null; it was stopped");
-        prints("  a list of one node: Zoe -> (back to Zoe); its next points to itself");
-        prints("  and when that player leaves: (empty), last is null");
+    void lastOneStanding() {
+        prints("  five players, and every third one is out: Ann -> Ben -> Cat -> Dan -> Eve -> (back to Ann)");
+        prints("  out: Cat, Ann, Eve, Ben; winner Dan, after 8 steps round the table");
     }
 
     @Test
-    void actFiveCountsOut() {
-        prints("  counting out every third player: out: Cat, Ann, Eve, Ben; winner Dan");
-        prints("  8 steps and 4 pointer changes for the whole game");
+    void goodDaysAndBadDays() {
+        prints("  next turn, insert at either end, delete at the beginning: 1 step in every case");
+        prints("  search, and delete by key, among 1,000: best 1, average 500.5, worst 1,000 comparisons");
+        prints("  delete at the end: a whole lap to find the node before the last, O(n), every time");
+        prints("  space: one node and one pointer for each element, O(n)");
+        prints("  already in Java: nothing circular in java.util; games usually keep an index and use % size");
+    }
+
+    @Test
+    void theStoryIsToldInOrder() {
+        String[] headings = {"After the last player",
+            "Joining the two ends",
+            "Joining and leaving the game",
+            "Going home",
+            "Last one standing",
+            "Good days and bad days"};
+        int from = 0;
+        for (String heading : headings) {
+            int at = out.indexOf(heading + "\n", from);
+            assertTrue(at >= 0, "missing or out of order: " + heading);
+            from = at;
+        }
     }
 }

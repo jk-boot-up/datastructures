@@ -1,0 +1,45 @@
+A room full of drawers
+  a library has a card for every book, in order of the book's number, in drawers along the walls
+  walking to a drawer takes long; looking through the cards in an open one is quick
+  a search tree with one card in each drawer means ten walks to find one card in 1,000
+  so put many cards in each drawer; a disk works the same way, slow to reach a block, quick to read it
+
+The first drawer
+  our drawers are small, with room for 3 cards: [10 20 30]
+
+A full drawer is split
+  card 40 does not fit, so the middle card, 20, goes up, and each half gets its own drawer
+  ([10] 20 [30 40])
+  the top drawer now says: below 20, open the left one; above 20, the right one
+
+The catalogue grows at the top
+  50: ([10] 20 [30 40 50])
+  60: ([10] 20 [30] 40 [50 60])
+  70: ([10] 20 [30] 40 [50 60 70])
+  80: ([10] 20 [30] 40 [50] 60 [70 80])
+  90: (([10] 20 [30]) 40 ([50] 60 [70 80 90]))
+  100: (([10] 20 [30]) 40 ([50] 60 [70] 80 [90 100]))
+  a new row only ever appears at the top, so all the lowest drawers are equally far away
+
+Finding a card
+  contains(70) = true after opening 3 drawers
+  contains(75) = false after opening 3: below that there is nothing
+
+Cards taken out
+  without 90: (([10] 20 [30]) 40 ([50] 60 [70] 80 [100]))
+  without 10 its drawer would be empty, so it is joined with the next one: (([20 30] 40 [50]) 60 ([70] 80 [100]))
+  without 80 the drawers around it are joined as well, up to the top, and a whole row goes away: ([20 30] 40 [50] 60 [70 100])
+
+Any key with an order
+  BTree<Book>, ordered by number: 510 Counting, 641 Soups, 790 Chess, 813 Emma
+
+Good days and bad days
+  1,000 cards that arrived in order, up to 3 in a drawer: best 1, average 8.0, worst 9 drawers opened
+    call stack: one call for each row, 9 deep at most
+  1,000 cards that arrived in order, up to 99 in a drawer: best 1, average 2.0, worst 2 drawers opened
+    call stack: one call for each row, 2 deep at most
+  about as many cards are compared, but far fewer drawers are opened
+  a million cards, up to 99 in a drawer, never need more than 4 drawers
+  contains, insert and remove: best O(1), average and worst O(log n), whatever order the cards arrive in
+  space: O(n), and every drawer but the top one is always about half full or more
+  already in C++: nothing; databases and file systems are where B-trees live

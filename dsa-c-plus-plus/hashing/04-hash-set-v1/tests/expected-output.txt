@@ -1,0 +1,28 @@
+A queue at the door
+  1,000 names on paper, and each guest waits while the list is read: 500.5 names on average
+  someone who is not invited waits longest, for all 1,000
+
+Is this name in?
+  the family's list: {Dan, Ann, Ben, Cat}
+  the order comes from the hashes, not from who was written down first
+  contains(Cat) = true: 1 comparison
+  contains(Zoe) = false: 0 comparisons
+
+Never in twice
+  add(Ann) = false, because Ann is in already, and there are still 4 names
+  add(Eve) = true, and now there are 5
+  remove(Dan) = true, and remove(Dan) again = false
+
+Two lists, one party
+  family: {Ann, Ben, Eve, Cat}
+  friends: {Eve, Gus, Fay, Cat}
+  union, for the invitations: {Ann, Ben, Eve, Gus, Fay, Cat}, with nobody invited twice
+  intersection, on both lists: {Eve, Cat}
+
+Good days and bad days
+  1,000 guests, asking for one who is in: best 1, average 1.4, worst 3 comparisons
+  1,000 guests, asking for one who is not: best 0, average 1.2, worst 3 comparisons
+  1,024 names chosen to have one hash: best 1, average 512.5, worst 1024 comparisons
+  contains, add and remove: O(1) on average, O(n) at worst; union and intersection: O(n + m) on average
+  space: O(n), one node for each name
+  already in C++: std::unordered_set

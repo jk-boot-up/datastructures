@@ -10,6 +10,15 @@ import org.junit.jupiter.api.Test;
 /** Every behaviour the dynamic array must have, and the steps each operation takes. */
 class DynamicArrayTest {
 
+    /** Copies needed to append {@code n} songs one by one from capacity 4, doubling or growing by one. */
+    private static long copiesToAdd(int n, boolean doubling) {
+        DynamicArray list = new DynamicArray(DynamicArray.INITIAL_CAPACITY, doubling);
+        for (int i = 0; i < n; i++) {
+            list.append("song " + i);
+        }
+        return list.steps().copies();
+    }
+
     private static DynamicArray of(String... values) {
         DynamicArray a = new DynamicArray();
         for (String v : values) {
@@ -54,12 +63,12 @@ class DynamicArrayTest {
 
     @Test
     void doublingKeepsAThousandAppendsToAboutOneCopyEach() {
-        assertEquals(1_020, DynamicArrayDemo.copiesToAdd(1000, true));
+        assertEquals(1_020, copiesToAdd(1000, true));
     }
 
     @Test
     void growingByOnePlaceCopiesAlmostHalfAMillionElements() {
-        assertEquals(499_494, DynamicArrayDemo.copiesToAdd(1000, false));
+        assertEquals(499_494, copiesToAdd(1000, false));
     }
 
     @Test

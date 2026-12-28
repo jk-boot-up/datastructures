@@ -1,0 +1,31 @@
+Which bus stop is nearest?
+  a town has six stops, each with an x and a y on the map: Harbour 2,3, School 4,7, Library 5,4, Station 7,2, Market 8,1, Park 9,6
+  a list would have to measure the way to every stop, and a big city has thousands
+  sorting them by x alone is no help: a stop with nearly the same x can be far away in y
+
+Cut the map in two, again and again
+  Station has the middle x, so a line through it cuts the map into left and right
+  the left part is cut by y through Library, the right part by y through Park
+  as (left stop right): ((Harbour Library School) Station (Market Park -))
+
+Standing at 9,2
+  nearest: Market, after looking at 3 stops of 6
+  Station's line is 2 away and Market is nearer, so nothing to the left of the line can win
+
+Standing at 2,5
+  nearest: Harbour, after looking at 4
+  on this side of Library's line the best is School, but the line is only 1 away
+  so the other side is looked at too, and Harbour is there
+
+Stops on a part of the map
+  x from 4 to 8 and y from 1 to 4: Station, Library, Market
+
+Good days and bad days
+  1,000 stops all over a city, the middle one first, in 10 rows: best 10, average 15.3, worst 37 stops looked at
+  1,000 stops on one straight road, added from end to end, in 1000 rows: best 2, average 501.5, worst 1000 stops looked at
+  36 stops in a circle, and you in the middle: 36 looked at, since all are equally far
+  nearest, in a low tree: best and average O(log n), since it always goes down to the last row; worst O(n)
+  insert: best O(1), average O(log n), worst O(n) when the tree is a line; all at once, middle first: O(n log n)
+  call stack: one call for each row, 10 deep in the city and 1000 on the road
+  space: O(n), one node for each stop
+  already in C++: nothing

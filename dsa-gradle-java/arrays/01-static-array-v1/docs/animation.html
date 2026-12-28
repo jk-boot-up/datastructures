@@ -490,10 +490,12 @@ render();
 </script>
 <!-- videokit:narration -->
 <script>
-/* videokit narration player: a Narration on/off switch and a play/pause
+/* videokit narration player: an Audio on/off switch and a play/pause
    button for the current step. It watches the page's own narration text,
    works out which step is showing, and plays audio/step-N.m4a beside the
    page (rendered by tools/videokit; not embedded, so the page stays small).
+   The clips are not in git, so where one is missing the browser's own voice
+   reads the step instead.
    If the page already plays its own clips, only the pause button is added. */
 (function () {
   "use strict";
@@ -503,8 +505,9 @@ render();
   if (!box || !STEPS.length) return;
 
   var pageOwnsAudio = !!document.getElementById("audio");
-  var current = null, step = -1, on = false;
-  try { on = localStorage.getItem("vk-narration") === "on"; } catch (e) {}
+  var current = null, step = -1, on = true;
+  try { on = localStorage.getItem("vk-narration") !== "off"; } catch (e) {}
+  var synth = window.speechSynthesis || null, spoken = null, readUntil = 0;
 
   // Remember whichever clip the page (or this script) last started.
   var realPlay = HTMLMediaElement.prototype.play;
@@ -522,7 +525,11 @@ render();
   };
 
   // Lets a page's Play button wait for the step's narration to finish.
-  window.vkSpeaking = function () { return !!(current && !current.paused && !current.ended); };
+  // A paused clip counts as well: the page must not run on without it.
+  // With the audio off it waits as long as reading the text takes.
+  window.vkSpeaking = function () {
+    return !!(current && !current.ended) || !!spoken || (!on && Date.now() < readUntil);
+  };
 
   var bar = document.querySelector(".controls") || box.parentNode;
   function button(id, text) {
@@ -546,22 +553,46 @@ render();
     }
     return -1;
   }
-  function stop() { if (current) { try { current.pause(); } catch (e) {} } current = null; label(); }
+  function stop() {
+    if (current) { try { current.pause(); } catch (e) {} }
+    current = null;
+    if (spoken) { spoken = null; synth.cancel(); }
+    label();
+  }
+  // The browser's own voice, for a page whose clips are not there.
+  function speak(i) {
+    if (!synth || !window.SpeechSynthesisUtterance) {
+      note.textContent = "Narration audio not found, and this browser has no voice of its own.";
+      return;
+    }
+    var u = new SpeechSynthesisUtterance(norm(STEPS[i]));
+    var voices = synth.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+    u.voice = voices.filter(function (v) { return /samantha|female|zira|jenny|aria/i.test(v.name); })[0] || voices[0] || null;
+    u.lang = "en-US"; u.rate = 0.85;
+    u.onend = u.onerror = function () { if (spoken === u) { spoken = null; label(); } };
+    spoken = u;
+    note.textContent = "";
+    synth.cancel(); synth.resume(); synth.speak(u);
+    label();
+  }
   function play(i) {
     if (i < 0) return;
     var a = new Audio("audio/step-" + (i + 1) + ".m4a");
     a.play().then(function () { note.textContent = ""; }, function (e) {
-      note.textContent = e && e.name === "NotAllowedError"
-        ? "Click Play step to hear this step."
-        : "Narration audio not found: run tools/videokit/videokit.sh animation <project>.";
+      if (current !== a) return;                 // stopped, or another step by now
+      if (e && e.name === "NotAllowedError") {
+        note.textContent = "Click Play step to hear this step.";
+        current = null;
+      } else { current = null; speak(i); }
       label();
     });
   }
   function label() {
-    if (narrBtn) narrBtn.textContent = (on ? "🔊 Narration: on" : "🔇 Narration: off");
+    if (narrBtn) narrBtn.textContent = (on ? "🔊 Audio: on" : "🔇 Audio: off");
     if (narrBtn) narrBtn.setAttribute("aria-pressed", String(on));
-    var playing = current && !current.paused && !current.ended;
-    var paused = current && current.paused && !current.ended;
+    if (narrBtn) narrBtn.title = on ? "Turn the narration off" : "Turn the narration on";
+    var playing = spoken ? !synth.paused : current && !current.paused && !current.ended;
+    var paused = spoken ? synth.paused : current && current.paused && !current.ended;
     stepBtn.textContent = playing ? "⏸ Pause step" : paused ? "▶ Resume step" : "▶ Play step";
     stepBtn.disabled = step < 0;
   }
@@ -573,16 +604,28 @@ render();
     label();
   });
   stepBtn.addEventListener("click", function () {
-    if (current && !current.ended) {
+    if (spoken) {
+      if (synth.paused) synth.resume(); else synth.pause();
+      setTimeout(label, 150);
+    } else if (current && !current.ended) {
       if (current.paused) current.play(); else current.pause();
     } else play(step);
   });
+
+  // The page's own Play / Pause button pauses and resumes the voice too.
+  var pagePlay = pageOwnsAudio ? null : document.getElementById("play");
+  if (pagePlay) pagePlay.addEventListener("click", function () {
+    var pausing = /pause/i.test(pagePlay.textContent);
+    if (spoken) { if (pausing) synth.pause(); else synth.resume(); setTimeout(label, 150); }
+    else if (current && !current.ended && current.paused !== pausing) { if (pausing) current.pause(); else current.play(); }
+  }, true);
 
   function changed() {
     var i = stepFor(box.textContent);
     if (i === step) return;
     step = i;
     window.vkStep = i;
+    readUntil = i < 0 ? 0 : Date.now() + norm(STEPS[i]).split(" ").length * 330;
     if (!window.vkQuiet && !pageOwnsAudio) { stop(); if (on) play(i); }
     label();
     try { document.dispatchEvent(new CustomEvent("vk:step", { detail: i })); } catch (e) {}
@@ -592,6 +635,7 @@ render();
   window.vkStepCount = STEPS.length;
   window.vkStepTexts = STEPS;
   new MutationObserver(changed).observe(box, { childList: true, subtree: true, characterData: true });
+  window.addEventListener("pagehide", stop);
   changed();
   label();
 })();
@@ -602,7 +646,8 @@ render();
    It never reaches into a page's own code: it drives the page through its own
    Step and Reset buttons and reads which step is showing from the narration
    player (window.vkStep). It adds:
-     - a Light / Dim / Dark theme switch, remembered per viewer;
+     - a Light / Medium / Dark theme switch, remembered per viewer, and the
+       player's Audio on/off switch beside it;
      - a clickable timeline of the steps, a Back button and a progress bar;
      - Predict mode: before each step, the learner is asked what happens next;
      - keyboard control: arrows, space, R, N, 1-9;
@@ -639,7 +684,7 @@ render();
       "60a5fa": "#1d4ed8", "22d3ee": "#0e7490", "fde68a": "#92400e", "86efac": "#166534"
     }
   };
-  var LABELS = { light: "☀ Light", dim: "◐ Dim", dark: "☾ Dark" };
+  var LABELS = { light: "☀ Light", dim: "◐ Medium", dark: "☾ Dark" };
   var root = document.documentElement;
   var themeCss = document.createElement("style");
   themeCss.id = "vk-theme-vars";
@@ -669,9 +714,9 @@ render();
     "#vk-theme{display:inline-flex;border:1px solid var(--vk-334155,#334155);border-radius:999px;overflow:hidden}",
     "#vk-theme button{border:0;border-radius:0;background:transparent;color:var(--vk-94a3b8,#94a3b8);padding:6px 12px;font-size:.8rem;min-height:32px}",
     "#vk-theme button[aria-pressed=true]{background:var(--vk-7c3aed,#7c3aed);color:#fff}",
-    "#vk-predict{border-radius:999px;padding:6px 12px;font-size:.8rem;min-height:32px}",
+    "#vk-predict,#vk-narration{border-radius:999px;padding:6px 12px;font-size:.8rem;min-height:32px}",
     "html[data-vk-theme=light] button#play,html[data-vk-theme=light] button.primary,html[data-vk-theme=light] button.on{color:#fff!important}",
-    "#vk-predict[aria-pressed=true]{background:var(--vk-7c3aed,#7c3aed);border-color:var(--vk-7c3aed,#7c3aed);color:#fff}",
+    "#vk-predict[aria-pressed=true],#vk-narration[aria-pressed=true]{background:var(--vk-7c3aed,#7c3aed);border-color:var(--vk-7c3aed,#7c3aed);color:#fff}",
     "#vk-bar{height:4px;border-radius:4px;background:var(--vk-334155,#334155);margin:10px 0 0;overflow:hidden}",
     "#vk-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--vk-7c3aed,#7c3aed),var(--vk-34d399,#34d399));transition:width .35s ease}",
     "#vk-timeline{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}",
@@ -693,6 +738,7 @@ render();
     "#vk-all li a{color:var(--vk-e2e8f0,#e2e8f0);text-decoration:none;cursor:pointer}",
     "#vk-all li a:hover{text-decoration:underline}",
     "#vk-all li.here a{color:var(--vk-a78bfa,#a78bfa);font-weight:700}",
+    ".picture svg{max-height:58vh}",
     "button:focus-visible,#vk-all a:focus-visible{outline:3px solid var(--vk-a78bfa,#a78bfa);outline-offset:2px}",
     ".vk-flash{animation:vkFlash 1s ease-out}",
     "@keyframes vkFlash{0%{box-shadow:0 0 0 0 rgba(167,139,250,.9)}100%{box-shadow:0 0 0 14px rgba(167,139,250,0)}}",
@@ -778,6 +824,8 @@ render();
   var predict = false;
   try { predict = localStorage.getItem("vk-predict") === "on"; } catch (e) {}
   top.appendChild(predictBtn);
+  var audioBtn = document.getElementById("vk-narration");
+  if (audioBtn) top.appendChild(audioBtn);
   top.appendChild(themeBox);
   var h1 = document.querySelector("h1");
   if (h1) h1.parentNode.insertBefore(top, h1);
@@ -814,7 +862,7 @@ render();
   var keys = document.createElement("p");
   keys.id = "vk-keys";
   keys.innerHTML = "Keys: <kbd>→</kbd> next · <kbd>←</kbd> back · <kbd>Space</kbd> play/pause · " +
-    "<kbd>1</kbd>–<kbd>9</kbd> jump · <kbd>R</kbd> reset · <kbd>N</kbd> narration · <kbd>P</kbd> predict";
+    "<kbd>1</kbd>–<kbd>9</kbd> jump · <kbd>R</kbd> reset · <kbd>N</kbd> audio on/off · <kbd>P</kbd> predict";
   var controls = nextBtn.parentNode;
   controls.parentNode.insertBefore(keys, controls.nextSibling);
 

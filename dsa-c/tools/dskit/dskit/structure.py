@@ -354,9 +354,11 @@ def draw_plane(s, p, x0, y0):
     for pt in p.get("points", []):
         x, y, lab = pt[0], pt[1], pt[2] if len(pt) > 2 else ""
         mark = _mark(p, lab)
-        s.circle(X(x), Y(y), 9, mark or "new")
+        s.circle(X(x), Y(y), 9, mark)
         if lab:
-            s.text(X(x) + 14, Y(y) - 12, lab, size=15, colour=_style(mark)[2] if mark else c("text"), anchor="start")
+            left = len(pt) > 3 and pt[3] == "left"      # the name on the other side, away from a neighbour
+            s.text(X(x) + (-14 if left else 14), Y(y) - (0 if left else 12), lab, size=15,
+                   colour=_style(mark)[2] if mark else c("text"), anchor="end" if left else "start")
     return size, size
 
 

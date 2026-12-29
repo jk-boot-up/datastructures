@@ -62,23 +62,23 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of guards on a train carrying any cargo. Each guard checks their own carriage, and if the crate is not there, asks the next guard along, forwards or backwards, and waits. Each guard only needs to know how to compare two crates.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. A node of T has previous, data, and next. Equals compares contents. Finding is recursive, linking is one step. And the depth is one frame per node walked.</p>
-<h2 id="4-act-one-recursion-along-prev-with-equals">4. Act One — Recursion along prev, with equals</h2>
+<h2 id="4-recursion-along-prev-with-equals">4. Recursion along prev, with equals</h2>
 <p>First, recursion along the previous pointers. From the tail, each call compares its photo with the key, using equals. Mountain, no. Forest, no. Dog, equal. Display backward follows the same pointers, five calls deep.</p>
 <h2 id="5-recursion-along-prev-with-equals">5. Recursion along prev, with equals</h2>
 <p>Here are the three calls, from the tail backwards.</p>
-<h2 id="6-act-two-the-same-recursion-any-type">6. Act Two — The same recursion, any type</h2>
+<h2 id="6-the-same-recursion-any-type">6. The same recursion, any type</h2>
 <p>The same recursion works for any type. Counting five sizes, and displaying five names: five calls deep each.</p>
 <h2 id="7-the-same-recursion-any-type">7. The same recursion, any type</h2>
 <p>Here are the names.</p>
-<h2 id="8-act-three-both-ends-without-recursion-the-middle-found-recursively">8. Act Three — Both ends without recursion; the middle found recursively</h2>
+<h2 id="8-both-ends-without-recursion-the-middle-found-recursively">8. Both ends without recursion; the middle found recursively</h2>
 <p>Both ends need no recursion. In the middle, first find recursively, then link. Insert at position three finds its place two calls deep, then sets four pointers. Delete the cake finds it three calls deep, then changes two.</p>
 <h2 id="9-both-ends-without-recursion-the-middle-found-recursively">9. Both ends without recursion; the middle found recursively</h2>
 <p>Here is the album now.</p>
-<h2 id="10-act-four-reversal-recursively">10. Act Four — Reversal, recursively</h2>
+<h2 id="10-reversal-recursively">10. Reversal, recursively</h2>
 <p>Reversal. Seven calls deep for seven photos. Each swaps its pointers and recurses on the old next. Then head and tail are swapped.</p>
 <h2 id="11-reversal-recursively">11. Reversal, recursively</h2>
 <p>Here is the reversed album.</p>
-<h2 id="12-act-five-the-limit-of-recursion">12. Act Five — The limit of recursion</h2>
+<h2 id="12-the-limit-of-recursion">12. The limit of recursion</h2>
 <p>And the limit. Counting a million nodes recursively overflows the stack. Generics change what a node refers to. Recursion changes how much stack a walk needs.</p>
 <h2 id="13-the-limit-of-recursion">13. The limit of recursion</h2>
 <p>One call per node. Far too many.</p>

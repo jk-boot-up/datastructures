@@ -103,7 +103,7 @@ fix = "Cap the height (`MAX_LEVEL`), about log2 of the largest size you expect."
 
 [[exercise]]
 level = "easy"
-question = """With the regular line of act two, which stations does a search for Kelby (km 48) visit, and how many steps does it take?"""
+question = """With the regular line of four levels, which stations does a search for Kelby (km 48) visit, and how many steps does it take?"""
 answer = """From the head on level 4 it rides to Hailey (1 step); Pinner is beyond 48, so it drops to level 3 and stays (Lydd, km 53, is beyond); drops to level 2 and rides to Jarrow (2 steps); drops to level 1 and rides one more station to Kelby (3 steps). About the same as Marden, where the stopping line would need 11."""
 [[exercise]]
 level = "medium"
@@ -128,71 +128,111 @@ answer = """A station has 1 pointer, plus 1 more with probability 1/2, plus anot
 caption = "level 1 calls at every station; each level above skips more of them"
 picture = { type = "skiplist", stations = ["Ashford", "Bexley", "Carlton", "Denby", "Elstow", "Farley", "Garston", "Hailey"], heights = [1, 2, 1, 3, 1, 2, 1, 4], title = "a skip list: the first eight stations" }
 
-# ---------------------------------------------------------------- act 1
-[[act]]
-title = "A stopping service only"
-summary = "Sixteen stations in order, every train calls at every one: finding Marden takes 13 steps, one station at a time."
-detail = """First the line has a stopping service only: the sixteen stations form an ordinary sorted linked list, Ashford to Pinner. To find Marden, at kilometre 57, the search starts at the head and follows one pointer at a time, checking each station: twelve stations before Marden and one step onto it, thirteen steps. A sorted array could be halved, looking in the middle and throwing half away, but a linked list has no middle to jump to; the only way to reach a station is through every station before it."""
-speech = """First, a line with a stopping service only. [[slnc 400]] Sixteen stations, in order, and every train calls at every one. [[slnc 400]] To find Marden, at kilometre fifty seven, we start at the beginning, and follow one pointer at a time. [[slnc 400]] Thirteen steps. [[slnc 500]] A linked list has no middle to jump to."""
-console = [["16 stations in order, every train calls at every one", "muted"], ["find Marden (km 57): 13 steps, one station at a time", "bad"], ["a sorted linked list cannot jump to the middle: there are no positions to jump to", "bad"]]
-[[act.frame]]
-caption = "The stopping service: 12 stations passed, then Marden, 13 steps"
-say = """Here is the stopping line. [[slnc 300]] One level, every station. [[slnc 400]] The amber pointers are the search for Marden. [[slnc 300]] It passes every station before it, one step at a time. [[slnc 400]] Thirteen steps."""
-picture = { type = "skiplist", stations = ["Ashford", "Bexley", "Carlton", "Denby", "Elstow", "Farley", "Garston", "Hailey", "Ickford", "Jarrow", "Kelby", "Lydd", "Marden", "Norley", "Oakley", "Pinner"], heights = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], marks = { "Marden" = "ok" }, path = [[1, "head", "Ashford"], [1, "Ashford", "Bexley"], [1, "Bexley", "Carlton"], [1, "Carlton", "Denby"], [1, "Denby", "Elstow"], [1, "Elstow", "Farley"], [1, "Farley", "Garston"], [1, "Garston", "Hailey"], [1, "Hailey", "Ickford"], [1, "Ickford", "Jarrow"], [1, "Jarrow", "Kelby"], [1, "Kelby", "Lydd"], [1, "Lydd", "Marden"]], note = "13 steps to reach Marden" }
+# -------------------------------------------------------------- the story
+# One connected story: each solution leads to the next problem. The same words and pictures as docs/animation.html.
 
-# ---------------------------------------------------------------- act 2
-[[act]]
-title = "Express lanes"
-summary = "Every 2nd station on level 2, every 4th on level 3, every 8th on level 4: 30 forward pointers for 16 stations."
-detail = """Now some stations get express stops. In this perfectly regular line, every second station also stands on level 2, every fourth on level 3, and every eighth on level 4. Each station's node holds one forward pointer per level it stands on: Ashford has one, Bexley two, Denby three, and Hailey and Pinner four. A head node at the start stands on every level, so every search can begin at the top. Level 4 links only Hailey and Pinner; level 1 still links every station in order. The whole line uses 30 forward pointers for 16 stations."""
-speech = """Now we add express lanes. [[slnc 400]] Every second station also stands on level two. [[slnc 300]] Every fourth, on level three. [[slnc 300]] And every eighth, on level four. [[slnc 500]] Each station keeps one forward pointer for every level it stands on. [[slnc 400]] And a head, at the start, stands on every level, so every search can begin at the top."""
-console = [["level 4: Hailey Pinner", "ok"], ["level 3: Denby Hailey Lydd Pinner", "ok"], ["level 2: Bexley Denby Farley Hailey Jarrow Lydd Norley Pinner", "ok"], ["level 1: Ashford Bexley Carlton Denby Elstow Farley Garston Hailey Ickford Jarrow Kelby Lydd Marden Norley Oakley Pinner", "muted"], ["30 forward pointers for 16 stations", "amber"]]
-[[act.frame]]
-caption = "Four levels: level 4 calls only at Hailey and Pinner; level 1 calls everywhere"
-say = """Here are the four levels. [[slnc 300]] The bottom row is the stopping service, every station. [[slnc 400]] Each row above skips more. [[slnc 300]] The top row, level four, calls only at Hailey and Pinner. [[slnc 400]] The column of H boxes on the left is the head, standing on every level."""
-picture = { type = "skiplist", stations = ["Ashford", "Bexley", "Carlton", "Denby", "Elstow", "Farley", "Garston", "Hailey", "Ickford", "Jarrow", "Kelby", "Lydd", "Marden", "Norley", "Oakley", "Pinner"], heights = [1, 2, 1, 3, 1, 2, 1, 4, 1, 2, 1, 3, 1, 2, 1, 4] }
+[[story]]
+title = "A train that stops everywhere"
+summary = "Thirteen steps to Marden"
+detail = "Here is a railway line with sixteen stations, in the order of their kilometres. The picture shows only the first letter of each name, from A for Ashford to P for Pinner. They are kept in a sorted linked list. To find the station at kilometre fifty seven, the train starts at the beginning and stops everywhere. It takes thirteen steps to reach Marden. A sorted array could be searched by halves, but a list has no middle to jump to."
+console = [["16 stations in order of kilometre, in one sorted linked list", "muted"], ["find Marden, km 57: Marden after 13 steps, one station at a time", "muted"], ["binary search cannot help: a linked list has no middle to jump to", "muted"]]
+[[story.frame]]
+caption = "Thirteen steps to Marden"
+say = "Here is a railway line with sixteen stations, in the order of their kilometres. The picture shows only the first letter of each name, from A for Ashford to P for Pinner. They are kept in a sorted linked list. To find the station at kilometre fifty seven, the train starts at the beginning and stops everywhere. It takes thirteen steps to reach Marden. A sorted array could be searched by halves, but a list has no middle to jump to."
+picture = { type = "skiplist", stations = ["Ashford", "Bexley", "Carlton", "Denby", "Elstow", "Farley", "Garston", "Hailey", "Ickford", "Jarrow", "Kelby", "Lydd", "Marden", "Norley", "Oakley", "Pinner"], heights = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], path = [[1, "head", "Ashford"], [1, "Ashford", "Bexley"], [1, "Bexley", "Carlton"], [1, "Carlton", "Denby"], [1, "Denby", "Elstow"], [1, "Elstow", "Farley"], [1, "Farley", "Garston"], [1, "Garston", "Hailey"], [1, "Hailey", "Ickford"], [1, "Ickford", "Jarrow"], [1, "Jarrow", "Kelby"], [1, "Kelby", "Lydd"], [1, "Lydd", "Marden"]], marks = { Marden = "ok" }, initials = true }
 
-# ---------------------------------------------------------------- act 3
-[[act]]
+[[story]]
+title = "Express lines above it"
+summary = "Each level skips about half of the one below"
+detail = "So we build express lines above it. The slow line, level one, stops everywhere. On level two, a train stops at about half of the stations. On level three at about a quarter, and on level four at even fewer. This is a skip list. Each station has one pointer for each level that it stands on."
+console = [["level 4: Hailey Pinner", "muted"], ["level 3: Denby Hailey Lydd Pinner", "muted"], ["level 2: Bexley Denby Farley Hailey Jarrow Lydd Norley Pinner", "muted"]]
+[[story.frame]]
+caption = "Each level skips about half of the one below"
+say = "So we build express lines above it. The slow line, level one, stops everywhere. On level two, a train stops at about half of the stations. On level three at about a quarter, and on level four at even fewer. This is a skip list. Each station has one pointer for each level that it stands on."
+picture = { type = "skiplist", stations = ["Ashford", "Bexley", "Carlton", "Denby", "Elstow", "Farley", "Garston", "Hailey", "Ickford", "Jarrow", "Kelby", "Lydd", "Marden", "Norley", "Oakley", "Pinner"], heights = [1, 2, 1, 3, 1, 2, 1, 4, 1, 2, 1, 3, 1, 2, 1, 4], path = [], marks = {  }, initials = true }
+
+[[story]]
+title = "A coin decides"
+summary = "About two pointers for each station"
+detail = "Who decides which stations get an express? A coin. Each new station is on the lowest line. Then a coin is tossed: heads, and it is on the next line as well; tails, and it is not. No planning is needed. With many stations, chance makes each level about half as long as the one below. Sixteen stations need only thirty pointers."
+console = [["30 forward pointers for 16 stations, instead of 16", "muted"]]
+[[story.frame]]
+caption = "About two pointers for each station"
+say = "Who decides which stations get an express? A coin. Each new station is on the lowest line. Then a coin is tossed: heads, and it is on the next line as well; tails, and it is not. No planning is needed. With many stations, chance makes each level about half as long as the one below. Sixteen stations need only thirty pointers."
+picture = { type = "array", index = false, cells = ["level 1: always", "level 2: 1/2", "level 3: 1/4", "level 4: 1/8"], marks = { "0" = "hi", "1" = "hi", "2" = "hi", "3" = "hi" }, title = "chance to stand on a level" }
+
+[[story]]
 title = "Ride the express, then change"
-summary = "Marden in 3 steps; km 60 is not there after 4; Quarry is added with height 1 and 2 pointers; Hailey is removed from all 4 levels."
-detail = """To find Marden, the search starts at the head on level 4 and rides to Hailey (kilometre 35), because Hailey is still before 57. The next stop on level 4 is Pinner at 71, which would overshoot, so it drops to level 3 and rides to Lydd (53); the next, Pinner again, overshoots. It drops to level 2, where the next stop, Norley (62), overshoots; drops to level 1, where the next station is Marden: step on. Three steps, against thirteen. Looking for kilometre 60 follows the same kind of path and finds no station there, after four steps. Adding Quarry at kilometre 50 tosses the coin, which gives height 1, so Quarry is linked in on level 1 only: two pointers. Removing Hailey unlinks it on each of its four levels: four pointers changed."""
-speech = """Now we search for Marden again. [[slnc 400]] Start at the top, on level four, and ride to Hailey. [[slnc 400]] The next stop, Pinner, would go too far, so we drop to level three, and ride to Lydd. [[slnc 400]] Then down, and down again, until the next station is Marden. [[slnc 400]] Three steps, instead of thirteen."""
-console = [["find Marden (km 57): 3 steps: express to Hailey, then Lydd, then step on", "ok"], ["find km 60: no station, 4 steps to be sure", "muted"], ["add Quarry (km 50): the coin gives height 1, 2 pointers set", "ok"], ["remove Hailey (height 4): 4 pointers changed, one per level", "ok"]]
-[[act.frame]]
-caption = "Level 4 to Hailey, level 3 to Lydd, level 1 onto Marden: 3 steps"
-say = """Here is the search, in amber. [[slnc 300]] Level four, from the head to Hailey. [[slnc 400]] Level three, from Hailey to Lydd. [[slnc 400]] Then down to level one, and one step onto Marden. [[slnc 400]] Three steps. [[slnc 300]] Ride the express as far as it goes, then change down."""
-picture = { type = "skiplist", stations = ["Ashford", "Bexley", "Carlton", "Denby", "Elstow", "Farley", "Garston", "Hailey", "Ickford", "Jarrow", "Kelby", "Lydd", "Marden", "Norley", "Oakley", "Pinner"], heights = [1, 2, 1, 3, 1, 2, 1, 4, 1, 2, 1, 3, 1, 2, 1, 4], marks = { "Marden" = "ok" }, path = [[4, "head", "Hailey"], [3, "Hailey", "Lydd"], [1, "Lydd", "Marden"]], note = "find Marden: 3 steps" }
-[[act.frame]]
-caption = "Remove Hailey: on each of its 4 levels, the station before it now points past it"
-say = """Now remove Hailey. [[slnc 300]] Hailey stood on four levels, so it is unlinked four times. [[slnc 400]] On each level, the station before Hailey now points straight past it. [[slnc 400]] Four pointers changed, and the express lanes are still in order."""
-picture = { type = "skiplist", stations = ["Ashford", "Bexley", "Carlton", "Denby", "Elstow", "Farley", "Garston", "Ickford", "Jarrow", "Kelby", "Lydd", "Marden", "Norley", "Oakley", "Pinner"], heights = [1, 2, 1, 3, 1, 2, 1, 1, 2, 1, 3, 1, 2, 1, 4], marks = { "Garston" = "hi", "Farley" = "hi", "Denby" = "hi" }, note = "Hailey removed: the pointers that led to it now skip past" }
+summary = "Hailey, Lydd, Marden: three steps"
+detail = "Now we look for kilometre fifty seven again. Take the top line, and ride as long as the next stop is not too far. Hailey is fine, but Pinner is past it. So change to the line below, and ride to Lydd. Go down again, and the next stop is Marden. Three steps instead of thirteen."
+console = [["find km 57: Marden after 3 steps: Hailey, Lydd, Marden", "muted"]]
+[[story.frame]]
+caption = "Hailey, Lydd, Marden: three steps"
+say = "Now we look for kilometre fifty seven again. Take the top line, and ride as long as the next stop is not too far. Hailey is fine, but Pinner is past it. So change to the line below, and ride to Lydd. Go down again, and the next stop is Marden. Three steps instead of thirteen."
+picture = { type = "skiplist", stations = ["Ashford", "Bexley", "Carlton", "Denby", "Elstow", "Farley", "Garston", "Hailey", "Ickford", "Jarrow", "Kelby", "Lydd", "Marden", "Norley", "Oakley", "Pinner"], heights = [1, 2, 1, 3, 1, 2, 1, 4, 1, 2, 1, 3, 1, 2, 1, 4], path = [[4, "head", "Hailey"], [3, "Hailey", "Lydd"], [1, "Lydd", "Marden"]], marks = { Hailey = "hi", Lydd = "hi", Marden = "ok" }, initials = true }
 
-# ---------------------------------------------------------------- act 4
-[[act]]
+[[story]]
+title = "A station that is not there"
+summary = "Norley is too far, so there is none"
+detail = "And kilometre sixty? The way is the same, and it goes on from Marden to the next stop. That is Norley, at kilometre sixty two, which is already too far. On the lowest line nothing lies in between, so there is no such station. Four steps are enough to be sure."
+console = [["find km 60: no station after 4 steps, because Norley at km 62 is already too far", "muted"]]
+[[story.frame]]
+caption = "Norley is too far, so there is none"
+say = "And kilometre sixty? The way is the same, and it goes on from Marden to the next stop. That is Norley, at kilometre sixty two, which is already too far. On the lowest line nothing lies in between, so there is no such station. Four steps are enough to be sure."
+picture = { type = "skiplist", stations = ["Ashford", "Bexley", "Carlton", "Denby", "Elstow", "Farley", "Garston", "Hailey", "Ickford", "Jarrow", "Kelby", "Lydd", "Marden", "Norley", "Oakley", "Pinner"], heights = [1, 2, 1, 3, 1, 2, 1, 4, 1, 2, 1, 3, 1, 2, 1, 4], path = [[4, "head", "Hailey"], [3, "Hailey", "Lydd"], [1, "Lydd", "Marden"], [1, "Marden", "Norley"]], marks = { Marden = "hi", Norley = "bad" }, initials = true }
+
+[[story]]
+title = "A station opens"
+summary = "Two pointers set, and nothing moves"
+detail = "A new station opens at kilometre fifty. On the way to its place, we remember where we changed lines. The coin puts Quarry on the lowest line only, so two pointers are set. No other station moves, and no other station changes its lines."
+console = [["insert Quarry at km 50: the coin puts it on 1 level, 2 pointers set", "muted"], ["nothing is shifted, and no other station changes its levels", "muted"]]
+[[story.frame]]
+caption = "Two pointers set, and nothing moves"
+say = "A new station opens at kilometre fifty. On the way to its place, we remember where we changed lines. The coin puts Quarry on the lowest line only, so two pointers are set. No other station moves, and no other station changes its lines."
+picture = { type = "skiplist", stations = ["Ashford", "Bexley", "Carlton", "Denby", "Elstow", "Farley", "Garston", "Hailey", "Ickford", "Jarrow", "Kelby", "Quarry", "Lydd", "Marden", "Norley", "Oakley", "Pinner"], heights = [1, 2, 1, 3, 1, 2, 1, 4, 1, 2, 1, 1, 3, 1, 2, 1, 4], path = [], marks = { Quarry = "new" }, initials = true }
+
+[[story]]
+title = "A station closes"
+summary = "One pointer on each of its four lines"
+detail = "Hailey is closed, although it stands on all four lines. On each line, the station before it now points past it. That is four pointers. A tree would have to be put back in balance now, but a skip list leaves everything to chance, and needs no repair."
+console = [["remove Hailey, which was on 4 levels: 4 pointers changed, one on each", "muted"]]
+[[story.frame]]
+caption = "One pointer on each of its four lines"
+say = "Hailey is closed, although it stands on all four lines. On each line, the station before it now points past it. That is four pointers. A tree would have to be put back in balance now, but a skip list leaves everything to chance, and needs no repair."
+picture = { type = "skiplist", stations = ["Ashford", "Bexley", "Carlton", "Denby", "Elstow", "Farley", "Garston", "Ickford", "Jarrow", "Kelby", "Lydd", "Marden", "Norley", "Oakley", "Pinner"], heights = [1, 2, 1, 3, 1, 2, 1, 1, 2, 1, 3, 1, 2, 1, 4], marks = {  }, initials = true }
+
+[[story]]
 title = "An unlucky coin"
-summary = "With a coin that always lands tails, every station stays on level 1: finding Marden takes 13 steps again."
-detail = """The express levels only exist because the coin sometimes lands heads. Build the same sixteen stations with a coin that always lands tails and every station gets height 1: there is one level, no express at all, and the line is an ordinary sorted linked list again. Finding Marden takes thirteen steps, exactly as in act one. A real coin is never that unlucky for long, but it shows the truth about skip lists: their speed is an average over the coin tosses, not a guarantee. Balanced trees, later in the course, pay for a guarantee with more complicated code."""
-speech = """Now an unlucky coin. [[slnc 400]] We build the same sixteen stations, with a coin that always lands tails. [[slnc 400]] Every station gets height one. [[slnc 300]] There is no express at all. [[slnc 400]] Finding Marden takes thirteen steps again. [[slnc 500]] A skip list is fast on average, not in every case."""
-console = [["every toss is tails: 1 level, no express at all", "bad"], ["find Marden: 13 steps, the same as the stopping service", "bad"], ["a skip list is only fast on average: bad luck makes it a plain list", "amber"]]
-[[act.frame]]
-caption = "Always tails: one level, no express, and Marden is 13 steps away again"
-say = """Here is the unlucky line. [[slnc 300]] Only the bottom row exists. [[slnc 400]] Every search walks, one station at a time, just like the stopping service. [[slnc 400]] The express lanes are a gift of the coin, not a promise."""
-picture = { type = "skiplist", stations = ["Ashford", "Bexley", "Carlton", "Denby", "Elstow", "Farley", "Garston", "Hailey", "Ickford", "Jarrow", "Kelby", "Lydd", "Marden", "Norley", "Oakley", "Pinner"], heights = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], marks = { "Marden" = "bad" }, note = "always tails: no express levels at all" }
+summary = "One line, and no express"
+detail = "What if the coin always shows tails? Then there is only the slow line, and it takes thirteen steps to Marden again. This can happen, but with many stations it hardly ever does. And it depends only on the coin. No unlucky order of the stations can cause it."
+console = [["every toss is tails, so there is 1 level and no express: 13 steps to Marden again", "muted"], ["the shape depends on the coin and never on the order the stations are added", "muted"]]
+[[story.frame]]
+caption = "One line, and no express"
+say = "What if the coin always shows tails? Then there is only the slow line, and it takes thirteen steps to Marden again. This can happen, but with many stations it hardly ever does. And it depends only on the coin. No unlucky order of the stations can cause it."
+picture = { type = "skiplist", stations = ["Ashford", "Bexley", "Carlton", "Denby", "Elstow", "Farley", "Garston", "Hailey", "Ickford", "Jarrow", "Kelby", "Lydd", "Marden", "Norley", "Oakley", "Pinner"], heights = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], path = [[1, "head", "Ashford"], [1, "Ashford", "Bexley"], [1, "Bexley", "Carlton"], [1, "Carlton", "Denby"], [1, "Denby", "Elstow"], [1, "Elstow", "Farley"], [1, "Farley", "Garston"], [1, "Garston", "Hailey"], [1, "Hailey", "Ickford"], [1, "Ickford", "Jarrow"], [1, "Jarrow", "Kelby"], [1, "Kelby", "Lydd"], [1, "Lydd", "Marden"]], marks = { Marden = "ok" }, initials = true }
 
-# ---------------------------------------------------------------- act 5
-[[act]]
-title = "The bill, at a thousand stations"
-summary = "1,000 stations with a fair coin: 11 levels, 9.7 steps per search on average (the stopping service: 500.5), for 2,031 pointers."
-detail = """With a fair coin and a thousand stations, the line grows eleven levels. Finding every station once and averaging, a search takes 9.7 steps, where the stopping service would average 500.5. The express lanes cost memory: 2,031 pointers for 1,000 stations, about two per station instead of one, because half the stations have a second pointer, a quarter a third, and so on. And the speed is an average, as act four showed. In Java, `java.util.concurrent.ConcurrentSkipListMap` is a skip list, chosen over a tree because many threads can change it at once without locking the whole structure."""
-speech = """And the bill, at a thousand stations. [[slnc 400]] The fair coin builds eleven levels. [[slnc 400]] A search takes nine point seven steps on average. [[slnc 300]] The stopping service would take five hundred. [[slnc 500]] The price is memory: about two pointers per station, instead of one. [[slnc 400]] And the speed is an average, not a promise."""
-console = [["1,000 stations: 11 levels, finding a station takes 9.7 steps on average (the stopping service: 500.5)", "ok"], ["2,031 forward pointers: about 2 per station instead of 1", "amber"], ["already in Java: java.util.concurrent.ConcurrentSkipListMap", "muted"]]
-[[act.frame]]
-caption = "Each level has about half the stations of the one below: about 2 pointers per station"
-say = """Here is where the pointers go. [[slnc 300]] Every station has one. [[slnc 300]] About half have a second. [[slnc 300]] A quarter have a third. [[slnc 400]] Add them up and you get about two pointers per station. [[slnc 400]] That is the price of searching in ten steps instead of five hundred."""
-picture = { type = "grid", rows = [[1000, 500, 250, 125, 63, 31, 16, 8, 4, 2, 1]], col_labels = ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9", "L10", "L11"], cell_w = 64, cell_h = 48, note = "stations per level, about half each time: 2,031 pointers in all (measured)" }
+[[story]]
+title = "What a search costs"
+summary = "O(log n) on average"
+detail = "The demo looks for each of one thousand stations. It takes one step at best, about ten on average, and twenty four at worst. The plain list needs five hundred on average. So finding, adding and taking out are O of log n on average. The worst case is O of n, when the coin always shows tails."
+console = [["find among 1,000: best 1, average 9.7, worst 24 steps, on 11 levels", "muted"], ["one sorted linked list: best 1, average 500.5, worst 1,000 steps", "muted"], ["find, insert and remove: O(log n) on average, O(n) if every toss is tails, which hardly ever happens", "muted"]]
+[[story.frame]]
+caption = "O(log n) on average"
+say = "The demo looks for each of one thousand stations. It takes one step at best, about ten on average, and twenty four at worst. The plain list needs five hundred on average. So finding, adding and taking out are O of log n on average. The worst case is O of n, when the coin always shows tails."
+picture = { type = "group", items = [{ type = "array", index = false, cells = ["best 1", "average 9.7", "worst 24"], marks = { "0" = "ok", "1" = "hi", "2" = "bad" }, title = "skip list, 1,000 stations" }, { type = "array", index = false, cells = ["best 1", "average 500.5", "worst 1,000"], marks = { "0" = "ok", "1" = "hi", "2" = "bad" }, title = "plain linked list" }], vertical = true }
+
+[[story]]
+title = "The memory it needs"
+summary = "About two pointers for each station"
+detail = "And the memory? One thousand stations have about two thousand pointers, two for each: O of n. To sum up: a skip list is a sorted linked list with express lines, and a coin decides who gets one. It is as fast as a balanced tree, and much easier to write."
+console = [["space: 2,031 forward pointers for 1,000 stations, about 2 each: O(n)", "muted"], ["already in Java: java.util.concurrent.ConcurrentSkipListMap", "muted"]]
+[[story.frame]]
+caption = "About two pointers for each station"
+say = "And the memory? One thousand stations have about two thousand pointers, two for each: O of n. To sum up: a skip list is a sorted linked list with express lines, and a coin decides who gets one. It is as fast as a balanced tree, and much easier to write."
+picture = { type = "skiplist", stations = ["Elstow", "Farley", "Garston", "Hailey", "Ickford", "Jarrow", "Kelby", "Lydd"], heights = [1, 2, 1, 4, 1, 2, 1, 3], path = [], marks = {  }, initials = true }
 
 [animation]
+made_by = "tools/animkit"
 subtitle = "A train line with express lanes: the stopping service, riding the express and changing down, adding and removing level by level, and the coin that decides it all."
 
 [docs.problem]
@@ -217,7 +257,7 @@ objectives = [
   "Insert and remove on every level a node stands on.",
   "Explain why the coin makes it fast on average, and what an unlucky coin does.",
 ]
-walkthrough = """Start with the railway analogy and a drawn line of stations with an express above it. Run the demo; in act one, count the thirteen steps. In act two, draw the four levels. In act three, trace the search for Marden with a finger and say out loud 'too far, change down' at each drop. In act four, toss a real coin for a few stations to show how heights come about, then imagine it always landing tails. Close with act five's numbers and the harder exercise's argument for two pointers per station."""
+walkthrough = """Start with the railway analogy and a drawn line of stations with an express above it. Run the demo and count the thirteen steps. Then draw the four levels. After that, trace the search for Marden with a finger and say out loud 'too far, change down' at each drop. Next, toss a real coin for a few stations to show how heights come about, then imagine it always landing tails. Close with the numbers at the end and the harder exercise's argument for two pointers per station."""
 
 [docs.explained]
 sentence = """A skip list is a sorted linked list with extra express levels, chosen by coin tosses, so a search rides the highest level as far as it can, then drops down, taking about log2(n) steps on average."""
@@ -236,7 +276,7 @@ requirements = [
   "`find`, `insert` and `remove` count steps and pointers; a duplicate kilometre is refused.",
   "The regular line finds Marden in 3 steps; the stopping line in 13.",
   "1,000 stations with seed 2026 average 9.7 steps per search, with 2,031 pointers.",
-  "The demo prints five acts whose numbers the tests assert.",
+  "The demo tells one connected story whose numbers the tests assert.",
 ]
 nongoals = ["Thread safety (the JDK's concurrent skip list adds that)", "Generic keys: whole-number kilometres keep the pictures simple"]
 
@@ -246,7 +286,7 @@ kind = "flow"
 title = "Skip List: the pieces"
 caption = "The skip list keeps a head on every level; each station node has one forward pointer per level it stands on; a coin decides heights."
 nodes = [
-  { id = "demo", label = "SkipListDemo", sub = "the five acts", col = 0, row = 0, colour = "client" },
+  { id = "demo", label = "SkipListDemo", sub = "one connected story", col = 0, row = 0, colour = "client" },
   { id = "list", label = "SkipList", sub = "head, levels, find, insert, remove", col = 1, row = 0, colour = "accent" },
   { id = "coin", label = "Coin", sub = "seeded xorshift: heads or tails", col = 1, row = 1, colour = "amber" },
   { id = "node", label = "Node", sub = "km, station, Node[] next", col = 2, row = 0, colour = "green" },
@@ -327,9 +367,9 @@ body = ["level: one lane of pointers", "height: how many levels a station stands
 narration = """A few words, before we start. [[slnc 400]] A level is one lane of pointers. [[slnc 300]] Level one calls everywhere; higher levels skip. [[slnc 400]] A station's height is how many levels it stands on. [[slnc 400]] The head is a dummy start, on every level. [[slnc 400]] And a coin toss decides how tall each new station is."""
 
 [[scene]]
-key = "acts"
-kind = "acts"
-title = "acts"
+key = "story"
+kind = "story"
+title = "story"
 narration = ""
 
 [[scene]]
@@ -358,4 +398,4 @@ key = "outro"
 kind = "outro"
 title = "Thanks for Watching"
 body = ["Full source, notes, pictures and an animated walkthrough", "are in the repository. Try the three exercises", "in docs/exercises.md."]
-narration = """That's the skip list. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] Ride the express as far as it goes, then change down, and let coins decide where the express stops. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Trace the search for Kelby on the regular line, and count the steps. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]] Thanks for watching."""
+narration = """That's the skip list. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] Ride the express as far as it goes, then change down, and let coins decide where the express stops. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Trace the search for Kelby on the regular line, and count the steps. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]]"""

@@ -11,16 +11,23 @@
 | Start | Topic | Time |
 | --- | --- | --- |
 | 0:00 | The everyday idea and the picture | 10 min |
-| 0:10 | Act 1: Recursion over Node<T>, with equals | 7 min |
-| 0:17 | Act 2: The same recursion, any type | 7 min |
-| 0:24 | Act 3: Insertion, recursively | 7 min |
-| 0:31 | Act 4: Deletion and reversal, recursively | 7 min |
-| 0:38 | Act 5: The limit of recursion | 7 min |
-| 0:45 | Try it yourself | 15 min |
+| 0:10 | A treasure hunt | 4 min |
+| 0:14 | Each clue points at the next | 4 min |
+| 0:18 | Walking along the list | 4 min |
+| 0:22 | A new first clue | 4 min |
+| 0:26 | A clue in between | 4 min |
+| 0:30 | Where is the barn? | 4 min |
+| 0:34 | A clue is taken away | 4 min |
+| 0:38 | The hunt in reverse | 4 min |
+| 0:42 | How deep the calls go | 4 min |
+| 0:46 | One list, any type | 4 min |
+| 0:50 | Fast at the front | 4 min |
+| 0:54 | Slow to search | 4 min |
+| 0:58 | Try it yourself | 10 min |
 
 ## Walkthrough
 
-Trace the recursive search for a new Clue on the board. Run the demo; in act two, stress that the recursion does not depend on T. In act four, trace deleteByKey returning node.next. Finish with the four-column table.
+Trace the recursive search for a new Clue on the board. Run the demo and stress that the recursion does not depend on T. Then trace deleteByKey returning node.next. Finish with the four-column table.
 
 ## Exercises
 

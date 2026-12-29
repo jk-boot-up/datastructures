@@ -59,9 +59,9 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <h2 id="the-situation">The situation</h2>
 <p>A railway line keeps sixteen stations in order of distance and answers "which station is at kilometre k?", while stations are added and removed.</p>
 <h2 id="the-obvious-approach-and-where-it-breaks">The obvious approach, and where it breaks</h2>
-<p>A sorted linked list inserts cheaply but can only be searched by walking: thirteen hops to reach Marden, and 500 on average for a line of a thousand. A sorted array can be halved but moves everything on every insert.</p>
+<p>A sorted linked list inserts cheaply but can only be searched by walking: thirteen steps to reach Marden, and 500 on average for a line of a thousand. A sorted array can be halved but moves everything on every insert.</p>
 <h2 id="what-this-project-must-show">What this project must show</h2>
-<ul><li>A <code>SkipList</code> built by hand: nodes with a key, a value and an array of forward arrows, and a head on every level.</li><li>Search that rides each level and drops down, counting hops: 3 for Marden against 13.</li><li>Insert and remove on every level a station stands on, counting arrows.</li><li>A hand-written, seeded <code>Coin</code> (no <code>java.util.Random</code>) so heights and counts are the same on every run.</li><li>The unlucky always-tails coin, and a 1,000-station line averaging 9.7 hops.</li></ul>
+<ul><li>A <code>SkipList</code> built by hand: nodes with a key, a value and an array of forward pointers, and a head on every level.</li><li>Search that rides each level and drops down, counting steps: 3 for Marden against 13.</li><li>Insert and remove on every level a station stands on, counting pointers.</li><li>A hand-written, seeded <code>Coin</code> (no <code>java.util.Random</code>) so heights and counts are the same on every run.</li><li>The unlucky always-tails coin, and a 1,000-station line averaging 9.7 steps.</li></ul>
 </main>
 <footer>Generated from <code>problem-statement.md</code>; edit the Markdown, not this file.</footer>
 </body>

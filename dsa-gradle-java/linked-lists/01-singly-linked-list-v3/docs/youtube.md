@@ -23,15 +23,15 @@ CHAPTERS
 00:00 Introduction
 00:43 The Everyday Idea
 01:08 The Words
-01:29 Act One — One class, any element type
+01:29 One class, any element type
 01:53 One class, any element type
-02:04 Act Two — Node<T>: data is a reference
+02:04 Node<T>: data is a reference
 02:26 Node<T>: data is a reference
-02:36 Act Three — Search and deletion with equals
+02:36 Search and deletion with equals
 03:02 Search and deletion with equals
-03:15 Act Four — Deleting at both ends
+03:15 Deleting at both ends
 03:39 Deleting at both ends
-03:46 Act Five — The same algorithm for every type
+03:46 The same algorithm for every type
 04:09 The same algorithm for every type
 04:17 Time and Space Complexity
 04:41 Compared With Related Structures
@@ -53,15 +53,15 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:43 The Everyday Idea
 01:08 The Words
-01:29 Act One — One class, any element type
+01:29 One class, any element type
 01:53 One class, any element type
-02:04 Act Two — Node<T>: data is a reference
+02:04 Node<T>: data is a reference
 02:26 Node<T>: data is a reference
-02:36 Act Three — Search and deletion with equals
+02:36 Search and deletion with equals
 03:02 Search and deletion with equals
-03:15 Act Four — Deleting at both ends
+03:15 Deleting at both ends
 03:39 Deleting at both ends
-03:46 Act Five — The same algorithm for every type
+03:46 The same algorithm for every type
 04:09 The same algorithm for every type
 04:17 Time and Space Complexity
 04:41 Compared With Related Structures

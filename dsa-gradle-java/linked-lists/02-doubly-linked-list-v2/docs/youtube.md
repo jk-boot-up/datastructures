@@ -23,15 +23,15 @@ CHAPTERS
 00:00 Introduction
 00:44 The Everyday Idea
 01:11 The Words
-01:30 Act One — The same recursion in both directions
+01:30 The same recursion in both directions
 01:58 The same recursion in both directions
-02:09 Act Two — Both ends need no recursion
+02:09 Both ends need no recursion
 02:29 Both ends need no recursion
-02:37 Act Three — Find recursively, link in O(1)
+02:37 Find recursively, link in O(1)
 03:04 Find recursively, link in O(1)
-03:11 Act Four — Reversal, recursively
+03:11 Reversal, recursively
 03:30 Reversal, recursively
-03:33 Act Five — The limit of recursion
+03:33 The limit of recursion
 03:51 The limit of recursion
 03:56 Time and Space Complexity
 04:24 Recursive or Loop?
@@ -53,15 +53,15 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:44 The Everyday Idea
 01:11 The Words
-01:30 Act One — The same recursion in both directions
+01:30 The same recursion in both directions
 01:58 The same recursion in both directions
-02:09 Act Two — Both ends need no recursion
+02:09 Both ends need no recursion
 02:29 Both ends need no recursion
-02:37 Act Three — Find recursively, link in O(1)
+02:37 Find recursively, link in O(1)
 03:04 Find recursively, link in O(1)
-03:11 Act Four — Reversal, recursively
+03:11 Reversal, recursively
 03:30 Reversal, recursively
-03:33 Act Five — The limit of recursion
+03:33 The limit of recursion
 03:51 The limit of recursion
 03:56 Time and Space Complexity
 04:24 Recursive or Loop?

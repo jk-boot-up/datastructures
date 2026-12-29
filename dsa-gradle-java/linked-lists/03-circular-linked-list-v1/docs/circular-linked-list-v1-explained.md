@@ -14,92 +14,111 @@ A circular linked list points its last node back to its first and keeps only las
 
 Picture friends sitting round a table playing a board game. When your turn ends, you pass the dice to your left. After the last person, the dice simply carry on to the first person again, because a circle has no last seat. A newcomer squeezes in between two players; someone who is out leaves their seat, and the person before them passes straight to the person after. Nobody ever has to say "we have reached the end, go back to the start".
 
-## The 5 acts
+## The story
 
-### Act 1: Players in a straight line
+### After the last player
 
-With the players in an ordinary list, Ann -> Ben -> Cat -> Dan -> null, taking turns works until Dan. Dan's next is `null`: the line has ended, and every round a special case must send the turn back to Ann. In six turns that special case is needed once; in a long game, once every round.
+![A straight list ends, but the game goes on](images/story-1-1.png)
 
-![A straight line: Dan's next is null](images/act-1-1.png)
-
-**A straight line: Dan's next is null** Here is the straight line. Dan's next pointer is null. The turn has nowhere to go.
+**A straight list ends, but the game goes on** Four friends play a card game: Ann, Ben, Cat and Dan. After Dan, it is Ann's turn again. A straight list ends at Dan, with a pointer to nothing. So at every turn the program must ask whether the list is at its end, and jump back to the start.
 
 What the demo printed:
 
 ```
-Ann -> Ben -> Cat -> Dan -> null
-6 turns: Ann, Ben, Cat, Dan, Ann, Ben; after Dan the line ends, and 1 special case sends it back to Ann
+Ann, Ben, Cat, Dan; and after Dan it is Ann's turn again
+a straight list ends at Dan: every turn needs a check for null, and a jump back to the start
 ```
 
-### Act 2: Join the ends: last.next is the first node
+### Joining the two ends
 
-In the circular list, Dan's next points back to Ann. The list keeps a single pointer, `last`, to Dan; the first node is `last.next`, Ann. So both ends are one step from one pointer, and building the table with `insertAtEnd` walks nowhere: 12 pointer changes for four players, and 0 steps. The display is a do-while from Ann round to Ann.
+![The last one points at the first](images/story-2-1.png)
 
-![A circle: Dan is last, and Dan's next is Ann](images/act-2-1.png)
-
-**A circle: Dan is last, and Dan's next is Ann** Here is the circle. Last points at Dan. Dan points back to Ann.
+**The last one points at the first** At a round table there is no end. So let the last node point back at the first. This is a circular linked list. There is no null in it anywhere. The list remembers the last node, because the first is just one step behind it. That way both ends are close at hand.
 
 What the demo printed:
 
 ```
-built with insertAtEnd: 0 steps, 12 pointer changes; the list keeps only last
-display(): Ann -> Ben -> Cat -> Dan -> (back to Ann)
-last = Dan, last.next = Ann: both ends are one step from one pointer
+a table for one points back at itself: Ann -> (back to Ann)
+Ann -> Ben -> Cat -> Dan -> (back to Ann)
 ```
 
-### Act 3: Turns, insertion and deletion
+### Taking turns
 
-Six turns take six steps, with no special case: after Dan comes Ann. `insertAtBeginning("Eve")` puts Eve between Dan and Ann: 2 pointer changes. `insertAtEnd("Fay")` does the same and then moves `last` on to Fay: 3 pointer changes, no walking. `insertAtPosition(3, "Gus")` walks 2 steps to Ben and links Gus in after Ben. `deleteAtBeginning` removes Eve by pointing `last` past Eve's node: 1 pointer. `deleteAtEnd` must find the node before Fay, walking 4 steps round from Ann to Dan, because a singly linked circle cannot step back. `deleteByKey("Cat")` goes round comparing: 4 comparisons, 1 pointer change.
+![Each turn moves one pointer](images/story-3-1.png)
 
-![insertAtEnd("Fay"): Fay goes in after Dan, then last moves on to Fay](images/act-3-1.png)
-
-**insertAtEnd("Fay"): Fay goes in after Dan, then last moves on to Fay** Here is the insertion at the end. Fay goes in between Dan and the first player. Then last moves on to Fay. No walking at all.
+**Each turn moves one pointer** Now a turn is only one step along the circle. Six turns are Ann, Ben, Cat, Dan, and then Ann and Ben again. Nothing special happens after Dan, and there is nothing to check.
 
 What the demo printed:
 
 ```
-6 turns: Ann, Ben, Cat, Dan, Ann, Ben; 6 steps, no special case
-insertAtBeginning("Eve"): 0 steps, 2 pointer changes
-insertAtEnd("Fay"): 0 steps, 3 pointer changes: insert at the beginning, then move last on
-insertAtPosition(3, "Gus"): 2 steps, 2 pointer changes
-deleteAtBeginning() removed Eve: 1 pointer change
-deleteAtEnd() removed Fay: 4 steps round to the node before last
-deleteByKey("Cat"): 4 comparisons, 1 pointer change
-Ann -> Ben -> Gus -> Dan -> (back to Ann)
+six turns: Ann, Ben, Cat, Dan, Ann, Ben: 1 step each, and nothing special happens after Dan
 ```
 
-### Act 4: Waiting for null
+### Eve joins
 
-Code written for a straight list waits for `null`, and a circular list has none: the loop went round the four players 250 times, 1,000 steps, until the demo stopped it. A circular traversal is a do-while: visit, move on, and stop when back at the first node. A list of one node is a circle of one, pointing to itself; when that node is deleted, `last` becomes `null` and the list is empty.
+![One more chair at the end of the round](images/story-4-1.png)
 
-![A list of one node: Zoe's next is Zoe](images/act-4-1.png)
-
-**A list of one node: Zoe's next is Zoe** Here is a circle of one. Zoe's node points to itself.
+**One more chair at the end of the round** Eve wants to play too, and will be the last of the round. Eve is placed between Dan, who was last, and Ann, who is first. Eve points at Ann, Dan points at Eve, and the list remembers Eve as its last node. That is three pointers, and nobody has to move.
 
 What the demo printed:
 
 ```
-a loop "while (current != null)" walked 1000 steps and never found null; it was stopped
-a circular traversal is a do-while that stops when it is back at the first node
-a list of one node: Zoe -> (back to Zoe); its next points to itself
-and when that player leaves: (empty), last is null
+insertAtEnd(Eve): 0 steps, 3 pointers set
 ```
 
-### Act 5: Counting out, and the bill
+### Fay joins, and Ann leaves
 
-In the counting-out game, the players count round the circle and every third one leaves: Cat, then Ann, then Eve, then Ben, and Dan wins. Each removal is one pointer change, `prev.next = gone.next`, and the counting simply carries on past the last player, because there is no end: 8 steps and 4 pointer changes for the whole game. The bill: with no end to stop at, every traversal needs a starting node to come back to, and deleting at the end still walks. `java.util` has no circular linked list; `ArrayDeque` goes round a circular array instead.
+![Eve points past Ann](images/story-5-1.png)
 
-![Every third player out; Dan is the winner](images/act-5-1.png)
-
-**Every third player out; Dan is the winner** Here is the circle as the game ends. Four players out, in grey. Dan, in green, is left.
+**Eve points past Ann** Fay sits down between Ben and Cat, and Ann has to go home. Eve sits before Ann, so Eve now points at Ben. The circle is closed again. Finding somebody means asking one player after another, one round at most.
 
 What the demo printed:
 
 ```
-counting out every third player: out: Cat, Ann, Eve, Ben; winner Dan
-8 steps and 4 pointer changes for the whole game
-the bill: no end to stop at, so every traversal needs a starting node to come back to
-already in Java: no circular linked list in java.util; ArrayDeque goes round a circular array instead
+Fay sits down at position 2, and Ann leaves: 1 pointer changed
+Ben -> Fay -> Cat -> Dan -> Eve -> (back to Ben)
+search(Dan) = 3: that many turns to wait, 4 comparisons
+search(Ann) = -1: one whole lap, 5 comparisons
+```
+
+### Every third one is out
+
+![The winner is Dan](images/story-6-1.png)
+
+**The winner is Dan** Here is an old counting game. Five players stand in a circle, and every third one is out, until a single one is left. With a circle this is very simple: go two steps on, take the next one out, and go on counting from there. Cat is out first, then Ann, Eve and Ben. Dan wins.
+
+What the demo printed:
+
+```
+five players, and every third one is out: Ann -> Ben -> Cat -> Dan -> Eve -> (back to Ann)
+out: Cat, Ann, Eve, Ben; winner Dan, after 8 steps round the table
+```
+
+### What is quick
+
+![O(1) for a turn](images/story-7-1.png)
+
+**O(1) for a turn** What does it cost? The next turn, a new player at either end, and taking the first one away are one step in every case: O of one. Only the last player is hard to take away. The whole circle must be walked to find the one before, which is O of n.
+
+What the demo printed:
+
+```
+next turn, insert at either end, delete at the beginning: 1 step in every case
+delete at the end: a whole lap to find the node before the last, O(n), every time
+```
+
+### What is slow
+
+![O(n) to search](images/story-8-1.png)
+
+**O(n) to search** Searching among one thousand players takes one step at best, five hundred on average, and a thousand at worst: O of n. The space is one pointer for each player. To sum up: when something goes round and round, let the data go round too. Computers use such circles to give each running program its turn.
+
+What the demo printed:
+
+```
+search, and delete by key, among 1,000: best 1, average 500.5, worst 1,000 comparisons
+space: one node and one pointer for each element, O(n)
+already in Java: nothing circular in java.util; games usually keep an index and use % size
 ```
 
 ## The operations in code
@@ -226,7 +245,7 @@ public String countOut(int k) {
 
 ## The operations, and what they cost
 
-| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |
 | --- | --- | --- | --- | --- |
 | Display / count | do-while from last.next until back at last.next | O(n) / O(n) / O(n) | O(1) | 4 steps for 4 players |
 | Next turn | current = current.next, always, with no special case | O(1) / O(1) / O(1) | O(1) | 6 turns in 6 steps |

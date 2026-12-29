@@ -214,67 +214,101 @@ Called as `copy_range(a, new_arr, 0, a->size - 1)`. Each call halves the range, 
 caption = "A recursive resize from 4 to 8: copy_from(0) waits for copy_from(1) ... down to the base case copy_from(4)"
 picture = { type = "stack", cells = ["copy_from(0): Blue Sky", "copy_from(1): Rain Dance", "copy_from(2): Night Drive", "copy_from(3): Sunrise", "copy_from(4): base case"], width = 280, marks = { "4" = "ok" }, top_label = "top" }
 
-# ---------------------------------------------------------------- act 1
-[[act]]
-title = "A recursive copy"
-summary = "The fifth song needs a resize to 8: copy_from(0) copies Blue Sky and calls copy_from(1), down to the base case copy_from(4); 4 copies at depth 4."
-detail = """With four songs the playlist is full, so appending "Paper Moon" first resizes it to eight places. The copy is recursive: `copy_from(0)` copies Blue Sky into the new array and calls `copy_from(1)`, which copies Rain Dance and calls `copy_from(2)`, and so on. `copy_from(4)` finds no elements left and returns: that is the base case. Then the four waiting calls return one by one, the new array replaces the old, and the song is written. Four copies, with four frames on the call stack at the deepest point."""
-speech = """First, a recursive copy. [[slnc 400]] The playlist is full, with four songs. [[slnc 300]] To append a fifth, it must resize to eight. [[slnc 500]] Copy zero copies Blue Sky, and calls copy one. [[slnc 300]] Copy one copies Rain Dance, and calls copy two. [[slnc 400]] And so on, until copy four finds nothing left. [[slnc 300]] That is the base case. [[slnc 400]] Four copies, four frames on the stack."""
-console = [["capacity 4, size 4: full", "muted"], ["copy_from(0): new_arr[0] = Blue Sky, then copy_from(1)", "muted"], ["  ... Rain Dance, Night Drive, Sunrise", "muted"], ["copy_from(4): no elements left   <- base case", "ok"], ["4 copies, one call each, depth 4, then 1 write; capacity 8", "amber"]]
-[[act.frame]]
-caption = "Four copy calls waiting on the stack, and the base case on top"
-say = """Here is the call stack at the deepest point. [[slnc 300]] Four copy calls, each waiting. [[slnc 300]] On top, copy four, the base case. [[slnc 400]] When it returns, the others return one by one."""
-picture = { type = "stack", cells = ["copy_from(0): Blue Sky", "copy_from(1): Rain Dance", "copy_from(2): Night Drive", "copy_from(3): Sunrise", "copy_from(4): base case"], width = 280, marks = { "4" = "ok" }, top_label = "top" }
+# -------------------------------------------------------------- the story
+# One connected story: each solution leads to the next problem. The same words and pictures as docs/animation.html.
 
-# ---------------------------------------------------------------- act 2
-[[act]]
-title = "Growing"
-summary = "The ninth song resizes to 16 with 8 copies at depth 8; 9 appends make 2 resizes and 12 copies; traversal is 9 calls deep."
-detail = """The next three songs fill the spare places with one write each. The ninth song finds the array full again, and the resize to 16 copies 8 songs, 8 frames deep. Nine appends, two resizes, twelve copies: exactly the same counts as the loop version, because recursion does not change the time. Traversing the nine songs recursively goes 9 calls deep."""
-speech = """Growing. [[slnc 400]] The next three songs cost one write each. [[slnc 400]] The ninth song finds the array full again. [[slnc 300]] The resize to sixteen copies eight songs, eight frames deep. [[slnc 500]] Nine appends, two resizes, twelve copies, exactly as with loops. [[slnc 400]] Recursion does not change the time. [[slnc 300]] It changes the stack."""
-console = [["append(\"Last Train\"): capacity 16, 8 copies at depth 8", "amber"], ["9 songs appended, 2 resizes, 12 copies in total", "ok"], ["traverse: [Blue Sky, ... Last Train], depth 9", "muted"]]
-[[act.frame]]
-caption = "After the second resize: 9 songs in 16 places"
-say = """Here is the playlist now. [[slnc 300]] Nine songs in sixteen places. [[slnc 400]] The second resize copied eight songs, with eight calls waiting at once."""
-picture = { type = "array", cells = ["Blue Sky", "Rain Dance", "Night Drive", "Sunrise", "Paper Moon", "Wild Honey", "Echoes", "Firefly", "Last Train", "", "", ""], size = 9, marks = { "8" = "new" }, note = "capacity 16 (first 12 shown), size 9" }
+[[story]]
+title = "How long should it be?"
+summary = "Too short, or far too long"
+detail = "A music player keeps a playlist in an array. But an array has a fixed length, and nobody knows how many songs will be added. With four places, the fifth song has nowhere to go. With ten thousand places, nearly all of them stay empty. We want an array that grows when it has to."
+console = [["a plain array of 4 songs is full after 4, and the fifth has nowhere to go", "muted"], ["room for 10,000 songs would nearly always be empty", "muted"]]
+[[story.frame]]
+caption = "Too short, or far too long"
+say = "A music player keeps a playlist in an array. But an array has a fixed length, and nobody knows how many songs will be added. With four places, the fifth song has nowhere to go. With ten thousand places, nearly all of them stay empty. We want an array that grows when it has to."
+picture = { type = "array", cells = ["Sunrise", "Rainfall", "Midnight", "Harbour", "Lanterns?"], size = 5, marks = { "4" = "bad" }, pointers = [[4, "no room"]] }
 
-# ---------------------------------------------------------------- act 3
-[[act]]
-title = "The middle, recursively"
-summary = "insert_at(0, \"Intro\") shifts 9 songs at depth 9; delete_at(5) shifts 4 at depth 4; linear_search(\"Firefly\") finds index 7 at depth 8."
-detail = """Inserting "Intro" at the front calls `shift_right` from the last song down to index 0: 9 shifts, 9 frames. Deleting index 5, "Paper Moon", calls `shift_left` from index 5: 4 shifts, 4 frames, and the freed place is cleared. A recursive linear search for "Firefly" asks `equals` at indexes 0 to 7 and finds it at index 7: 8 comparisons, 8 frames. In every case the depth equals the number of elements visited."""
-speech = """Now the middle. [[slnc 400]] Inserting an intro at the front shifts all nine songs, nine calls deep. [[slnc 400]] Deleting index five shifts four songs, four calls deep. [[slnc 400]] And searching for Firefly finds it at index seven, eight calls deep. [[slnc 500]] Each time, the depth is the number of elements visited."""
-console = [["insert_at(0, \"Intro\"): 9 shifts, depth 9", "amber"], ["delete_at(5) removed \"Paper Moon\": 4 shifts, depth 4", "amber"], ["linear_search(\"Firefly\") = index 7: 8 comparisons, depth 8", "ok"]]
-[[act.frame]]
-caption = "insert_at(0, \"Intro\"): shift_right moved all 9 songs, one call each"
-say = """Here is the insertion. [[slnc 300]] Intro, in purple, at index zero. [[slnc 300]] The nine songs after it, in amber, each moved by one call of shift right."""
-picture = { type = "array", cells = ["Intro", "Blue Sky", "Rain Dance", "Night Drive", "Sunrise", "Paper Moon", "Wild Honey", "Echoes", "Firefly", "Last Train"], marks = { "0" = "new", "1" = "hi", "2" = "hi", "3" = "hi", "4" = "hi", "5" = "hi", "6" = "hi", "7" = "hi", "8" = "hi", "9" = "hi" } }
+[[story]]
+title = "Size and capacity"
+summary = "Four songs, and the array is full"
+detail = "A dynamic array has a plain array inside, and remembers two numbers. The size is how many songs there are. The capacity is how many would fit. The new playlist has a capacity of four. The first four songs go straight into the next free place, one step for each."
+console = [["a new playlist: size 0, capacity 4", "muted"], ["four songs: [Sunrise, Rainfall, Midnight, Harbour]", "muted"], ["size 4, capacity 4: full", "muted"]]
+[[story.frame]]
+caption = "Four songs, and the array is full"
+say = "A dynamic array has a plain array inside, and remembers two numbers. The size is how many songs there are. The capacity is how many would fit. The new playlist has a capacity of four. The first four songs go straight into the next free place, one step for each."
+picture = { type = "array", cells = ["Sunrise", "Rainfall", "Midnight", "Harbour"], size = 4, marks = { "3" = "new" }, pointers = [[3, "size 4, capacity 4"]] }
 
-# ---------------------------------------------------------------- act 4
-[[act]]
-title = "Shrinking, recursively"
-summary = "shrink_to_fit copies 9 songs at depth 9 into exactly 9 places; deleting 17 songs down to 8 halves 32 places to 16 with 8 copies at depth 8."
-detail = """With 9 songs in 16 places, `shrink_to_fit` resizes to exactly 9 places: a recursive copy of 9 songs, 9 frames deep. Shrinking also happens by itself: an array of 17 songs has 32 places, and deleting from the end down to 8 songs, a quarter of 32, halves the capacity to 16 with a recursive copy of 8 songs."""
-speech = """Shrinking uses the same recursive copy. [[slnc 400]] Shrink to fit copies nine songs into exactly nine places, nine calls deep. [[slnc 500]] And when deletions leave only a quarter of the places in use, the array halves itself. [[slnc 300]] From thirty two places to sixteen, copying eight songs, eight calls deep."""
-console = [["capacity 16, size 9", "muted"], ["shrink_to_fit(): capacity 9, 9 copies at depth 9", "ok"], ["17 songs in 32 places, delete_at_end down to 8: capacity 16 (a resize copying 8 songs, depth 8)", "ok"]]
-[[act.frame]]
-caption = "shrink_to_fit: 16 places become 9, copied recursively"
-say = """Here is the shrink. [[slnc 300]] The old array had sixteen places. [[slnc 300]] The new one has exactly nine, and every song was copied by its own call."""
-picture = { type = "group", items = [ { type = "array", cells = ["Intro", "Blue Sky", "Rain Dance", "Night Drive", "Sunrise", "Wild Honey", "Echoes", "Firefly", "Last Train", "", ""], size = 9, title = "old: 16 places (11 shown)" }, { type = "array", cells = ["Intro", "Blue Sky", "Rain Dance", "Night Drive", "Sunrise", "Wild Honey", "Echoes", "Firefly", "Last Train"], marks = { "0" = "new", "1" = "new", "2" = "new", "3" = "new", "4" = "new", "5" = "new", "6" = "new", "7" = "new", "8" = "new" }, title = "new: 9 places" } ], gap = 40 }
+[[story]]
+title = "Twice the room"
+summary = "Four songs copied, one written"
+detail = "Now comes the fifth song, and there is no room. So a new array is made, twice as long, with eight places. The four songs are copied over one by one, the fifth is written behind them, and the old array is given back. That was five steps instead of one."
+console = [["appending Lanterns: a new array of 8, 4 songs copied, 1 written", "muted"]]
+[[story.frame]]
+caption = "Four songs copied, one written"
+say = "Now comes the fifth song, and there is no room. So a new array is made, twice as long, with eight places. The four songs are copied over one by one, the fifth is written behind them, and the old array is given back. That was five steps instead of one."
+picture = { type = "group", items = [{ type = "array", cells = ["Sunrise", "Rainfall", "Midnight", "Harbour"], size = 4, marks = { "0" = "dim", "1" = "dim", "2" = "dim", "3" = "dim" }, pointers = [], title = "the old array: 4 places" }, { type = "array", cells = ["Sunrise", "Rainfall", "Midnight", "Harbour", "Lanterns", "", "", ""], size = 5, marks = { "4" = "new", "0" = "hi", "1" = "hi", "2" = "hi", "3" = "hi" }, pointers = [], title = "the new array: 8 places" }], vertical = true }
 
-# ---------------------------------------------------------------- act 5
-[[act]]
-title = "The limit of recursion"
-summary = "Appending 1,000,000 songs overflows the call stack inside a resize, long before the end; the child process running it is stopped by SIGSEGV; the loop version finishes."
-detail = """Appending a million songs works until a resize has to copy more elements than the call stack has room for frames. Then the recursive copy overflows the call stack, from inside an `append`, and the operating system stops the program with `SIGSEGV`; C cannot catch that, so the demo runs the appends in a child process and reports how it ended. This happens an operation that looks O(1) to its caller. The `dynamic-array-v1` project copies with a loop in O(1) extra space and finishes. This is the lesson of the project: recursion is fine when the depth is small, but a linear recursion hidden inside a routine operation becomes a crash as soon as the data grows."""
-speech = """And the limit. [[slnc 400]] We try to append a million songs. [[slnc 400]] Long before the end, a resize has to copy more songs than the call stack has room for. [[slnc 400]] The operating system stops the program, from inside an ordinary append. [[slnc 300]] So the demo ran it in a separate child process. [[slnc 500]] The loop version finishes. [[slnc 400]] Recursion is fine when the depth is small, and dangerous when it grows with the data."""
-console = [["1,000,000 appends: the child process was killed by SIGSEGV inside a resize, long before the end", "bad"], ["a recursive copy needs one frame per element, so a large resize overflows the call stack", "amber"], ["the dynamic-array-v1 project copies with a loop, in O(1) extra space, and finishes", "muted"]]
-[[act.frame]]
-caption = "A large resize needs one frame per element: the call stack runs out"
-say = """Here is the problem. [[slnc 300]] One copy call per element, all waiting. [[slnc 400]] For a big resize, that is more frames than the call stack can hold."""
-picture = { type = "stack", cells = ["append(...)", "resize(...)", "copy_from(0)", "copy_from(1)", "...", "SIGSEGV"], width = 260, marks = { "5" = "bad" }, top_label = "overflow" }
+[[story]]
+title = "Why twice as long?"
+summary = "Room for two more"
+detail = "The next song is easy again: there is room, and nothing is copied. Why twice as long, and not just one place longer? With one more place, every single song would mean copying the whole list again. By doubling, each copy buys as many free places as there were songs. The longer the list, the rarer the copying."
+console = [["appending Fireflies: capacity still 8, so nothing is copied", "muted"]]
+[[story.frame]]
+caption = "Room for two more"
+say = "The next song is easy again: there is room, and nothing is copied. Why twice as long, and not just one place longer? With one more place, every single song would mean copying the whole list again. By doubling, each copy buys as many free places as there were songs. The longer the list, the rarer the copying."
+picture = { type = "array", cells = ["Sunrise", "Rainfall", "Midnight", "Harbour", "Lanterns", "Fireflies", "", ""], size = 6, marks = { "5" = "new" }, pointers = [[5, "one step"]] }
+
+[[story]]
+title = "Moving a song to the front"
+summary = "Five songs move to make room"
+detail = "Everything else works as in any array. To find Harbour, we look at one song after another, four in all. To move it to the front, it is taken out, and two songs close the gap. Then five songs make room at the front. Reading a song by its number is still one single step."
+console = [["linear_search for Harbour: index 3, 4 comparisons", "muted"], ["delete_at 3: 2 shifts left", "muted"], ["insert_at 0: 5 shifts right", "muted"], ["[Harbour, Sunrise, Rainfall, Midnight, Lanterns, Fireflies]", "muted"]]
+[[story.frame]]
+caption = "Five songs move to make room"
+say = "Everything else works as in any array. To find Harbour, we look at one song after another, four in all. To move it to the front, it is taken out, and two songs close the gap. Then five songs make room at the front. Reading a song by its number is still one single step."
+picture = { type = "array", cells = ["Harbour", "Sunrise", "Rainfall", "Midnight", "Lanterns", "Fireflies", "", ""], size = 6, marks = { "0" = "new", "1" = "hi", "2" = "hi", "3" = "hi", "4" = "hi", "5" = "hi" }, pointers = [[0, "Harbour"]] }
+
+[[story]]
+title = "Giving room back"
+summary = "A quarter full: half as long"
+detail = "When songs are taken off, the array should not stay long for ever. When only a quarter of it is used, it is made half as long. Why not already at one half? Because then one song more and one song less could mean copying every time. And from an empty playlist, nothing can be taken: the program says so."
+console = [["down to 2 songs in 8 places: only a quarter full, so the array halves to 4", "muted"], ["delete_at_end on an empty playlist: underflow", "muted"]]
+[[story.frame]]
+caption = "A quarter full: half as long"
+say = "When songs are taken off, the array should not stay long for ever. When only a quarter of it is used, it is made half as long. Why not already at one half? Because then one song more and one song less could mean copying every time. And from an empty playlist, nothing can be taken: the program says so."
+picture = { type = "group", items = [{ type = "array", cells = ["Harbour", "Sunrise", "", "", "", "", "", ""], size = 2, marks = {  }, pointers = [], title = "2 songs in 8 places: a quarter" }, { type = "array", cells = ["Harbour", "Sunrise", "", ""], size = 2, marks = { "0" = "ok", "1" = "ok" }, pointers = [], title = "now 4 places" }], vertical = true }
+
+[[story]]
+title = "One call for each song"
+summary = "One waiting call for each song"
+detail = "Here the copying is written without a loop: copy one song, and then let the function call itself for the rest. For a playlist that is fine. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. A loop needs only one variable, so long lists are copied with loops."
+console = [["copying one song per call works for a playlist; for 1,000,000 songs the call stack overflowed and the operating system stopped the process", "muted"], ["each waiting call keeps a frame, so copying n songs needs O(n) of call stack; a loop needs none", "muted"]]
+[[story.frame]]
+caption = "One waiting call for each song"
+say = "Here the copying is written without a loop: copy one song, and then let the function call itself for the rest. For a playlist that is fine. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. A loop needs only one variable, so long lists are copied with loops."
+picture = { type = "stack", width = 378, cells = ["copy song 0, then the rest", "copy song 1, then the rest", "copy song 2, then the rest", "copy song 3"], top_label = "now", marks = { "3" = "hi" } }
+
+[[story]]
+title = "Adding a song"
+summary = "O(1), spread over many songs"
+detail = "What does it cost to add a song? The demo adds one thousand and twenty five. Nearly always it is one step. At worst it is one thousand and twenty five, when everything is copied. But that is so rare that the average is only three steps. So adding at the end is called O of one, amortised: a single one may be slow, but spread over all of them, each one is cheap."
+console = [["append, 1,025 times: best 1, average 3.0, worst 1025 copies and writes", "muted"], ["the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised", "muted"]]
+[[story.frame]]
+caption = "O(1), spread over many songs"
+say = "What does it cost to add a song? The demo adds one thousand and twenty five. Nearly always it is one step. At worst it is one thousand and twenty five, when everything is copied. But that is so rare that the average is only three steps. So adding at the end is called O of one, amortised: a single one may be slow, but spread over all of them, each one is cheap."
+picture = { type = "array", index = false, cells = ["best 1", "average 3.0", "worst 1,025"], marks = { "0" = "ok", "1" = "hi", "2" = "bad" }, title = "steps to add one song" }
+
+[[story]]
+title = "Searching, and space"
+summary = "Space O(n), at most about twice the songs"
+detail = "Searching looks at one song at best, at half of them on average, and at all of them at worst: O of n. Adding or taking out at the front moves every song, and at the end none. For space, the array may have twice as many places as songs, just after it has grown. The copying function also needs one waiting call for each song. To sum up: a dynamic array is an ordinary array that moves to a longer one before it is too late. Every programming language has one, and it is the list that you will use most."
+console = [["search: best 1, average 513.0, worst 1025 comparisons", "muted"], ["insert or delete at the beginning: every song shifts, O(n); at the end: none", "muted"], ["space: O(n), with 1025 songs in 2048 places just after doubling: the most waste there is while growing", "muted"], ["already in C: only the parts; malloc and realloc make room, and the rest is written by hand", "muted"]]
+[[story.frame]]
+caption = "Space O(n), at most about twice the songs"
+say = "Searching looks at one song at best, at half of them on average, and at all of them at worst: O of n. Adding or taking out at the front moves every song, and at the end none. For space, the array may have twice as many places as songs, just after it has grown. The copying function also needs one waiting call for each song. To sum up: a dynamic array is an ordinary array that moves to a longer one before it is too late. Every programming language has one, and it is the list that you will use most."
+picture = { type = "array", index = false, cells = ["best 1", "average 513", "worst 1,025"], marks = { "0" = "ok", "1" = "hi", "2" = "bad" }, title = "songs looked at, among 1,025" }
 
 [animation]
+made_by = "tools/animkit"
 subtitle = "A playlist that grows, with every loop written as a recursion: a recursive resize, shifts and search, recursive shrinking, and a stack overflow inside an ordinary append."
 
 [docs.problem]
@@ -298,7 +332,7 @@ objectives = [
   "Explain why the time is unchanged but the extra space becomes O(n).",
   "Explain why an append can overflow the stack.",
 ]
-walkthrough = """Start with the moving-helpers analogy. Put the loop `for (i = 0; i < size; i++) new_arr[i] = arr[i];` beside `copy_from(i)` and match the parts. Run the demo; in act one, draw the stack of copy calls. In act two, point out that the counts equal the loop version's. In act five, show the stack overflow and ask where the recursion was hidden."""
+walkthrough = """Start with the moving-helpers analogy. Put the loop `for (i = 0; i < size; i++) new_arr[i] = arr[i];` beside `copy_from(i)` and match the parts. Run the demo and draw the stack of copy calls. Then point out that the counts equal the loop version's. After that, show the stack overflow and ask where the recursion was hidden."""
 
 [docs.explained]
 sentence = """The recursive dynamic array grows and shrinks like any dynamic array, but copies, shifts, traverses and searches by calling itself on the rest, so each operation keeps its time and gains O(n) stack, and a large resize overflows."""
@@ -315,7 +349,7 @@ requirements = [
   "Doubling when full, halving when a quarter full, shrink_to_fit; every copy recursive.",
   "Recursive traverse, shift_right, shift_left and linear_search; get and update O(1).",
   "Pure textbook code with nothing added for measuring; a real stack overflow demonstrated in a child process.",
-  "The demo prints five acts whose numbers the tests assert.",
+  "The demo tells one connected story whose numbers the tests assert.",
 ]
 nongoals = ["The loop version (dynamic-array-v1)", "Generic element types (dynamic-array-v4)"]
 
@@ -399,9 +433,9 @@ body = ["size, capacity: in use, and available", "resize: a new array, every ele
 narration = """The words. [[slnc 400]] The size is how many elements are in use, and the capacity is how many places there are. [[slnc 400]] A resize makes a new array, and copies every element. [[slnc 400]] The base case is when nothing is left to copy. [[slnc 400]] And the recursion depth is the number of frames at once. [[slnc 500]] A recursive resize of n elements needs n frames."""
 
 [[scene]]
-key = "acts"
-kind = "acts"
-title = "acts"
+key = "story"
+kind = "story"
+title = "story"
 narration = ""
 
 [[scene]]
@@ -430,4 +464,4 @@ key = "outro"
 kind = "outro"
 title = "Thanks for Watching"
 body = ["Full source, notes, pictures and an animated walkthrough", "are in the repository. Try the three exercises", "in docs/exercises.md."]
-narration = """That's the dynamic array, written recursively. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] A loop becomes a recursion by turning its condition into a base case, and its step into a call, but every waiting call costs a frame. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Write a recursive copy that halves the range, and see its depth drop to log n. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]] Thanks for watching."""
+narration = """That's the dynamic array, written recursively. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] A loop becomes a recursion by turning its condition into a base case, and its step into a call, but every waiting call costs a frame. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Write a recursive copy that halves the range, and see its depth drop to log n. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]]"""

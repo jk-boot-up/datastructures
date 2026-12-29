@@ -39,7 +39,7 @@ public final class Main {
         demoOtherOperations();
     }
 
-    /** Demo 1: the list holding {@code String} values. */
+    /** The list holding {@code String} values. */
     private static void demoStrings() {
         banner("1. Reversing a list of Strings");
 
@@ -51,7 +51,7 @@ public final class Main {
         System.out.println("first = " + letters.first() + ", last = " + letters.last());
     }
 
-    /** Demo 2: the SAME class holding {@code Integer} values -- that is generics. */
+    /** The SAME class holding {@code Integer} values -- that is generics. */
     private static void demoIntegers() {
         banner("2. The same class, now holding Integers");
 
@@ -66,7 +66,7 @@ public final class Main {
         System.out.println("numbers.get(0) + 5 = " + (head + 5));
     }
 
-    /** Demo 3: any type at all works, including your own. */
+    /** Any type at all works, including your own. */
     private static void demoCustomType() {
         banner("3. A list of your own type (a Lombok bean)");
 
@@ -92,7 +92,7 @@ public final class Main {
     }
 
     /**
-     * Demo 4: the three-pointer reversal printed one step at a time.
+     * The three-pointer reversal printed one step at a time.
      *
      * <p>This mirrors, line for line, the loop inside
      * {@link SinglyLinkedList#reverse()}. It is written out here with raw
@@ -130,7 +130,7 @@ public final class Main {
                 + ", new tail = " + describe(a));
     }
 
-    /** Demo 5: the other list operations, with their costs. */
+    /** The other list operations, with their costs. */
     private static void demoOtherOperations() {
         banner("5. The other operations");
 
@@ -189,7 +189,7 @@ public final class Main {
     }
 
     /**
-     * A tiny domain type used by demo 3 to prove the list really is generic.
+     * A tiny domain type used by {@code demoCustomType} to prove the list really is generic.
      *
      * <p>This one is written with <b>Lombok</b>. The three annotations below
      * replace roughly forty lines you would otherwise type by hand:</p>

@@ -33,27 +33,31 @@ A playlist of songs, a list of titles and a list of play counts should not need 
 | **comparison function** | `int compare(const void *a, const void *b)`: zero when the two elements are equal. |
 | **amortised O(1)** | The average cost of an append, counting the rare resize: about one copy per append. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts; `make test` checks that it still prints exactly `tests/expected-output.txt`:
+Run the demo and it follows the example from start to finish; `make test` checks that it still prints exactly `tests/expected-output.txt`:
 
 ```bash
 make run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. One array type, any element type | The same code holds char * titles, int play counts and Song structs, with element sizes of 8, 4 and 20 bytes. |
-| 2. Full? Double it, copying bytes | Appending Paper Moon to a full block of 4 songs makes a block of 8 and copies 4 songs, 80 bytes; 9 songs end at capacity 16. |
-| 3. The middle, and comparison functions | insert_at(0, Intro) shifts 9 songs; delete_at(5) shifts 4; compare_song finds Echoes (3:21) at index 6 after 7 comparisons, but not Echoes (3:20). |
-| 4. Deleting, and giving memory back | 16 places, 9 in use; delete_at_end copies the last song out to the caller; shrink_to_fit copies 8 songs into exactly 8 places. |
-| 5. The bill | 1,000 appends copy 1,020 elements, about one each; deleting down to 256 of 1,024 halves the capacity; the costs equal the char * version's. |
+| How long should it be? | Too short, or far too long |
+| Size and capacity | Four songs, and the array is full |
+| Twice the room | Four songs copied, one written |
+| Why twice as long? | Room for two more |
+| Moving a song to the front | Five songs move to make room |
+| Giving room back | A quarter full: half as long |
+| Songs, numbers, anything | Written once, used for any type |
+| Adding a song | O(1), spread over many songs |
+| Searching, and space | Space O(n), at most about twice the songs |
 
-Each act is drawn step by step in [the explained walkthrough](docs/dynamic-array-v3-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/dynamic-array-v3-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what that costs in the worked example, as the demo prints it.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what that costs in the worked example.
 
 | Operation | What it does | Time: best / average / worst | Extra space | In the example |
 | --- | --- | --- | --- | --- |
@@ -144,7 +148,9 @@ The generic dynamic array against its neighbours (n elements):
 
 ```
 src/
-├── demo.c                   Tells the story of the generic dynamic array in five acts
+├── costs.c                  Sums up costs the demo has measured
+├── costs.h                  Sums up costs the demo has measured
+├── demo.c                   Follows a music playlist from its first song to a long one: it grows, is searched, reordered and shortened
 ├── elements.c               Comparison and print functions: the only code that knows what the elements really are
 ├── elements.h               The element types of the demo, and the comparison and print functions for each
 ├── generic_dynamic_array.c  The generic dynamic array's operations: the dynamic array's, moving elem_size bytes at a time
@@ -212,7 +218,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Dynamic Array (Generic), explained](docs/dynamic-array-v3-explained.md) | every act, picture by picture |
+| [Dynamic Array (Generic), explained](docs/dynamic-array-v3-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |

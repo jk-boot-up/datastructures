@@ -63,52 +63,75 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p><em>sum(0) waits for sum(1), which waits for sum(2) ... down to the base case sum(7) = 0</em></p>
 <h2 id="the-everyday-idea">The everyday idea</h2>
 <p>Picture a queue of seven people, and you want the total of the money in their pockets. You ask the first person. They do not count everyone; they ask the person behind them "what is the total from you to the end?", and wait. That person asks the next, and waits too. The last person has nobody behind, so they answer straight away with their own amount: that is the base case. Then the answers travel back up the queue, each person adding their own amount before passing it on. While the question travels down, everyone is standing there waiting: seven people waiting is seven frames on the call stack.</p>
-<h2 id="the-5-acts">The 5 acts</h2>
-<h3 id="act-1-thinking-recursively">Act 1: Thinking recursively</h3>
-<p>The sum of the week can be defined in terms of a smaller sum: the sum from index i is <code>arr[i]</code> plus the sum from index i + 1. That definition needs a place to stop, the <strong>base case</strong>: when i reaches n there are no elements left, and their sum is 0. The demo prints each call as it happens: <code>sum(0) = 21 + sum(1)</code>, <code>sum(1) = 23 + sum(2)</code>, and so on until <code>sum(7) = 0</code>. Only then can the additions happen, from the bottom back up: 20 + 0, 22 + 20, and so on, to 154.</p>
-<p><img alt="Going down: each call handles one element and asks for the sum of the rest" src="images/act-1-1.png"></p>
-<p><strong>Going down: each call handles one element and asks for the sum of the rest</strong> Here are the calls going down. Sum of zero is twenty one, plus sum of one. But it cannot add yet. It must wait for sum of one. Sum of one waits for sum of two, and so on.</p>
-<p><img alt="The base case: sum(7) = 0, because no elements are left" src="images/act-1-2.png"></p>
-<p><strong>The base case: sum(7) = 0, because no elements are left</strong> At index seven there are no elements left. So sum of seven returns zero, without another call. That is the base case, and it is what stops the recursion. Now the answers travel back up, and each call adds its own element.</p>
+<h2 id="the-story">The story</h2>
+<h3 id="a-week-in-one-array">A week in one array</h3>
+<p><img alt="Seven readings, ten places" src="images/story-1-1.png"></p>
+<p><strong>Seven readings, ten places</strong> An array keeps many values side by side, in one block of memory. This one holds a week of temperatures, from Monday to Sunday. It has ten places, and seven are in use. Any of them can be reached in a single step, because the computer calculates where it is.</p>
 <p>What the demo printed:</p>
-<pre><code>sum(0) = 21 + sum(1)
-  sum(1) = 23 + sum(2) ... sum(6) = 20 + sum(7)
-    sum(7) = 0   &lt;- base case: no elements left
-sum() = 154, with 7 calls waiting on the stack at once, one per element</code></pre>
-<h3 id="act-2-the-call-stack">Act 2: The call stack</h3>
-<p>Every call that has not returned keeps a <strong>stack frame</strong>: its own <code>i</code> and its own place in the code. Traversal visits <code>arr[i]</code> and calls itself for i + 1, so when it reaches the end, 7 frames are on the stack: the <strong>recursion depth</strong> is 7, one frame per element. That is the memory cost of recursion: O(n) extra space, where the loop used O(1). <code>find_max</code> shows the other direction of work: its base case is the last element, which is its own maximum, and each call compares its element with the maximum of the rest <strong>as the calls return</strong>. It finds 25 C at index 3, with 6 comparisons at depth 6.</p>
-<p><img alt="Seven frames on the call stack, the newest on top" src="images/act-2-1.png"></p>
-<p><strong>Seven frames on the call stack, the newest on top</strong> Here is the call stack. The first call is at the bottom. Each new call is pushed on top. Seven calls, seven frames. When the top one returns, it is popped, and the one below continues.</p>
+<pre><code>[21, 23, 19, 25, 24, 22, 20]
+sum(from Monday) = 21 + sum(from Tuesday), and so on until no days are left: 0
+sum() = 154, with 8 calls waiting on the call stack at the deepest point</code></pre>
+<h3 id="the-total-one-day-at-a-time">The total, one day at a time</h3>
+<p><img alt="Seven days, seven calls that wait" src="images/story-2-1.png"></p>
+<p><strong>Seven days, seven calls that wait</strong> How can we add up the week without a loop? The total from Monday is Monday's temperature, plus the total from Tuesday. The total from Tuesday is Tuesday's temperature, plus the total from Wednesday. The function calls itself for a shorter and shorter week, until no days are left. This is called recursion. Each call waits for the answer of the next one.</p>
 <p>What the demo printed:</p>
-<pre><code>traverse: [21, 23, 19, 25, 24, 22, 20]
-call-stack depth 7: one frame per element, each waiting for the rest
-find_max = index 3 (25 C): depth 6, 6 comparisons on the way back up</code></pre>
-<h3 id="act-3-searching-recursively">Act 3: Searching recursively</h3>
-<p>Linear search written recursively: if the element at i is the key, return i; otherwise search from i + 1; if i reaches n, return -1. Finding 24 at index 4 takes 5 comparisons and 5 frames. Binary search is naturally recursive: compare with the middle element, then search only the half that can hold the key; an empty range, <code>low &gt; high</code>, is the base case. On the sorted week [19, 20, 21, 23, 24, 25, 26] it compares with 23, then 25, then 24: 3 comparisons, 3 frames. Binary search's depth is its number of comparisons, about log2(n).</p>
-<p><img alt="Recursive binary search for 24: search(0..6) at 23, search(4..6) at 25, search(4..4) finds it" src="images/act-3-1.png"></p>
-<p><strong>Recursive binary search for 24: search(0..6) at 23, search(4..6) at 25, search(4..4) finds it</strong> Binary search for twenty four. The first call looks at the middle, twenty three. Too small, so it calls itself on the right half. The second call looks at twenty five. Too big, so it calls itself on the left part. The third call finds twenty four. Three calls deep.</p>
+<pre><code>sum() = 154, with 8 calls waiting on the call stack at the deepest point</code></pre>
+<h3 id="the-hottest-day">The hottest day</h3>
+<p><img alt="Six comparisons for seven days" src="images/story-3-1.png"></p>
+<p><strong>Six comparisons for seven days</strong> Which day was the hottest? Nobody knows in advance, so every reading is looked at once, and the hottest so far is remembered. That takes six comparisons for seven days, and the answer is Thursday.</p>
 <p>What the demo printed:</p>
-<pre><code>linear_search(24) = index 4: 5 comparisons, one call each, depth 5
-binary_search(24) = index 4: at most 3 calls deep, one comparison each</code></pre>
-<h3 id="act-4-insertion-deletion-and-reversal-recursively">Act 4: Insertion, deletion and reversal, recursively</h3>
-<p>Shifting can be recursive too. <code>insert_at(2, 18)</code> calls <code>shift_right(6, 2)</code>, which moves <code>arr[6]</code> one place right and calls <code>shift_right(5, 2)</code>, and so on down to index 2; the base case is an index below the insertion position. Starting from the end keeps every element safe from being overwritten: 5 shifts at depth 5, and 18 is stored at index 2. <code>delete_at(0)</code> calls <code>shift_left(0)</code>, moving each later element one place left: 7 shifts at depth 7. <code>reverse</code> swaps the two ends and calls itself on the part between them; with 7 elements it swaps 3 pairs, 3 frames deep, and the middle element stays where it is.</p>
-<p><img alt="insert_at(2, 18): shift_right moved indexes 6 down to 2, one call each" src="images/act-4-1.png"></p>
-<p><strong>insert_at(2, 18): shift_right moved indexes 6 down to 2, one call each</strong> Here is the array after the insertion. Eighteen, in purple, is at index two. The five elements after it, in amber, were each moved by one call of shift right. Five calls, five frames.</p>
-<p><img alt="reverse: swap the ends, then reverse the middle; the centre element stays" src="images/act-4-2.png"></p>
-<p><strong>reverse: swap the ends, then reverse the middle; the centre element stays</strong> Here is reverse. The first call swaps the two ends. The second call swaps the next pair in. The third call swaps the pair next to the middle. The middle element has nothing to swap with. That is the base case.</p>
+<pre><code>find_max: index 3, 25 C, after 6 comparisons</code></pre>
+<h3 id="one-after-another">One after another</h3>
+<p><img alt="Linear search: five comparisons" src="images/story-4-1.png"></p>
+<p><strong>Linear search: five comparisons</strong> Now we look for a day with twenty four degrees. In a week that is in no special order, there is only one way: look at Monday, then Tuesday, and go on until it is found. Here it takes five comparisons. This is called linear search.</p>
 <p>What the demo printed:</p>
-<pre><code>insert_at(2, 18): 5 shifts, one call each, depth 5; [21, 23, 18, 19, 25, 24, 22, 20]
-delete_at(0): 7 shifts, depth 7; [23, 18, 19, 25, 24, 22, 20]
-reverse: 3 swaps, depth 3; [20, 22, 24, 25, 19, 18, 23]</code></pre>
-<h3 id="act-5-the-limit-of-recursion">Act 5: The limit of recursion</h3>
-<p>The depth decides whether recursion is safe. On a sorted array of a million elements, recursive binary search needs 20 comparisons and 20 frames, because each call halves the range: O(log n) depth is always safe. Recursive linear search on the same array needs one frame per element, a million frames, and the call stack runs out first: the operating system stops the program with the signal <code>SIGSEGV</code>. C cannot catch that, so the demo runs this search in a child process (made with <code>fork</code>) and reports how the child ended, while the demo itself carries on. The loop in the <code>static-array-v1</code> project searches the million with O(1) extra space and finishes. The rule: recurse when the depth is logarithmic; loop over long linear passes.</p>
-<p><img alt="Depth 20 against depth 1,000,000: the call stack holds the first, not the second" src="images/act-5-1.png"></p>
-<p><strong>Depth 20 against depth 1,000,000: the call stack holds the first, not the second</strong> Here are the two depths side by side. Binary search, twenty frames. Linear search, a million frames, far more than the call stack can hold. The work is similar in style. The depth is what matters.</p>
+<pre><code>linear search: index 4 after 5 comparisons</code></pre>
+<h3 id="half-of-it-at-a-time">Half of it at a time</h3>
+<p><img alt="Binary search: two comparisons" src="images/story-5-1.png"></p>
+<p><strong>Binary search: two comparisons</strong> If the readings are sorted from cold to hot, there is a faster way. Begin in the middle. Twenty two is too cold, so everything to the left is too cold as well, and half of the array is ruled out at once. The middle of the rest is twenty four, and we have it, after two comparisons. This is binary search. For a million readings, it needs only about twenty.</p>
 <p>What the demo printed:</p>
-<pre><code>binary_search on 1,000,000: index 666666, at most 20 calls deep: halving keeps the stack small
-linear_search on 1,000,000: the child process was killed by SIGSEGV: the call stack overflowed
-the same loop in the static-array-v1 project needs O(1) extra space and finishes
-C cannot catch a stack overflow: the program is stopped, so this ran in a child process</code></pre>
+<pre><code>binary search: index 5 after 2 comparisons, because each one halves what is left</code></pre>
+<h3 id="making-room">Making room</h3>
+<p><img alt="Five readings move to the right" src="images/story-6-1.png"></p>
+<p><strong>Five readings move to the right</strong> A reading was forgotten, and it belongs at place number two. But the readings stand shoulder to shoulder. So the last one moves one place to the right, then the one before it, and so on, until the place is free. Five readings move, for one that is added.</p>
+<p>What the demo printed:</p>
+<pre><code>insert_at 2: 5 shifts, one call each: [21, 23, 18, 19, 25, 24, 22, 20]
+delete_at 0: 7 shifts, one call each: [23, 18, 19, 25, 24, 22, 20]
+reverse: 3 swaps, from the ends inward: [20, 22, 24, 25, 19, 18, 23]</code></pre>
+<h3 id="closing-a-gap">Closing a gap</h3>
+<p><img alt="Seven readings move to the left" src="images/story-7-1.png"></p>
+<p><strong>Seven readings move to the left</strong> The first reading was wrong, and is taken out. An array has no holes, so all seven readings behind it move one place to the left. The nearer to the front we add or take out, the more has to move.</p>
+<p>What the demo printed:</p>
+<pre><code>insert_at 2: 5 shifts, one call each: [21, 23, 18, 19, 25, 24, 22, 20]
+delete_at 0: 7 shifts, one call each: [23, 18, 19, 25, 24, 22, 20]
+reverse: 3 swaps, from the ends inward: [20, 22, 24, 25, 19, 18, 23]</code></pre>
+<h3 id="no-room-left">No room left</h3>
+<p><img alt="The capacity never changes" src="images/story-8-1.png"></p>
+<p><strong>The capacity never changes</strong> Three more days come in, and all ten places are taken. The next reading has nowhere to go. The size of this array was chosen at the beginning, and it never changes. That is why it is called a static array. The program must say no, and it must not write past the end.</p>
+<p>What the demo printed:</p>
+<pre><code>insert_at with 10 of 10 in use: overflow</code></pre>
+<h3 id="a-million-readings">A million readings</h3>
+<p><img alt="Halving keeps the stack of calls small" src="images/story-9-1.png"></p>
+<p><strong>Halving keeps the stack of calls small</strong> Every loop can be written as a function that calls itself. But is it wise? Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. Binary search is different. A million can be halved only about twenty times, so only twenty calls wait. Recursion is fine when the calls are few, and long arrays are walked with loops.</p>
+<p>What the demo printed:</p>
+<pre><code>binary search: at most 20 calls deep, because 1,000,000 can be halved only 20 times
+linear search: the call stack overflowed and the operating system stopped the process
+a loop does the same search with one variable, so long arrays are walked with loops</code></pre>
+<h3 id="reading-and-searching">Reading and searching</h3>
+<p><img alt="O(n) against O(log n)" src="images/story-10-1.png"></p>
+<p><strong>O(n) against O(log n)</strong> Let us collect what everything costs. Reading or changing one place is one step, always. Linear search finds the first reading in one comparison, needs four on average, and seven at worst, one for each reading. So it grows with the array, and we write O of n. Binary search needs three at worst, and grows only with the logarithm, O of log n. But the array must be sorted.</p>
+<p>What the demo printed:</p>
+<pre><code>linear search: best 1, average 4.0, worst 7 comparisons
+binary search: best 1, average 2.4, worst 3 comparisons
+get and update: 1 step in every case</code></pre>
+<h3 id="adding-taking-out-and-space">Adding, taking out, and space</h3>
+<p><img alt="O(1) at the end, O(n) at the front" src="images/story-11-1.png"></p>
+<p><strong>O(1) at the end, O(n) at the front</strong> Adding at the end moves nothing, and adding at the front moves everything. On average, half of the readings move, so both adding and taking out are O of n. As for space, each comparison or shift needs one waiting call, so walking along the array costs memory too. To sum up: an array reaches any place in one step, because its elements stand side by side. The price is that they have to move together, and that the block never grows.</p>
+<p>What the demo printed:</p>
+<pre><code>insert: best 0, average 3.5, worst 7 shifts
+delete: best 0, average 3.0, worst 6 shifts
+extra space: one call-stack frame for each comparison or shift
+already in C: the array itself, and qsort and bsearch in stdlib.h</code></pre>
 <h2 id="the-operations-in-code">The operations in code</h2>
 <h3 id="sum-the-simplest-recursion">Sum: the simplest recursion</h3>
 <pre><code>/** The sum, recursively. O(n) time and stack. */

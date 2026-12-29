@@ -23,15 +23,15 @@ CHAPTERS
 00:00 Introduction
 00:47 The Everyday Idea
 01:25 The Words
-01:53 Act One — A recursive copy
+01:53 A recursive copy
 02:24 A recursive copy
-02:39 Act Two — Growing
+02:39 Growing
 03:06 Growing
-03:19 Act Three — The middle, recursively
+03:19 The middle, recursively
 03:44 The middle, recursively
-03:57 Act Four — Shrinking, recursively
+03:57 Shrinking, recursively
 04:22 Shrinking, recursively
-04:34 Act Five — The limit of recursion
+04:34 The limit of recursion
 05:07 The limit of recursion
 05:18 Time and Space Complexity
 05:48 Recursive or Loop?
@@ -53,15 +53,15 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:47 The Everyday Idea
 01:25 The Words
-01:53 Act One — A recursive copy
+01:53 A recursive copy
 02:24 A recursive copy
-02:39 Act Two — Growing
+02:39 Growing
 03:06 Growing
-03:19 Act Three — The middle, recursively
+03:19 The middle, recursively
 03:44 The middle, recursively
-03:57 Act Four — Shrinking, recursively
+03:57 Shrinking, recursively
 04:22 Shrinking, recursively
-04:34 Act Five — The limit of recursion
+04:34 The limit of recursion
 05:07 The limit of recursion
 05:18 Time and Space Complexity
 05:48 Recursive or Loop?

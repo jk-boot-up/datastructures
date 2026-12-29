@@ -23,15 +23,15 @@ CHAPTERS
 00:00 Introduction
 00:52 The Everyday Idea
 01:27 The Words
-01:51 Act One — The hunt in an array
+01:51 The hunt in an array
 02:16 The hunt in an array
-02:33 Act Two — Nodes and next pointers
+02:33 Nodes and next pointers
 03:02 Nodes and next pointers
-03:20 Act Three — Search, insertion and deletion
+03:20 Search, insertion and deletion
 03:57 Search, insertion and deletion
-04:31 Act Four — Two pointers in the wrong order
+04:31 Two pointers in the wrong order
 04:58 Two pointers in the wrong order
-05:14 Act Five — Reversal, and the bill
+05:14 Reversal, and the bill
 05:41 Reversal, and the bill
 05:56 Time and Space Complexity
 06:28 Compared With Related Structures
@@ -53,15 +53,15 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:52 The Everyday Idea
 01:27 The Words
-01:51 Act One — The hunt in an array
+01:51 The hunt in an array
 02:16 The hunt in an array
-02:33 Act Two — Nodes and next pointers
+02:33 Nodes and next pointers
 03:02 Nodes and next pointers
-03:20 Act Three — Search, insertion and deletion
+03:20 Search, insertion and deletion
 03:57 Search, insertion and deletion
-04:31 Act Four — Two pointers in the wrong order
+04:31 Two pointers in the wrong order
 04:58 Two pointers in the wrong order
-05:14 Act Five — Reversal, and the bill
+05:14 Reversal, and the bill
 05:41 Reversal, and the bill
 05:56 Time and Space Complexity
 06:28 Compared With Related Structures

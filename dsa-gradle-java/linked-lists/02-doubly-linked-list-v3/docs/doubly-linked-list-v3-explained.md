@@ -14,85 +14,134 @@ A generic doubly linked list is the doubly linked list with a type parameter: No
 
 Picture a train whose carriages are coupled front and back, and can carry any cargo: passengers, coal, cars. The couplings work the same whatever is inside. A guard can walk either way, carriages can be added or removed at either end, and to ask whether a carriage carries "a dog photo of 610 kilobytes" you look at the cargo's description, not at the carriage.
 
-## The 5 acts
+## The story
 
-### Act 1: One class, any element type
+### Only forwards
 
-`GenericDoublyLinkedList<String>` holds the five names, `GenericDoublyLinkedList<Integer>` the sizes in kilobytes, displayed here backward from the tail, and `GenericDoublyLinkedList<Photo>` records of our own. All three are built with `insertAtEnd` through the tail, and walked by the same code in either direction.
+![How do we go back?](images/story-1-1.png)
 
-![Sizes as Integers, linked both ways](images/act-1-1.png)
-
-**Sizes as Integers, linked both ways** Here are the sizes. Integers, linked both ways, with head and tail.
+**How do we go back?** A photo viewer shows an album, one picture after another. If each photo only points at the next one, the next button is easy. But the previous button is not. The viewer would have to start again at the first photo, and walk until it stands one before the photo on the screen.
 
 What the demo printed:
 
 ```
-<String>:  head -> beach <-> cake <-> dog <-> forest <-> mountain <- tail
-<Integer>: tail -> 1200 <-> 930 <-> 610 <-> 540 <-> 820 <- head
-<Photo>:   head -> beach 820KB <-> ... <-> mountain 1200KB <- tail
+beach, harbour, blurry, sunset: next is one step
+with next pointers only, previous means walking again from the first photo
 ```
 
-### Act 2: Node<T>: prev, a reference to the data, next
+### A pointer each way
 
-Each `Node<Photo>` holds three references: `prev`, `data` and `next`. The head's `prev` is `null`, and its `next` leads to the node holding the cake photo. The tail's `next` is `null`, and its `prev` leads to the forest. `data` refers to the `Photo` object itself; the node holds no copy.
+![Next and previous: one step each](images/story-2-1.png)
 
-![The ends: null before the head, null after the tail](images/act-2-1.png)
-
-**The ends: null before the head, null after the tail** Here are the two ends. Nothing before the head, nothing after the tail.
+**Next and previous: one step each** So each photo gets a second pointer, to the one before it. This is a doubly linked list. The list also remembers both ends: the head is the first photo, and the tail is the last. Now next is one step, and previous is one step too. The whole album can be shown from either end.
 
 What the demo printed:
 
 ```
-head.data = beach 820KB, head.prev = null, head.next.data = cake 540KB
-tail.data = mountain 1200KB, tail.prev.data = forest 930KB, tail.next = null
+head -> beach 400KB <-> harbour 520KB <-> blurry 310KB <-> sunset 640KB <- tail
+showing beach 400KB; next is harbour 520KB; previous is beach 400KB again: 1 step each
+from the last photo back: tail -> sunset 640KB <-> blurry 310KB <-> harbour 520KB <-> beach 400KB <- head
 ```
 
-### Act 3: Both ends, and equals in the middle
+### The bad photo goes
 
-Inserting "airport" at the beginning and "river" at the end walks nowhere: 6 pointer changes through `head` and `tail`. A separately made `Photo("dog", 610)` is found at position 3 after 4 comparisons, because a record's `equals` compares name and size. `insertAtPosition(3, garden)` sets 4 pointers, and `deleteByKey(new Photo("cake", 540))` compares 3 nodes and unlinks cake with 2 pointer changes.
+![The two neighbours point at each other](images/story-3-1.png)
 
-![After the changes: airport ... river, with garden in and cake out](images/act-3-1.png)
-
-**After the changes: airport ... river, with garden in and cake out** Here is the album now.
+**The two neighbours point at each other** One photo is blurry, and it is deleted. Harbour and sunset are its neighbours, and now they point at each other. Because the blurry photo knows both of them, nobody has to search for the one before it.
 
 What the demo printed:
 
 ```
-insertAtBeginning and insertAtEnd: 0 steps, 6 pointer changes
-search(new Photo("dog", 610)) = position 3: 4 comparisons; equals compares name and size
-insertAtPosition(3, garden 760KB): 4 pointer changes
-deleteByKey(new Photo("cake", 540)) = true: 3 comparisons, 2 pointer changes
+deleteByKey(blurry): 3 comparisons, then 2 pointers changed: harbour and sunset now point at each other
 ```
 
-### Act 4: Deleting at the ends through head and tail
+### Taking the last one
 
-Deleting "airport" at the beginning and "river" at the end uses `head` and `tail` directly: no walking, 2 pointer changes each. Deleting from an empty list is refused as an underflow.
+![One step at the end too](images/story-4-1.png)
 
-![Both ends removed in O(1)](images/act-4-1.png)
-
-**Both ends removed in O(1)** Here is the album without its two ends.
+**One step at the end too** The last photo is taken away as well. In a list with one pointer, that means walking along the whole album. Here, the tail knows the photo before it, and it is done in one step.
 
 What the demo printed:
 
 ```
-deleteAtBeginning() = airport 700KB, deleteAtEnd() = river 880KB: 0 steps, 4 pointer changes
-an empty list, deleteAtBeginning(): underflow: the list is empty
+deleteAtEnd() = sunset 640KB: 0 steps, because tail knows the node before it
 ```
 
-### Act 5: The same algorithm for every type
+### Photos added anywhere
 
-`reverse` swaps each node's prev and next and then swaps head and tail: 12 pointer changes for five sizes, and the same 12 for five names. Generics change the element type, not the algorithm or its cost. Java's `LinkedList<E>` is a generic doubly linked list of exactly this kind.
+![Four pointers for one photo in the middle](images/story-5-1.png)
 
-![The reversed sizes](images/act-5-1.png)
-
-**The reversed sizes** Here are the reversed sizes.
+**Four pointers for one photo in the middle** A photo of the airport goes in front, and lunch goes in between. For a new photo in the middle, four pointers are set: two in the new photo, and one in each neighbour. That is the price of the second pointer. There is a little more to keep in order at each change.
 
 What the demo printed:
 
 ```
-<Integer> reverse(): 12 pointer changes; head -> 1200 <-> 930 <-> 610 <-> 540 <-> 820 <- tail
-<String>  reverse(): 12 pointer changes, the very same code
-already in Java: java.util.LinkedList<E>, a generic doubly linked list with head and tail
+insertAtPosition(2, lunch): 4 pointers set, two of them in the neighbours
+search(lunch) = 2, search(blurry) = -1
+```
+
+### Newest first
+
+![Every pair of pointers is swapped](images/story-6-1.png)
+
+**Every pair of pointers is swapped** The visitor wants the newest photo first. Each photo swaps its two pointers, so that next becomes previous, and previous becomes next. Head and tail change places. No photo is moved or copied.
+
+What the demo printed:
+
+```
+newest first, with every pair of pointers swapped: [harbour 520KB <-> lunch 150KB <-> beach 400KB <-> airport 210KB]
+```
+
+### The last photo
+
+![Head and tail at the same time](images/story-7-1.png)
+
+**Head and tail at the same time** In the end one photo is left. It is the head and the tail at the same time, and both of its pointers are null. This is where many programs go wrong, so it is worth a test. When that one is gone too, the album is empty, and there is nothing more to delete.
+
+What the demo printed:
+
+```
+one photo is both head and tail: [airport 210KB]
+deleteAtEnd() on an empty album: underflow: the list is empty
+```
+
+### One list, any type
+
+![The same list, now with numbers](images/story-8-1.png)
+
+**The same list, now with numbers** The list does not know that it holds photos. The same list can hold their sizes, which are plain numbers. In Java, the type is written in angle brackets, and the compiler refuses to put anything else in.
+
+What the demo printed:
+
+```
+GenericDoublyLinkedList<Integer> for the sizes: [400 <-> 520]
+adding a String to it does not compile; search and deleteByKey call equals
+```
+
+### Fast at both ends
+
+![O(1) at both ends](images/story-9-1.png)
+
+**O(1) at both ends** What does it cost? Adding or taking away at either end is one step, in the best, the average and the worst case: O of one. That is what the second pointer buys.
+
+What the demo printed:
+
+```
+insert or delete at either end: 1 step in the best, average and worst case
+```
+
+### Slow to search
+
+![O(n) to search](images/story-10-1.png)
+
+**O(n) to search** Searching is as slow as in any linked list: one step at best, five hundred on average among a thousand, and a thousand at worst. That is O of n. The space is two pointers for each photo instead of one. To sum up: a doubly linked list goes both ways, and is quick at both ends. It is used where things come and go at both sides, such as a browser's history.
+
+What the demo printed:
+
+```
+search, and delete by key, among 1,000: best 1, average 500.5, worst 1,000 comparisons
+space: two pointers for each element instead of one, O(n)
+already in Java: java.util.LinkedList
 ```
 
 ## The operations in code
@@ -165,7 +214,7 @@ The O(1) unlink every deletion ends in: neighbours pointed at each other, `head`
 
 ## The operations, and what they cost
 
-| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |
 | --- | --- | --- | --- | --- |
 | Display forward / backward | Follow next from head, or prev from tail | O(n) / O(n) / O(n) | O(1) | 5 steps each way for 5 photos |
 | Insert / delete at beginning or end | Through head or tail: 3 pointers to insert, 2 to delete | O(1) / O(1) / O(1) | O(1) | 0 steps |

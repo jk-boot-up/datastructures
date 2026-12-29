@@ -94,7 +94,7 @@ Every data structure is its own folder, and every folder has the same parts:
 | Where | What |
 | --- | --- |
 | `README.md` | The picture, the everyday idea, new words, the operations and their costs, common mistakes, and exercises |
-| `docs/<name>-explained.md` | Every act of the demo, picture by picture |
+| `docs/<name>-explained.md` | The whole story of the demo, picture by picture |
 | `docs/animation.html` | Open it in a browser: the structure changes on screen, step by step, with narration |
 | `docs/cheat-sheet.md` | The whole structure on one page |
 | `docs/exercises.md` | Practice, with the answers kept below |

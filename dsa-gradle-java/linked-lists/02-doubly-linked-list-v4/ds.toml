@@ -171,67 +171,121 @@ Called with the head and the tail of a non-empty list. The two pointers move inw
 caption = "A recursive search along prev from the tail: mountain, forest, then dog equals"
 picture = { type = "stack", cells = ["search(mountain): no", "search(forest): no", "search(dog): equals"], width = 280, marks = { "2" = "ok" }, top_label = "top" }
 
-# ---------------------------------------------------------------- act 1
-[[act]]
-title = "Recursion along prev, with equals"
-summary = "Searching backwards from the tail for a new Photo(\"dog\", 610): mountain, forest, then dog equals; display backward goes 5 deep."
-detail = """Starting at the tail, each call compares its photo with the key using `equals` and, if not equal, recurses on `prev`. Mountain and forest do not match; dog does, because a record's `equals` compares name and size: a base case. Display backward follows the same prev pointers to `null`, five calls deep."""
-speech = """First, recursion along the previous pointers. [[slnc 400]] From the tail, each call compares its photo with the key, using equals. [[slnc 400]] Mountain, no. [[slnc 300]] Forest, no. [[slnc 300]] Dog, equal. [[slnc 400]] Display backward follows the same pointers, five calls deep."""
-console = [["mountain 1200KB: not equal, recurse on prev", "muted"], ["  forest 930KB: not equal, recurse on prev", "muted"], ["    dog 610KB: equals   <- base case: found", "ok"], ["tail -> mountain 1200KB <-> ... <-> beach 820KB <- head, depth 5", "ok"]]
-[[act.frame]]
-caption = "Three calls along prev; the third finds an equal Photo"
-say = """Here are the three calls, from the tail backwards."""
-picture = { type = "stack", cells = ["search(mountain): no", "search(forest): no", "search(dog): equals"], width = 280, marks = { "2" = "ok" }, top_label = "top" }
+# -------------------------------------------------------------- the story
+# One connected story: each solution leads to the next problem. The same words and pictures as docs/animation.html.
 
-# ---------------------------------------------------------------- act 2
-[[act]]
-title = "The same recursion, any type"
-summary = "count() on five Integers and display on five Strings: depth 5 each."
-detail = """The same recursive methods work on `Integer` sizes and `String` names: five calls deep each, whatever `T` is."""
-speech = """The same recursion works for any type. [[slnc 400]] Counting five sizes, and displaying five names: five calls deep each."""
-console = [["<Integer> count() = 5, depth 5", "ok"], ["<String>  head -> beach <-> cake <-> dog <-> forest <-> mountain <- tail, depth 5", "ok"]]
-[[act.frame]]
-caption = "Five names, linked both ways"
-say = """Here are the names."""
-picture = { type = "linked", nodes = ["beach", "cake", "dog", "forest", "mountain"], double = true, pointers = [[0, "head"], [4, "tail"]] }
+[[story]]
+title = "Only forwards"
+summary = "How do we go back?"
+detail = "A photo viewer shows an album, one picture after another. If each photo only points at the next one, the next button is easy. But the previous button is not. The viewer would have to start again at the first photo, and walk until it stands one before the photo on the screen."
+console = [["beach, harbour, blurry, sunset: next is one step", "muted"], ["with next pointers only, previous means walking again from the first photo", "muted"]]
+[[story.frame]]
+caption = "How do we go back?"
+say = "A photo viewer shows an album, one picture after another. If each photo only points at the next one, the next button is easy. But the previous button is not. The viewer would have to start again at the first photo, and walk until it stands one before the photo on the screen."
+picture = { type = "linked", double = false, nodes = ["beach 400KB", "harbour 520KB", "blurry 310KB", "sunset 640KB"], marks = { "2" = "hi" }, pointers = [[2, "on the screen"]] }
 
-# ---------------------------------------------------------------- act 3
-[[act]]
-title = "Both ends without recursion; the middle found recursively"
-summary = "Both ends: depth 0, 6 pointers; search: 4 equals calls, depth 4; insertAtPosition found at depth 2, 4 pointers; deleteByKey found at depth 3, 2 pointers."
-detail = """Inserting at the beginning and the end uses head and tail: depth 0. In the middle, the node is found recursively and then linked in O(1): `search` finds the dog at depth 4; `insertAtPosition(3, garden)` finds the node before at depth 2 and sets 4 pointers; `deleteByKey(cake)` finds it at depth 3 and changes 2."""
-speech = """Both ends need no recursion. [[slnc 400]] In the middle, first find recursively, then link. [[slnc 400]] Insert at position three finds its place two calls deep, then sets four pointers. [[slnc 400]] Delete the cake finds it three calls deep, then changes two."""
-console = [["insertAtBeginning and insertAtEnd: depth 0, 6 pointer changes", "ok"], ["search(new Photo(\"dog\", 610)) = position 3: 4 equals calls, depth 4", "amber"], ["insertAtPosition(3, garden 760KB): found at depth 2, 4 pointers set", "ok"], ["deleteByKey(new Photo(\"cake\", 540)): found at depth 3, 2 pointers changed", "ok"]]
-[[act.frame]]
-caption = "After the changes: airport ... river, garden in, cake out"
-say = """Here is the album now."""
-picture = { type = "linked", nodes = ["airport", "beach", "garden", "dog", "forest", "mountain", "river"], double = true, marks = { "0" = "new", "2" = "new", "6" = "new" } }
+[[story]]
+title = "A pointer each way"
+summary = "Next and previous: one step each"
+detail = "So each photo gets a second pointer, to the one before it. This is a doubly linked list. The list also remembers both ends: the head is the first photo, and the tail is the last. Now next is one step, and previous is one step too. The whole album can be shown from either end."
+console = [["head -> beach 400KB <-> harbour 520KB <-> blurry 310KB <-> sunset 640KB <- tail", "muted"], ["showing beach 400KB; next is harbour 520KB; previous is beach 400KB again: 1 step each", "muted"], ["from the last photo back: tail -> sunset 640KB <-> blurry 310KB <-> harbour 520KB <-> beach 400KB <- head", "muted"]]
+[[story.frame]]
+caption = "Next and previous: one step each"
+say = "So each photo gets a second pointer, to the one before it. This is a doubly linked list. The list also remembers both ends: the head is the first photo, and the tail is the last. Now next is one step, and previous is one step too. The whole album can be shown from either end."
+picture = { type = "linked", double = true, nodes = ["beach 400KB", "harbour 520KB", "blurry 310KB", "sunset 640KB"], marks = {  }, pointers = [[0, "head"], [3, "tail"]] }
 
-# ---------------------------------------------------------------- act 4
-[[act]]
-title = "Reversal, recursively"
-summary = "reverse on seven photos: depth 7, 16 pointer changes including head and tail."
-detail = """Each call swaps its node's prev and next and recurses on the saved old next: seven calls deep for seven photos, 14 pointer changes, then head and tail swap: 16."""
-speech = """Reversal. [[slnc 400]] Seven calls deep for seven photos. [[slnc 300]] Each swaps its pointers and recurses on the old next. [[slnc 400]] Then head and tail are swapped."""
-console = [["reverse(): depth 7, 16 pointer changes", "ok"], ["head -> river 880KB <-> mountain 1200KB <-> ... <-> airport 700KB <- tail", "muted"]]
-[[act.frame]]
-caption = "The reversed album"
-say = """Here is the reversed album."""
-picture = { type = "linked", nodes = ["river", "mountain", "forest", "dog", "garden", "beach", "airport"], double = true, pointers = [[0, "head"], [6, "tail"]] }
+[[story]]
+title = "The bad photo goes"
+summary = "The two neighbours point at each other"
+detail = "One photo is blurry, and it is deleted. Harbour and sunset are its neighbours, and now they point at each other. Because the blurry photo knows both of them, nobody has to search for the one before it."
+console = [["deleteByKey(blurry): 3 comparisons, then 2 pointers changed: harbour and sunset now point at each other", "muted"]]
+[[story.frame]]
+caption = "The two neighbours point at each other"
+say = "One photo is blurry, and it is deleted. Harbour and sunset are its neighbours, and now they point at each other. Because the blurry photo knows both of them, nobody has to search for the one before it."
+picture = { type = "linked", double = true, nodes = ["beach 400KB", "harbour 520KB", "sunset 640KB"], marks = { "1" = "hi", "2" = "hi" }, pointers = [[0, "head"], [2, "tail"]] }
 
-# ---------------------------------------------------------------- act 5
-[[act]]
-title = "The limit of recursion"
-summary = "Counting a million nodes recursively throws StackOverflowError."
-detail = """A million `insertAtEnd` calls need no recursion; counting the million recursively needs a frame per node and throws `StackOverflowError`. Generics change what each node refers to; recursion changes how much stack each walk needs."""
-speech = """And the limit. [[slnc 400]] Counting a million nodes recursively overflows the stack. [[slnc 500]] Generics change what a node refers to. [[slnc 300]] Recursion changes how much stack a walk needs."""
-console = [["count() of 1,000,000 nodes: StackOverflowError, one frame per node", "bad"], ["generics change what each node refers to; recursion changes how much stack each walk needs", "muted"]]
-[[act.frame]]
-caption = "One frame per node: a million overflow"
-say = """One call per node. [[slnc 300]] Far too many."""
-picture = { type = "stack", cells = ["count(node 0)", "count(node 1)", "...", "StackOverflowError"], width = 240, marks = { "3" = "bad" }, top_label = "overflow" }
+[[story]]
+title = "Taking the last one"
+summary = "One step at the end too"
+detail = "The last photo is taken away as well. In a list with one pointer, that means walking along the whole album. Here, the tail knows the photo before it, and it is done in one step."
+console = [["deleteAtEnd() = sunset 640KB: 0 steps, because tail knows the node before it", "muted"]]
+[[story.frame]]
+caption = "One step at the end too"
+say = "The last photo is taken away as well. In a list with one pointer, that means walking along the whole album. Here, the tail knows the photo before it, and it is done in one step."
+picture = { type = "linked", double = true, nodes = ["beach 400KB", "harbour 520KB"], marks = { "1" = "ok" }, pointers = [[0, "head"], [1, "tail"]] }
+
+[[story]]
+title = "Photos added anywhere"
+summary = "Four pointers for one photo in the middle"
+detail = "A photo of the airport goes in front, and lunch goes in between. For a new photo in the middle, four pointers are set: two in the new photo, and one in each neighbour. That is the price of the second pointer. There is a little more to keep in order at each change."
+console = [["insertAtPosition(2, lunch): 4 pointers set, two of them in the neighbours", "muted"], ["search(lunch) = 2, search(blurry) = -1", "muted"]]
+[[story.frame]]
+caption = "Four pointers for one photo in the middle"
+say = "A photo of the airport goes in front, and lunch goes in between. For a new photo in the middle, four pointers are set: two in the new photo, and one in each neighbour. That is the price of the second pointer. There is a little more to keep in order at each change."
+picture = { type = "linked", double = true, nodes = ["airport 210KB", "beach 400KB", "lunch 150KB", "harbour 520KB"], marks = { "0" = "new", "2" = "new" }, pointers = [[0, "head"], [3, "tail"]] }
+
+[[story]]
+title = "Newest first"
+summary = "Every pair of pointers is swapped"
+detail = "The visitor wants the newest photo first. Each photo swaps its two pointers, so that next becomes previous, and previous becomes next. Head and tail change places. No photo is moved or copied."
+console = [["newest first, with every pair of pointers swapped: [harbour 520KB <-> lunch 150KB <-> beach 400KB <-> airport 210KB]", "muted"]]
+[[story.frame]]
+caption = "Every pair of pointers is swapped"
+say = "The visitor wants the newest photo first. Each photo swaps its two pointers, so that next becomes previous, and previous becomes next. Head and tail change places. No photo is moved or copied."
+picture = { type = "linked", double = true, nodes = ["harbour 520KB", "lunch 150KB", "beach 400KB", "airport 210KB"], marks = { "0" = "hi", "3" = "hi" }, pointers = [[0, "head"], [3, "tail"]] }
+
+[[story]]
+title = "The last photo"
+summary = "Head and tail at the same time"
+detail = "In the end one photo is left. It is the head and the tail at the same time, and both of its pointers are null. This is where many programs go wrong, so it is worth a test. When that one is gone too, the album is empty, and there is nothing more to delete."
+console = [["one photo is both head and tail: [airport 210KB]", "muted"], ["deleteAtEnd() on an empty album: underflow: the list is empty", "muted"]]
+[[story.frame]]
+caption = "Head and tail at the same time"
+say = "In the end one photo is left. It is the head and the tail at the same time, and both of its pointers are null. This is where many programs go wrong, so it is worth a test. When that one is gone too, the album is empty, and there is nothing more to delete."
+picture = { type = "linked", double = true, nodes = ["airport 210KB"], marks = {  }, pointers = [[0, "head and tail"]] }
+
+[[story]]
+title = "How deep the calls go"
+summary = "One waiting call for each photo"
+detail = "The walks along the album are written with functions that call themselves, one call for each photo. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. At the two ends there is no walk, and so no waiting calls at all."
+console = [["counting a list of 1,000,000: StackOverflowError, one waiting call for each node", "muted"], ["inserting and deleting at the ends makes no recursive calls, so those still work", "muted"]]
+[[story.frame]]
+caption = "One waiting call for each photo"
+say = "The walks along the album are written with functions that call themselves, one call for each photo. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. At the two ends there is no walk, and so no waiting calls at all."
+picture = { type = "stack", width = 220, cells = ["photo 1", "photo 2", "photo 3", "..."], top_label = "now", marks = { "3" = "hi" } }
+
+[[story]]
+title = "One list, any type"
+summary = "The same list, now with numbers"
+detail = "The list does not know that it holds photos. The same list can hold their sizes, which are plain numbers. In Java, the type is written in angle brackets, and the compiler refuses to put anything else in."
+console = [["GenericRecursiveDoublyLinkedList<Integer> for the sizes: [400 <-> 520]", "muted"], ["adding a String to it does not compile; search and deleteByKey call equals", "muted"]]
+[[story.frame]]
+caption = "The same list, now with numbers"
+say = "The list does not know that it holds photos. The same list can hold their sizes, which are plain numbers. In Java, the type is written in angle brackets, and the compiler refuses to put anything else in."
+picture = { type = "linked", double = true, nodes = [400, 520] }
+
+[[story]]
+title = "Fast at both ends"
+summary = "O(1) at both ends"
+detail = "What does it cost? Adding or taking away at either end is one step, in the best, the average and the worst case: O of one. That is what the second pointer buys."
+console = [["insert or delete at either end: 1 step in the best, average and worst case", "muted"]]
+[[story.frame]]
+caption = "O(1) at both ends"
+say = "What does it cost? Adding or taking away at either end is one step, in the best, the average and the worst case: O of one. That is what the second pointer buys."
+picture = { type = "array", index = false, cells = ["best 1", "average 1", "worst 1"], marks = { "0" = "ok", "1" = "ok", "2" = "ok" }, title = "at the front, and at the end" }
+
+[[story]]
+title = "Slow to search"
+summary = "O(n) to search"
+detail = "Searching is as slow as in any linked list: one step at best, five hundred on average among a thousand, and a thousand at worst. That is O of n. The space is two pointers for each photo instead of one. The recursive walks also need one waiting call for each photo. To sum up: a doubly linked list goes both ways, and is quick at both ends. It is used where things come and go at both sides, such as a browser's history."
+console = [["search, and delete by key, among 1,000: best 1, average 500.5, worst 1,000 comparisons", "muted"], ["space: two pointers for each element instead of one, O(n); and O(n) of call stack for each walk", "muted"], ["already in Java: java.util.LinkedList", "muted"]]
+[[story.frame]]
+caption = "O(n) to search"
+say = "Searching is as slow as in any linked list: one step at best, five hundred on average among a thousand, and a thousand at worst. That is O of n. The space is two pointers for each photo instead of one. The recursive walks also need one waiting call for each photo. To sum up: a doubly linked list goes both ways, and is quick at both ends. It is used where things come and go at both sides, such as a browser's history."
+picture = { type = "array", index = false, cells = ["best 1", "average 500.5", "worst 1,000"], marks = { "0" = "ok", "1" = "hi", "2" = "bad" }, title = "nodes looked at, among 1,000" }
 
 [animation]
+made_by = "tools/animkit"
 subtitle = "A photo viewer as a generic recursive doubly linked list: recursion along prev and next with equals, O(1) ends, find then link, recursive reversal, and a stack overflow."
 
 [docs.problem]
@@ -253,7 +307,7 @@ objectives = [
   "Separate recursive finding from O(1) linking.",
   "State the time and stack space of each operation.",
 ]
-walkthrough = """Trace the backward search for the dog photo. Run the demo; in act three, split each middle operation into finding and linking. Finish with the four-column table."""
+walkthrough = """Trace the backward search for the dog photo. Run the demo and split each middle operation into finding and linking. Finish with the four-column table."""
 
 [docs.explained]
 sentence = """The generic recursive doubly linked list matches Node<T> data with equals, walks by recursion along next or prev, links in O(1), and uses a frame per node walked."""
@@ -267,7 +321,7 @@ purpose = """Combine generics and recursion on the doubly linked list."""
 requirements = [
   "Written by hand: `Node<T>`; head and tail; no Java collections.",
   "Recursive walks with equals; O(1) ends; recursion depth counted; a real StackOverflowError.",
-  "The demo prints five acts whose numbers the tests assert.",
+  "The demo tells one connected story whose numbers the tests assert.",
 ]
 nongoals = ["Loop versions (doubly-linked-list-v1, doubly-linked-list-v3)"]
 
@@ -352,9 +406,9 @@ body = ["Node<T>: prev, data of type T, next", "equals: compare contents", "find
 narration = """The words. [[slnc 400]] A node of T has previous, data, and next. [[slnc 400]] Equals compares contents. [[slnc 400]] Finding is recursive, linking is one step. [[slnc 400]] And the depth is one frame per node walked."""
 
 [[scene]]
-key = "acts"
-kind = "acts"
-title = "acts"
+key = "story"
+kind = "story"
+title = "story"
 narration = ""
 
 [[scene]]
@@ -383,4 +437,4 @@ key = "outro"
 kind = "outro"
 title = "Thanks for Watching"
 body = ["Full source, notes, pictures and an animated walkthrough", "are in the repository. Try the three exercises", "in docs/exercises.md."]
-narration = """That's the generic, recursive doubly linked list. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] Recurse along either pointer, match with equals, and link in one step. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Find the last matching photo by recursing backwards from the tail. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]] Thanks for watching."""
+narration = """That's the generic, recursive doubly linked list. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] Recurse along either pointer, match with equals, and link in one step. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Find the last matching photo by recursing backwards from the tail. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]]"""

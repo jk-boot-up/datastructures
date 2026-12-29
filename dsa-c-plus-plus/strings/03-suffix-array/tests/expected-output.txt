@@ -1,0 +1,40 @@
+A phrase can begin anywhere
+  a reader looks for a phrase in a book, and it can begin at any letter, also in the middle of a word
+  without help, the whole book has to be read, for every phrase again
+
+All endings of a text
+  take the text banana; it has 6 endings, one from each letter on:
+    0 banana
+    1 anana
+    2 nana
+    3 ana
+    4 na
+    5 a
+  every phrase in the text is the beginning of one of them
+
+Sorted as in a dictionary
+    5 a
+    3 ana
+    1 anana
+    0 banana
+    4 na
+    2 nana
+  only the numbers are stored, not the endings: 5 3 1 0 4 2
+
+Finding a phrase
+  where is an? open the list in the middle, and go on in the half where it must be, as with a dictionary
+  all endings that begin with it stand together: it is at 3 and 1, after 6 looks
+  nan is there 1 time, and nab 0 times
+
+What is there twice
+  endings that begin alike are neighbours, so compare each one with the next
+  the longest phrase that is there twice: ana
+
+Good days and bad days
+  a book with 5130 letters: treasure is at 3994, after 24 looks, and reading up to it takes 3994
+  1,000 other phrases of 20 letters: best 24, average 24.8, worst 26 looks
+  count and first: O(m log n), for a phrase of m letters in a text of n, at best and at worst
+  to sort the endings once: O(n log n) comparisons, and slow when long parts of the text are alike
+  space: O(n), one number for each letter of the text
+  the price: when the text changes, the endings have to be sorted again
+  already in C++: nothing

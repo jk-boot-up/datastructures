@@ -62,23 +62,23 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of a family moving house, with a line of helpers. The first helper carries box zero, then asks the next helper to carry the rest, and waits. The second carries box one, asks the next, and waits too. The last helper finds no boxes left, and says done. That is the base case. With four boxes, four helpers wait. With a million boxes, the corridor is not long enough. That is a stack overflow.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. The size is how many elements are in use, and the capacity is how many places there are. A resize makes a new array, and copies every element. The base case is when nothing is left to copy. And the recursion depth is the number of frames at once. A recursive resize of n elements needs n frames.</p>
-<h2 id="4-act-one-a-recursive-copy">4. Act One — A recursive copy</h2>
+<h2 id="4-a-recursive-copy">4. A recursive copy</h2>
 <p>First, a recursive copy. The playlist is full, with four songs. To append a fifth, it must resize to eight. Copy zero copies Blue Sky, and calls copy one. Copy one copies Rain Dance, and calls copy two. And so on, until copy four finds nothing left. That is the base case. Four copies, four frames on the stack.</p>
 <h2 id="5-a-recursive-copy">5. A recursive copy</h2>
 <p>Here is the call stack at the deepest point. Four copy calls, each waiting. On top, copy four, the base case. When it returns, the others return one by one.</p>
-<h2 id="6-act-two-growing">6. Act Two — Growing</h2>
+<h2 id="6-growing">6. Growing</h2>
 <p>Growing. The next three songs cost one write each. The ninth song finds the array full again. The resize to sixteen copies eight songs, eight frames deep. Nine appends, two resizes, twelve copies, exactly as with loops. Recursion does not change the time. It changes the stack.</p>
 <h2 id="7-growing">7. Growing</h2>
 <p>Here is the playlist now. Nine songs in sixteen places. The second resize copied eight songs, with eight calls waiting at once.</p>
-<h2 id="8-act-three-the-middle-recursively">8. Act Three — The middle, recursively</h2>
+<h2 id="8-the-middle-recursively">8. The middle, recursively</h2>
 <p>Now the middle. Inserting an intro at the front shifts all nine songs, nine calls deep. Deleting index five shifts four songs, four calls deep. And searching for Firefly finds it at index seven, eight calls deep. Each time, the depth is the number of elements visited.</p>
 <h2 id="9-the-middle-recursively">9. The middle, recursively</h2>
 <p>Here is the insertion. Intro, in purple, at index zero. The nine songs after it, in amber, each moved by one call of shift right.</p>
-<h2 id="10-act-four-shrinking-recursively">10. Act Four — Shrinking, recursively</h2>
+<h2 id="10-shrinking-recursively">10. Shrinking, recursively</h2>
 <p>Shrinking uses the same recursive copy. Shrink to fit copies nine songs into exactly nine places, nine calls deep. And when deletions leave only a quarter of the places in use, the array halves itself. From thirty two places to sixteen, copying eight songs, eight calls deep.</p>
 <h2 id="11-shrinking-recursively">11. Shrinking, recursively</h2>
 <p>Here is the shrink. The old array had sixteen places. The new one has exactly nine, and every song was copied by its own call.</p>
-<h2 id="12-act-five-the-limit-of-recursion">12. Act Five — The limit of recursion</h2>
+<h2 id="12-the-limit-of-recursion">12. The limit of recursion</h2>
 <p>And the limit. We try to append a million songs. Long before the end, a resize has to copy more songs than the call stack has room for. The operating system stops the program, from inside an ordinary append. So the demo ran it in a separate child process. The loop version finishes. Recursion is fine when the depth is small, and dangerous when it grows with the data.</p>
 <h2 id="13-the-limit-of-recursion">13. The limit of recursion</h2>
 <p>Here is the problem. One copy call per element, all waiting. For a big resize, that is more frames than the call stack can hold.</p>

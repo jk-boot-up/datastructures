@@ -206,67 +206,91 @@ answer = """With k = 2 every second player leaves. For n = 5 the winner is the 3
 caption = "The last node points back to the first; the list keeps only last, and last.next is the first node"
 picture = { type = "linked", nodes = ["Ann", "Ben", "Cat", "Dan"], circular = true, pointers = [[0, "last.next"], [3, "last"]] }
 
-# ---------------------------------------------------------------- act 1
-[[act]]
-title = "Players in a straight line"
-summary = "Four players in a straight list: after Dan the next pointer is null, and a special case sends the turn back to Ann."
-detail = """With the players in an ordinary list, Ann -> Ben -> Cat -> Dan -> null, taking turns works until Dan. Dan's next is `null`: the line has ended, and every round a special case must send the turn back to Ann. In six turns that special case is needed once; in a long game, once every round."""
-speech = """First, the players in a straight line. [[slnc 400]] Ann, Ben, Cat, Dan, and then null. [[slnc 400]] After Dan, the line ends. [[slnc 300]] A special case has to send the turn back to Ann. [[slnc 500]] Every round needs that special case."""
-console = [["Ann -> Ben -> Cat -> Dan -> null", "muted"], ["6 turns: Ann, Ben, Cat, Dan, Ann, Ben; after Dan the line ends, and 1 special case sends it back to Ann", "bad"]]
-[[act.frame]]
-caption = "A straight line: Dan's next is null"
-say = """Here is the straight line. [[slnc 300]] Dan's next pointer is null. [[slnc 300]] The turn has nowhere to go."""
-picture = { type = "linked", nodes = ["Ann", "Ben", "Cat", "Dan"], pointers = [[3, "then?"]] }
+# -------------------------------------------------------------- the story
+# One connected story: each solution leads to the next problem. The same words and pictures as docs/animation.html.
 
-# ---------------------------------------------------------------- act 2
-[[act]]
-title = "Join the ends: last.next is the first node"
-summary = "Built with insertAtEnd: 0 steps, 12 pointer changes; the list keeps only last, Dan, and last.next is Ann."
-detail = """In the circular list, Dan's next points back to Ann. The list keeps a single pointer, `last`, to Dan; the first node is `last.next`, Ann. So both ends are one step from one pointer, and building the table with `insertAtEnd` walks nowhere: 12 pointer changes for four players, and 0 steps. The display is a do-while from Ann round to Ann."""
-speech = """Now join the ends. [[slnc 400]] Dan's next pointer points back to Ann. [[slnc 400]] The list keeps just one pointer, last, to Dan. [[slnc 300]] The first player is last dot next: Ann. [[slnc 500]] So both ends are one step away, and inserting at the end walks nowhere."""
-console = [["built with insertAtEnd: 0 steps, 12 pointer changes; the list keeps only last", "ok"], ["display(): Ann -> Ben -> Cat -> Dan -> (back to Ann)", "ok"], ["last = Dan, last.next = Ann: both ends are one step from one pointer", "amber"]]
-[[act.frame]]
-caption = "A circle: Dan is last, and Dan's next is Ann"
-say = """Here is the circle. [[slnc 300]] Last points at Dan. [[slnc 300]] Dan points back to Ann."""
-picture = { type = "linked", nodes = ["Ann", "Ben", "Cat", "Dan"], circular = true, pointers = [[0, "last.next"], [3, "last"]] }
+[[story]]
+title = "After the last player"
+summary = "A straight list ends, but the game goes on"
+detail = "Four friends play a card game: Ann, Ben, Cat and Dan. After Dan, it is Ann's turn again. A straight list ends at Dan, with a pointer to nothing. So at every turn the program must ask whether the list is at its end, and jump back to the start."
+console = [["Ann, Ben, Cat, Dan; and after Dan it is Ann's turn again", "muted"], ["a straight list ends at Dan: every turn needs a check for null, and a jump back to the start", "muted"]]
+[[story.frame]]
+caption = "A straight list ends, but the game goes on"
+say = "Four friends play a card game: Ann, Ben, Cat and Dan. After Dan, it is Ann's turn again. A straight list ends at Dan, with a pointer to nothing. So at every turn the program must ask whether the list is at its end, and jump back to the start."
+picture = { type = "linked", circular = false, nodes = ["Ann", "Ben", "Cat", "Dan"], marks = { "3" = "bad" }, pointers = [] }
 
-# ---------------------------------------------------------------- act 3
-[[act]]
-title = "Turns, insertion and deletion"
-summary = "6 turns in 6 steps; insertAtBeginning and insertAtEnd in 0 steps; insertAtPosition(3) in 2 steps; deleteAtBeginning 1 pointer; deleteAtEnd 4 steps; deleteByKey 4 comparisons."
-detail = """Six turns take six steps, with no special case: after Dan comes Ann. `insertAtBeginning("Eve")` puts Eve between Dan and Ann: 2 pointer changes. `insertAtEnd("Fay")` does the same and then moves `last` on to Fay: 3 pointer changes, no walking. `insertAtPosition(3, "Gus")` walks 2 steps to Ben and links Gus in after Ben. `deleteAtBeginning` removes Eve by pointing `last` past Eve's node: 1 pointer. `deleteAtEnd` must find the node before Fay, walking 4 steps round from Ann to Dan, because a singly linked circle cannot step back. `deleteByKey("Cat")` goes round comparing: 4 comparisons, 1 pointer change."""
-speech = """Now the textbook operations. [[slnc 400]] Six turns take six steps, with no special case. [[slnc 400]] Inserting at the beginning or at the end walks nowhere. [[slnc 300]] At the end, it inserts at the beginning, and then moves last on. [[slnc 500]] Deleting at the beginning changes one pointer. [[slnc 400]] But deleting at the end must walk round to the node before last."""
-console = [["6 turns: Ann, Ben, Cat, Dan, Ann, Ben; 6 steps, no special case", "ok"], ["insertAtBeginning(\"Eve\"): 0 steps, 2 pointer changes", "ok"], ["insertAtEnd(\"Fay\"): 0 steps, 3 pointer changes: insert at the beginning, then move last on", "ok"], ["insertAtPosition(3, \"Gus\"): 2 steps, 2 pointer changes", "amber"], ["deleteAtBeginning() removed Eve: 1 pointer change", "ok"], ["deleteAtEnd() removed Fay: 4 steps round to the node before last", "amber"], ["deleteByKey(\"Cat\"): 4 comparisons, 1 pointer change", "ok"], ["Ann -> Ben -> Gus -> Dan -> (back to Ann)", "muted"]]
-[[act.frame]]
-caption = "insertAtEnd(\"Fay\"): Fay goes in after Dan, then last moves on to Fay"
-say = """Here is the insertion at the end. [[slnc 300]] Fay goes in between Dan and the first player. [[slnc 400]] Then last moves on to Fay. [[slnc 300]] No walking at all."""
-picture = { type = "linked", nodes = ["Eve", "Ann", "Ben", "Cat", "Dan", "Fay"], circular = true, marks = { "5" = "new" }, pointers = [[5, "last"]] }
+[[story]]
+title = "Joining the two ends"
+summary = "The last one points at the first"
+detail = "At a round table there is no end. So let the last node point back at the first. This is a circular linked list. There is no null in it anywhere. The list remembers the last node, because the first is just one step behind it. That way both ends are close at hand."
+console = [["a table for one points back at itself: Ann -> (back to Ann)", "muted"], ["Ann -> Ben -> Cat -> Dan -> (back to Ann)", "muted"]]
+[[story.frame]]
+caption = "The last one points at the first"
+say = "At a round table there is no end. So let the last node point back at the first. This is a circular linked list. There is no null in it anywhere. The list remembers the last node, because the first is just one step behind it. That way both ends are close at hand."
+picture = { type = "linked", circular = true, nodes = ["Ann", "Ben", "Cat", "Dan"], marks = {  }, pointers = [[0, "next turn"]] }
 
-# ---------------------------------------------------------------- act 4
-[[act]]
-title = "Waiting for null"
-summary = "A while (current != null) loop walks 1,000 steps and never stops by itself; a do-while stops back at the first node; one node points to itself, and deleting it sets last to null."
-detail = """Code written for a straight list waits for `null`, and a circular list has none: the loop went round the four players 250 times, 1,000 steps, until the demo stopped it. A circular traversal is a do-while: visit, move on, and stop when back at the first node. A list of one node is a circle of one, pointing to itself; when that node is deleted, `last` becomes `null` and the list is empty."""
-speech = """What if a loop waits for null? [[slnc 400]] There is none. [[slnc 300]] The loop went round and round, a thousand steps, until it was stopped. [[slnc 500]] A circular list is traversed with a do while loop, which stops when it is back at the start. [[slnc 400]] And a list of one node points to itself."""
-console = [["a loop \"while (current != null)\" walked 1000 steps and never found null; it was stopped", "bad"], ["a circular traversal is a do-while that stops when it is back at the first node", "ok"], ["a list of one node: Zoe -> (back to Zoe); its next points to itself", "muted"], ["and when that player leaves: (empty), last is null", "muted"]]
-[[act.frame]]
-caption = "A list of one node: Zoe's next is Zoe"
-say = """Here is a circle of one. [[slnc 300]] Zoe's node points to itself."""
-picture = { type = "linked", nodes = ["Zoe"], loops = [[0, 0, "ok"]], null_end = false, pointers = [[0, "last"]] }
+[[story]]
+title = "Taking turns"
+summary = "Each turn moves one pointer"
+detail = "Now a turn is only one step along the circle. Six turns are Ann, Ben, Cat, Dan, and then Ann and Ben again. Nothing special happens after Dan, and there is nothing to check."
+console = [["six turns: Ann, Ben, Cat, Dan, Ann, Ben: 1 step each, and nothing special happens after Dan", "muted"]]
+[[story.frame]]
+caption = "Each turn moves one pointer"
+say = "Now a turn is only one step along the circle. Six turns are Ann, Ben, Cat, Dan, and then Ann and Ben again. Nothing special happens after Dan, and there is nothing to check."
+picture = { type = "linked", circular = true, nodes = ["Ann", "Ben", "Cat", "Dan"], marks = { "0" = "hi", "1" = "hi" }, pointers = [[0, "turns 1 and 5"], [1, "turns 2 and 6"]] }
 
-# ---------------------------------------------------------------- act 5
-[[act]]
-title = "Counting out, and the bill"
-summary = "Five players, every third out: Cat, Ann, Eve, Ben; winner Dan, in 8 steps and 4 pointer changes."
-detail = """In the counting-out game, the players count round the circle and every third one leaves: Cat, then Ann, then Eve, then Ben, and Dan wins. Each removal is one pointer change, `prev.next = gone.next`, and the counting simply carries on past the last player, because there is no end: 8 steps and 4 pointer changes for the whole game. The bill: with no end to stop at, every traversal needs a starting node to come back to, and deleting at the end still walks. `java.util` has no circular linked list; `ArrayDeque` goes round a circular array instead."""
-speech = """Finally, the counting-out game. [[slnc 400]] Every third player leaves. [[slnc 300]] Cat, then Ann, then Eve, then Ben. [[slnc 400]] Dan wins. [[slnc 500]] Each player out is one pointer change, and the counting simply goes round and round. [[slnc 500]] The bill: no end to stop at, so every loop needs a starting point to come back to."""
-console = [["counting out every third player: out: Cat, Ann, Eve, Ben; winner Dan", "ok"], ["8 steps and 4 pointer changes for the whole game", "ok"], ["the bill: no end to stop at, so every traversal needs a starting node to come back to", "amber"], ["already in Java: no circular linked list in java.util; ArrayDeque goes round a circular array instead", "muted"]]
-[[act.frame]]
-caption = "Every third player out; Dan is the winner"
-say = """Here is the circle as the game ends. [[slnc 300]] Four players out, in grey. [[slnc 300]] Dan, in green, is left."""
-picture = { type = "linked", nodes = ["Ann", "Ben", "Cat", "Dan", "Eve"], circular = true, marks = { "0" = "dim", "1" = "dim", "2" = "dim", "3" = "ok", "4" = "dim" } }
+[[story]]
+title = "Eve joins"
+summary = "One more chair at the end of the round"
+detail = "Eve wants to play too, and will be the last of the round. Eve is placed between Dan, who was last, and Ann, who is first. Eve points at Ann, Dan points at Eve, and the list remembers Eve as its last node. That is three pointers, and nobody has to move."
+console = [["insertAtEnd(Eve): 0 steps, 3 pointers set", "muted"]]
+[[story.frame]]
+caption = "One more chair at the end of the round"
+say = "Eve wants to play too, and will be the last of the round. Eve is placed between Dan, who was last, and Ann, who is first. Eve points at Ann, Dan points at Eve, and the list remembers Eve as its last node. That is three pointers, and nobody has to move."
+picture = { type = "linked", circular = true, nodes = ["Ann", "Ben", "Cat", "Dan", "Eve"], marks = { "4" = "new", "3" = "hi" }, pointers = [[0, "next turn"]] }
+
+[[story]]
+title = "Fay joins, and Ann leaves"
+summary = "Eve points past Ann"
+detail = "Fay sits down between Ben and Cat, and Ann has to go home. Eve sits before Ann, so Eve now points at Ben. The circle is closed again. Finding somebody means asking one player after another, one round at most."
+console = [["Fay sits down at position 2, and Ann leaves: 1 pointer changed", "muted"], ["Ben -> Fay -> Cat -> Dan -> Eve -> (back to Ben)", "muted"], ["search(Dan) = 3: that many turns to wait, 4 comparisons", "muted"], ["search(Ann) = -1: one whole lap, 5 comparisons", "muted"]]
+[[story.frame]]
+caption = "Eve points past Ann"
+say = "Fay sits down between Ben and Cat, and Ann has to go home. Eve sits before Ann, so Eve now points at Ben. The circle is closed again. Finding somebody means asking one player after another, one round at most."
+picture = { type = "linked", circular = true, nodes = ["Ben", "Fay", "Cat", "Dan", "Eve"], marks = { "1" = "new", "4" = "hi" }, pointers = [[0, "next turn"]] }
+
+[[story]]
+title = "Every third one is out"
+summary = "The winner is Dan"
+detail = "Here is an old counting game. Five players stand in a circle, and every third one is out, until a single one is left. With a circle this is very simple: go two steps on, take the next one out, and go on counting from there. Cat is out first, then Ann, Eve and Ben. Dan wins."
+console = [["five players, and every third one is out: Ann -> Ben -> Cat -> Dan -> Eve -> (back to Ann)", "muted"], ["out: Cat, Ann, Eve, Ben; winner Dan, after 8 steps round the table", "muted"]]
+[[story.frame]]
+caption = "The winner is Dan"
+say = "Here is an old counting game. Five players stand in a circle, and every third one is out, until a single one is left. With a circle this is very simple: go two steps on, take the next one out, and go on counting from there. Cat is out first, then Ann, Eve and Ben. Dan wins."
+picture = { type = "linked", circular = true, nodes = ["Ann", "Ben", "Cat", "Dan", "Eve"], marks = { "2" = "bad", "0" = "bad", "4" = "bad", "1" = "bad", "3" = "ok" }, pointers = [[0, "count from here"]] }
+
+[[story]]
+title = "What is quick"
+summary = "O(1) for a turn"
+detail = "What does it cost? The next turn, a new player at either end, and taking the first one away are one step in every case: O of one. Only the last player is hard to take away. The whole circle must be walked to find the one before, which is O of n."
+console = [["next turn, insert at either end, delete at the beginning: 1 step in every case", "muted"], ["delete at the end: a whole lap to find the node before the last, O(n), every time", "muted"]]
+[[story.frame]]
+caption = "O(1) for a turn"
+say = "What does it cost? The next turn, a new player at either end, and taking the first one away are one step in every case: O of one. Only the last player is hard to take away. The whole circle must be walked to find the one before, which is O of n."
+picture = { type = "group", items = [{ type = "array", index = false, cells = ["best 1", "average 1", "worst 1"], marks = { "0" = "ok", "1" = "ok", "2" = "ok" }, title = "the next turn" }, { type = "array", index = false, cells = ["always a whole round"], marks = { "0" = "hi" }, title = "taking the last one away" }], vertical = true }
+
+[[story]]
+title = "What is slow"
+summary = "O(n) to search"
+detail = "Searching among one thousand players takes one step at best, five hundred on average, and a thousand at worst: O of n. The space is one pointer for each player. To sum up: when something goes round and round, let the data go round too. Computers use such circles to give each running program its turn."
+console = [["search, and delete by key, among 1,000: best 1, average 500.5, worst 1,000 comparisons", "muted"], ["space: one node and one pointer for each element, O(n)", "muted"], ["already in Java: nothing circular in java.util; games usually keep an index and use % size", "muted"]]
+[[story.frame]]
+caption = "O(n) to search"
+say = "Searching among one thousand players takes one step at best, five hundred on average, and a thousand at worst: O of n. The space is one pointer for each player. To sum up: when something goes round and round, let the data go round too. Computers use such circles to give each running program its turn."
+picture = { type = "array", index = false, cells = ["best 1", "average 500.5", "worst 1,000"], marks = { "0" = "ok", "1" = "hi", "2" = "bad" }, title = "players looked at, among 1,000" }
 
 [animation]
+made_by = "tools/animkit"
 subtitle = "Players round a board game as a circular linked list: last.next as the first node, O(1) insertion at both ends, turns with no special case, the loop that waits for null, and the counting-out game."
 
 [docs.problem]
@@ -290,7 +314,7 @@ objectives = [
   "Traverse with a do-while that stops back at the start.",
   "Simulate the counting-out game.",
 ]
-walkthrough = """Start with the table analogy. Run the demo; in act two, show that last.next is the first node. In act three, perform insertAtEnd on the board as insert-at-beginning plus a move of last. In act four, discuss why while (current != null) never stops. Play the counting-out game with the class in act five."""
+walkthrough = """Start with the table analogy. Run the demo and show that last.next is the first node. Then perform insertAtEnd on the board as insert-at-beginning plus a move of last. After that, discuss why while (current != null) never stops. Play the counting-out game with the class."""
 
 [docs.explained]
 sentence = """A circular linked list points its last node back to its first and keeps only last, so both ends are one step away, turns need no special case, and traversals stop when they come back round rather than at null."""
@@ -307,7 +331,7 @@ requirements = [
   "Written by hand: `Node` with `data` and `next`; the list keeps only `last`; no Java collections.",
   "insertAtBeginning, insertAtEnd, insertAtPosition, deleteAtBeginning, deleteAtEnd, deleteByKey, search, display, count; turns; countOut.",
   "Steps, comparisons and pointer changes counted; underflow reported.",
-  "The demo prints five acts whose numbers the tests assert.",
+  "The demo tells one connected story whose numbers the tests assert.",
 ]
 nongoals = ["A doubly linked circle", "Recursive versions (circular-linked-list-v2)", "Generic element types (circular-linked-list-v3)"]
 
@@ -317,7 +341,7 @@ kind = "flow"
 title = "Circular Linked List: the pieces"
 caption = "The list keeps only last; last.next is the first node; the nodes form a circle."
 nodes = [
-  { id = "demo", label = "Demo", sub = "CircularLinkedListDemo, five acts", col = 0, row = 0, colour = "client" },
+  { id = "demo", label = "Demo", sub = "CircularLinkedListDemo, one story", col = 0, row = 0, colour = "client" },
   { id = "list", label = "CircularLinkedList", sub = "last only", col = 1, row = 0, colour = "accent" },
   { id = "lastn", label = "last node", sub = "Dan", col = 2, row = 0, colour = "green" },
   { id = "firstn", label = "first node = last.next", sub = "Ann", col = 2, row = 1, colour = "green" },
@@ -392,9 +416,9 @@ body = ["circular: the last node's next is the first", "last: the only pointer t
 narration = """The words. [[slnc 400]] Circular: the last node's next pointer is the first node. [[slnc 400]] Last is the only pointer the list keeps. [[slnc 400]] The first node is last dot next. [[slnc 400]] And a traversal is a do while loop, which stops when it is back at the start."""
 
 [[scene]]
-key = "acts"
-kind = "acts"
-title = "acts"
+key = "story"
+kind = "story"
+title = "story"
 narration = ""
 
 [[scene]]
@@ -423,4 +447,4 @@ key = "outro"
 kind = "outro"
 title = "Thanks for Watching"
 body = ["Full source, notes, pictures and an animated walkthrough", "are in the repository. Try the three exercises", "in docs/exercises.md."]
-narration = """That's the circular linked list. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] The last node points back to the first, so one pointer reaches both ends, and every loop stops back where it started. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Find where to sit to win the counting-out game with every second player out. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]] Thanks for watching."""
+narration = """That's the circular linked list. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] The last node points back to the first, so one pointer reaches both ends, and every loop stops back where it started. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Find where to sit to win the counting-out game with every second player out. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]]"""

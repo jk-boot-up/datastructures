@@ -23,15 +23,15 @@ CHAPTERS
 00:00 Introduction
 00:41 The Everyday Idea
 01:00 The Words
-01:18 Act One — Recursion along prev, with equals
+01:18 Recursion along prev, with equals
 01:40 Recursion along prev, with equals
-01:45 Act Two — The same recursion, any type
+01:45 The same recursion, any type
 01:56 The same recursion, any type
-01:58 Act Three — Both ends without recursion; the middle found recursively
+01:58 Both ends without recursion; the middle found recursively
 02:19 Both ends without recursion; the middle found recursively
-02:22 Act Four — Reversal, recursively
+02:22 Reversal, recursively
 02:36 Reversal, recursively
-02:39 Act Five — The limit of recursion
+02:39 The limit of recursion
 02:54 The limit of recursion
 02:58 Time and Space Complexity
 03:19 The Four Doubly Linked Lists
@@ -53,15 +53,15 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:41 The Everyday Idea
 01:00 The Words
-01:18 Act One — Recursion along prev, with equals
+01:18 Recursion along prev, with equals
 01:40 Recursion along prev, with equals
-01:45 Act Two — The same recursion, any type
+01:45 The same recursion, any type
 01:56 The same recursion, any type
-01:58 Act Three — Both ends without recursion; the middle found recursively
+01:58 Both ends without recursion; the middle found recursively
 02:19 Both ends without recursion; the middle found recursively
-02:22 Act Four — Reversal, recursively
+02:22 Reversal, recursively
 02:36 Reversal, recursively
-02:39 Act Five — The limit of recursion
+02:39 The limit of recursion
 02:54 The limit of recursion
 02:58 Time and Space Complexity
 03:19 The Four Doubly Linked Lists

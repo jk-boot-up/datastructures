@@ -14,7 +14,7 @@
 
 ## Costs
 
-| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |
 | --- | --- | --- | --- | --- |
 | Display / count | Follow next pointers from head to null | O(n) / O(n) / O(n) | O(1) | 6 steps for 6 clues |
 | Insert at beginning | newNode.next = head; head = newNode | O(1) / O(1) / O(1) | O(1) | 2 pointer changes |

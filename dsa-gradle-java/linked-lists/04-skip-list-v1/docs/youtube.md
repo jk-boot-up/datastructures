@@ -23,15 +23,15 @@ CHAPTERS
 00:00 Introduction
 00:52 The Everyday Idea
 01:20 Words First
-01:45 Act One — A stopping service only
+01:45 A stopping service only
 02:10 A stopping service only
-02:26 Act Two — Express lanes
+02:26 Express lanes
 02:54 Express lanes
-03:16 Act Three — Ride the express, then change
+03:16 Ride the express, then change
 03:41 Ride the express, then change
-04:20 Act Four — An unlucky coin
+04:20 An unlucky coin
 04:45 An unlucky coin
-05:02 Act Five — The bill, at a thousand stations
+05:02 The bill, at a thousand stations
 05:28 The bill, at a thousand stations
 05:48 What Each Operation Costs
 06:23 Common Mistakes
@@ -53,15 +53,15 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:52 The Everyday Idea
 01:20 Words First
-01:45 Act One — A stopping service only
+01:45 A stopping service only
 02:10 A stopping service only
-02:26 Act Two — Express lanes
+02:26 Express lanes
 02:54 Express lanes
-03:16 Act Three — Ride the express, then change
+03:16 Ride the express, then change
 03:41 Ride the express, then change
-04:20 Act Four — An unlucky coin
+04:20 An unlucky coin
 04:45 An unlucky coin
-05:02 Act Five — The bill, at a thousand stations
+05:02 The bill, at a thousand stations
 05:28 The bill, at a thousand stations
 05:48 What Each Operation Costs
 06:23 Common Mistakes

@@ -62,23 +62,23 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of guards on a train. Asked how many carriages are behind, a guard asks the guard in the next carriage back, and waits. At the last carriage, the answer is none. Then the answers come back, each guard adding one. The same works towards the front. That is recursion on a doubly linked list.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. A recursion can follow the next pointer, or the previous pointer. The base case is null, or the node you want. Finding is recursive, and linking is one step. And the depth is one frame per node walked.</p>
-<h2 id="4-act-one-the-same-recursion-in-both-directions">4. Act One — The same recursion in both directions</h2>
+<h2 id="4-the-same-recursion-in-both-directions">4. The same recursion in both directions</h2>
 <p>First, the same recursion in both directions. Display backward starts at the tail, the mountain. It prints it, and calls itself on the previous node. Forest, dog, cake, beach. Then null: the base case. Display forward is the same, following next from the head. Five calls deep, either way.</p>
 <h2 id="5-the-same-recursion-in-both-directions">5. The same recursion in both directions</h2>
 <p>Here is the call stack. Each call waits for the call on the node before it. On top, null: past the head.</p>
-<h2 id="6-act-two-both-ends-need-no-recursion">6. Act Two — Both ends need no recursion</h2>
+<h2 id="6-both-ends-need-no-recursion">6. Both ends need no recursion</h2>
 <p>Both ends need no recursion. Inserting at the beginning and at the end uses the head and the tail directly. Depth zero. So does deleting at the end. Counting must visit every node, so it recurses six deep.</p>
 <h2 id="7-both-ends-need-no-recursion">7. Both ends need no recursion</h2>
 <p>Here is the album with its new first photo. Head and tail reach both ends without a walk.</p>
-<h2 id="8-act-three-find-recursively-link-in-o-1">8. Act Three — Find recursively, link in O(1)</h2>
+<h2 id="8-find-recursively-link-in-o-1">8. Find recursively, link in O(1)</h2>
 <p>In the middle, an operation first finds, then changes. Search for the forest recurses five deep. Insert at position three finds the node before it, two calls deep, then sets four pointers. Delete the cake finds it three calls deep, then changes two pointers. Only the finding is recursive.</p>
 <h2 id="9-find-recursively-link-in-o-1">9. Find recursively, link in O(1)</h2>
 <p>Here is the album after the deletion. Beach and garden now point at each other.</p>
-<h2 id="10-act-four-reversal-recursively">10. Act Four — Reversal, recursively</h2>
+<h2 id="10-reversal-recursively">10. Reversal, recursively</h2>
 <p>Reversal, recursively. Each call swaps its node's previous and next pointers. Then it recurses on the old next, which it saved first. Five calls deep. Finally the head and the tail are swapped.</p>
 <h2 id="11-reversal-recursively">11. Reversal, recursively</h2>
 <p>Here is the reversed album.</p>
-<h2 id="12-act-five-the-limit-of-recursion">12. Act Five — The limit of recursion</h2>
+<h2 id="12-the-limit-of-recursion">12. The limit of recursion</h2>
 <p>And the limit. A million photos, inserted at the end, with no recursion. Counting them recursively needs a million frames. The stack overflows. The loop version needs order one extra space.</p>
 <h2 id="13-the-limit-of-recursion">13. The limit of recursion</h2>
 <p>One call per node. Far too many.</p>

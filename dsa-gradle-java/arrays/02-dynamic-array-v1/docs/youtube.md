@@ -23,15 +23,15 @@ CHAPTERS
 00:00 Introduction
 00:49 The Everyday Idea
 01:22 Two Numbers To Keep Apart
-01:47 Act One — A playlist in a fixed array
+01:47 A playlist in a fixed array
 02:16 A playlist in a fixed array
-02:56 Act Two — Size and capacity
+02:56 Size and capacity
 03:20 Size and capacity
-03:52 Act Three — Full? Double it
+03:52 Full? Double it
 04:18 Full? Double it
-05:09 Act Four — The middle, and the spare places
+05:09 The middle, and the spare places
 05:32 The middle, and the spare places
-06:13 Act Five — The bill
+06:13 The bill
 06:50 The bill
 07:09 Time and Space Complexity
 07:45 Common Mistakes
@@ -53,15 +53,15 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:49 The Everyday Idea
 01:22 Two Numbers To Keep Apart
-01:47 Act One — A playlist in a fixed array
+01:47 A playlist in a fixed array
 02:16 A playlist in a fixed array
-02:56 Act Two — Size and capacity
+02:56 Size and capacity
 03:20 Size and capacity
-03:52 Act Three — Full? Double it
+03:52 Full? Double it
 04:18 Full? Double it
-05:09 Act Four — The middle, and the spare places
+05:09 The middle, and the spare places
 05:32 The middle, and the spare places
-06:13 Act Five — The bill
+06:13 The bill
 06:50 The bill
 07:09 Time and Space Complexity
 07:45 Common Mistakes

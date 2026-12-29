@@ -63,53 +63,56 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p><em>The last node points back to the first; the list keeps only last, and last.next is the first node</em></p>
 <h2 id="the-everyday-idea">The everyday idea</h2>
 <p>Picture friends sitting round a table playing a board game. When your turn ends, you pass the dice to your left. After the last person, the dice simply carry on to the first person again, because a circle has no last seat. A newcomer squeezes in between two players; someone who is out leaves their seat, and the person before them passes straight to the person after. Nobody ever has to say "we have reached the end, go back to the start".</p>
-<h2 id="the-5-acts">The 5 acts</h2>
-<h3 id="act-1-players-in-a-straight-line">Act 1: Players in a straight line</h3>
-<p>With the players in an ordinary list, Ann -&gt; Ben -&gt; Cat -&gt; Dan -&gt; null, taking turns works until Dan. Dan's next is <code>null</code>: the line has ended, and every round a special case must send the turn back to Ann. In six turns that special case is needed once; in a long game, once every round.</p>
-<p><img alt="A straight line: Dan&#x27;s next is null" src="images/act-1-1.png"></p>
-<p><strong>A straight line: Dan's next is null</strong> Here is the straight line. Dan's next pointer is null. The turn has nowhere to go.</p>
+<h2 id="the-story">The story</h2>
+<h3 id="after-the-last-player">After the last player</h3>
+<p><img alt="A straight list ends, but the game goes on" src="images/story-1-1.png"></p>
+<p><strong>A straight list ends, but the game goes on</strong> Four friends play a card game: Ann, Ben, Cat and Dan. After Dan, it is Ann's turn again. A straight list ends at Dan, with a pointer to nothing. So at every turn the program must ask whether the list is at its end, and jump back to the start.</p>
 <p>What the demo printed:</p>
-<pre><code>Ann -&gt; Ben -&gt; Cat -&gt; Dan -&gt; null
-6 turns: Ann, Ben, Cat, Dan, Ann, Ben; after Dan the line ends, and 1 special case sends it back to Ann</code></pre>
-<h3 id="act-2-join-the-ends-last-next-is-the-first-node">Act 2: Join the ends: last.next is the first node</h3>
-<p>In the circular list, Dan's next points back to Ann. The list keeps a single pointer, <code>last</code>, to Dan; the first node is <code>last.next</code>, Ann. So both ends are one step from one pointer, and building the table with <code>insertAtEnd</code> walks nowhere: 12 pointer changes for four players, and 0 steps. The display is a do-while from Ann round to Ann.</p>
-<p><img alt="A circle: Dan is last, and Dan&#x27;s next is Ann" src="images/act-2-1.png"></p>
-<p><strong>A circle: Dan is last, and Dan's next is Ann</strong> Here is the circle. Last points at Dan. Dan points back to Ann.</p>
+<pre><code>Ann, Ben, Cat, Dan; and after Dan it is Ann&#x27;s turn again
+a straight list ends at Dan: every turn needs a check for null, and a jump back to the start</code></pre>
+<h3 id="joining-the-two-ends">Joining the two ends</h3>
+<p><img alt="The last one points at the first" src="images/story-2-1.png"></p>
+<p><strong>The last one points at the first</strong> At a round table there is no end. So let the last node point back at the first. This is a circular linked list. There is no null in it anywhere. The list remembers the last node, because the first is just one step behind it. That way both ends are close at hand.</p>
 <p>What the demo printed:</p>
-<pre><code>built with insertAtEnd: 0 steps, 12 pointer changes; the list keeps only last
-display(): Ann -&gt; Ben -&gt; Cat -&gt; Dan -&gt; (back to Ann)
-last = Dan, last.next = Ann: both ends are one step from one pointer</code></pre>
-<h3 id="act-3-turns-insertion-and-deletion">Act 3: Turns, insertion and deletion</h3>
-<p>Six turns take six steps, with no special case: after Dan comes Ann. <code>insertAtBeginning(&quot;Eve&quot;)</code> puts Eve between Dan and Ann: 2 pointer changes. <code>insertAtEnd(&quot;Fay&quot;)</code> does the same and then moves <code>last</code> on to Fay: 3 pointer changes, no walking. <code>insertAtPosition(3, &quot;Gus&quot;)</code> walks 2 steps to Ben and links Gus in after Ben. <code>deleteAtBeginning</code> removes Eve by pointing <code>last</code> past Eve's node: 1 pointer. <code>deleteAtEnd</code> must find the node before Fay, walking 4 steps round from Ann to Dan, because a singly linked circle cannot step back. <code>deleteByKey(&quot;Cat&quot;)</code> goes round comparing: 4 comparisons, 1 pointer change.</p>
-<p><img alt="insertAtEnd(&quot;Fay&quot;): Fay goes in after Dan, then last moves on to Fay" src="images/act-3-1.png"></p>
-<p><strong>insertAtEnd("Fay"): Fay goes in after Dan, then last moves on to Fay</strong> Here is the insertion at the end. Fay goes in between Dan and the first player. Then last moves on to Fay. No walking at all.</p>
+<pre><code>a table for one points back at itself: Ann -&gt; (back to Ann)
+Ann -&gt; Ben -&gt; Cat -&gt; Dan -&gt; (back to Ann)</code></pre>
+<h3 id="taking-turns">Taking turns</h3>
+<p><img alt="Each turn moves one pointer" src="images/story-3-1.png"></p>
+<p><strong>Each turn moves one pointer</strong> Now a turn is only one step along the circle. Six turns are Ann, Ben, Cat, Dan, and then Ann and Ben again. Nothing special happens after Dan, and there is nothing to check.</p>
 <p>What the demo printed:</p>
-<pre><code>6 turns: Ann, Ben, Cat, Dan, Ann, Ben; 6 steps, no special case
-insertAtBeginning(&quot;Eve&quot;): 0 steps, 2 pointer changes
-insertAtEnd(&quot;Fay&quot;): 0 steps, 3 pointer changes: insert at the beginning, then move last on
-insertAtPosition(3, &quot;Gus&quot;): 2 steps, 2 pointer changes
-deleteAtBeginning() removed Eve: 1 pointer change
-deleteAtEnd() removed Fay: 4 steps round to the node before last
-deleteByKey(&quot;Cat&quot;): 4 comparisons, 1 pointer change
-Ann -&gt; Ben -&gt; Gus -&gt; Dan -&gt; (back to Ann)</code></pre>
-<h3 id="act-4-waiting-for-null">Act 4: Waiting for null</h3>
-<p>Code written for a straight list waits for <code>null</code>, and a circular list has none: the loop went round the four players 250 times, 1,000 steps, until the demo stopped it. A circular traversal is a do-while: visit, move on, and stop when back at the first node. A list of one node is a circle of one, pointing to itself; when that node is deleted, <code>last</code> becomes <code>null</code> and the list is empty.</p>
-<p><img alt="A list of one node: Zoe&#x27;s next is Zoe" src="images/act-4-1.png"></p>
-<p><strong>A list of one node: Zoe's next is Zoe</strong> Here is a circle of one. Zoe's node points to itself.</p>
+<pre><code>six turns: Ann, Ben, Cat, Dan, Ann, Ben: 1 step each, and nothing special happens after Dan</code></pre>
+<h3 id="eve-joins">Eve joins</h3>
+<p><img alt="One more chair at the end of the round" src="images/story-4-1.png"></p>
+<p><strong>One more chair at the end of the round</strong> Eve wants to play too, and will be the last of the round. Eve is placed between Dan, who was last, and Ann, who is first. Eve points at Ann, Dan points at Eve, and the list remembers Eve as its last node. That is three pointers, and nobody has to move.</p>
 <p>What the demo printed:</p>
-<pre><code>a loop &quot;while (current != null)&quot; walked 1000 steps and never found null; it was stopped
-a circular traversal is a do-while that stops when it is back at the first node
-a list of one node: Zoe -&gt; (back to Zoe); its next points to itself
-and when that player leaves: (empty), last is null</code></pre>
-<h3 id="act-5-counting-out-and-the-bill">Act 5: Counting out, and the bill</h3>
-<p>In the counting-out game, the players count round the circle and every third one leaves: Cat, then Ann, then Eve, then Ben, and Dan wins. Each removal is one pointer change, <code>prev.next = gone.next</code>, and the counting simply carries on past the last player, because there is no end: 8 steps and 4 pointer changes for the whole game. The bill: with no end to stop at, every traversal needs a starting node to come back to, and deleting at the end still walks. <code>java.util</code> has no circular linked list; <code>ArrayDeque</code> goes round a circular array instead.</p>
-<p><img alt="Every third player out; Dan is the winner" src="images/act-5-1.png"></p>
-<p><strong>Every third player out; Dan is the winner</strong> Here is the circle as the game ends. Four players out, in grey. Dan, in green, is left.</p>
+<pre><code>insertAtEnd(Eve): 0 steps, 3 pointers set</code></pre>
+<h3 id="fay-joins-and-ann-leaves">Fay joins, and Ann leaves</h3>
+<p><img alt="Eve points past Ann" src="images/story-5-1.png"></p>
+<p><strong>Eve points past Ann</strong> Fay sits down between Ben and Cat, and Ann has to go home. Eve sits before Ann, so Eve now points at Ben. The circle is closed again. Finding somebody means asking one player after another, one round at most.</p>
 <p>What the demo printed:</p>
-<pre><code>counting out every third player: out: Cat, Ann, Eve, Ben; winner Dan
-8 steps and 4 pointer changes for the whole game
-the bill: no end to stop at, so every traversal needs a starting node to come back to
-already in Java: no circular linked list in java.util; ArrayDeque goes round a circular array instead</code></pre>
+<pre><code>Fay sits down at position 2, and Ann leaves: 1 pointer changed
+Ben -&gt; Fay -&gt; Cat -&gt; Dan -&gt; Eve -&gt; (back to Ben)
+search(Dan) = 3: that many turns to wait, 4 comparisons
+search(Ann) = -1: one whole lap, 5 comparisons</code></pre>
+<h3 id="every-third-one-is-out">Every third one is out</h3>
+<p><img alt="The winner is Dan" src="images/story-6-1.png"></p>
+<p><strong>The winner is Dan</strong> Here is an old counting game. Five players stand in a circle, and every third one is out, until a single one is left. With a circle this is very simple: go two steps on, take the next one out, and go on counting from there. Cat is out first, then Ann, Eve and Ben. Dan wins.</p>
+<p>What the demo printed:</p>
+<pre><code>five players, and every third one is out: Ann -&gt; Ben -&gt; Cat -&gt; Dan -&gt; Eve -&gt; (back to Ann)
+out: Cat, Ann, Eve, Ben; winner Dan, after 8 steps round the table</code></pre>
+<h3 id="what-is-quick">What is quick</h3>
+<p><img alt="O(1) for a turn" src="images/story-7-1.png"></p>
+<p><strong>O(1) for a turn</strong> What does it cost? The next turn, a new player at either end, and taking the first one away are one step in every case: O of one. Only the last player is hard to take away. The whole circle must be walked to find the one before, which is O of n.</p>
+<p>What the demo printed:</p>
+<pre><code>next turn, insert at either end, delete at the beginning: 1 step in every case
+delete at the end: a whole lap to find the node before the last, O(n), every time</code></pre>
+<h3 id="what-is-slow">What is slow</h3>
+<p><img alt="O(n) to search" src="images/story-8-1.png"></p>
+<p><strong>O(n) to search</strong> Searching among one thousand players takes one step at best, five hundred on average, and a thousand at worst: O of n. The space is one pointer for each player. To sum up: when something goes round and round, let the data go round too. Computers use such circles to give each running program its turn.</p>
+<p>What the demo printed:</p>
+<pre><code>search, and delete by key, among 1,000: best 1, average 500.5, worst 1,000 comparisons
+space: one node and one pointer for each element, O(n)
+already in Java: nothing circular in java.util; games usually keep an index and use % size</code></pre>
 <h2 id="the-operations-in-code">The operations in code</h2>
 <h3 id="insertion-at-the-beginning">Insertion at the beginning</h3>
 <pre><code>/**
@@ -207,7 +210,7 @@ public String countOut(int k) {
 }</code></pre>
 <p><code>prev</code> counts k - 1 steps round the circle; the node after it is out, and <code>prev.next = gone.next</code> removes it. The circle never ends, so counting simply carries on past the last player.</p>
 <h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
-<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space</th><th>Steps counted in the demo</th></tr></thead><tbody><tr><td>Display / count</td><td>do-while from last.next until back at last.next</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>4 steps for 4 players</td></tr><tr><td>Next turn</td><td>current = current.next, always, with no special case</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>6 turns in 6 steps</td></tr><tr><td>Insert at beginning</td><td>newNode.next = last.next; last.next = newNode</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>0 steps, 2 pointer changes</td></tr><tr><td>Insert at end</td><td>Insert at the beginning, then last = the new node</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>0 steps, 3 pointer changes</td></tr><tr><td>Insert at position</td><td>Walk to the node before, then 2 pointers</td><td>O(1) at 0 / O(n) / O(n)</td><td>O(1)</td><td>2 steps, 2 pointer changes</td></tr><tr><td>Delete at beginning</td><td>last.next = last.next.next</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>1 pointer change</td></tr><tr><td>Delete at end</td><td>Walk round to the node before last; it points to the first and becomes last</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>4 steps on 6 nodes</td></tr><tr><td>Delete by key / search</td><td>Go round once with prev and current</td><td>O(1) / O(n) / O(n)</td><td>O(1)</td><td>4 comparisons, 1 pointer change</td></tr><tr><td>Counting out (k)</td><td>Count k round the circle, unlink, repeat until one is left</td><td>O(n k) / O(n k) / O(n k)</td><td>O(1)</td><td>8 steps, 4 pointer changes for 5 players, k = 3</td></tr></tbody></table>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space</th><th>Steps, counted on the example</th></tr></thead><tbody><tr><td>Display / count</td><td>do-while from last.next until back at last.next</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>4 steps for 4 players</td></tr><tr><td>Next turn</td><td>current = current.next, always, with no special case</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>6 turns in 6 steps</td></tr><tr><td>Insert at beginning</td><td>newNode.next = last.next; last.next = newNode</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>0 steps, 2 pointer changes</td></tr><tr><td>Insert at end</td><td>Insert at the beginning, then last = the new node</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>0 steps, 3 pointer changes</td></tr><tr><td>Insert at position</td><td>Walk to the node before, then 2 pointers</td><td>O(1) at 0 / O(n) / O(n)</td><td>O(1)</td><td>2 steps, 2 pointer changes</td></tr><tr><td>Delete at beginning</td><td>last.next = last.next.next</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>1 pointer change</td></tr><tr><td>Delete at end</td><td>Walk round to the node before last; it points to the first and becomes last</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>4 steps on 6 nodes</td></tr><tr><td>Delete by key / search</td><td>Go round once with prev and current</td><td>O(1) / O(n) / O(n)</td><td>O(1)</td><td>4 comparisons, 1 pointer change</td></tr><tr><td>Counting out (k)</td><td>Count k round the circle, unlink, repeat until one is left</td><td>O(n k) / O(n k) / O(n k)</td><td>O(1)</td><td>8 steps, 4 pointer changes for 5 players, k = 3</td></tr></tbody></table>
 <h2 id="compared-with-related-structures">Compared with related structures</h2>
 <p>How a circular linked list compares with its neighbours (n nodes):</p>
 <table><thead><tr><th>Operation</th><th>Circular list (last pointer)</th><th>Singly list (head only)</th><th>Doubly list (head, tail)</th></tr></thead><tbody><tr><td>Insert at the beginning</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr><tr><td>Insert at the end</td><td>O(1)</td><td>O(n)</td><td>O(1)</td></tr><tr><td>Delete at the beginning</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr><tr><td>Delete at the end</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr><tr><td>Next after the last node</td><td>the first node</td><td>null</td><td>null</td></tr><tr><td>Loop end condition</td><td>back at the start (do-while)</td><td>null</td><td>null</td></tr><tr><td>Pointers per node</td><td>1</td><td>1</td><td>2</td></tr></tbody></table>

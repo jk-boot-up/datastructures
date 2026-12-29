@@ -33,27 +33,32 @@ Without a generic array, a C program needs one array implementation per element 
 | **function pointer** | A variable holding the address of a function, such as `CompareFn compare`; calling `compare(x, y)` runs whichever function was passed. |
 | **type safety** | The compiler checking that values have the types the code expects. Through `void *`, it cannot. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts; `make test` checks that it still prints exactly `tests/expected-output.txt`:
+Run the demo and it follows the example from start to finish; `make test` checks that it still prints exactly `tests/expected-output.txt`:
 
 ```bash
 make run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. One array type, any element type | The same functions hold ints, day names and Reading structs; passing the wrong type would compile, because void * is never checked. |
-| 2. Inside: bytes and an element size | Sizes are 4, 8 and 12 bytes; element 3 of the readings is at data + 36; copying the names copies pointers, so both arrays share the text. |
-| 3. Searching with comparison functions | Linear search finds 24 with compare_int in 5 comparisons; compare_name finds a day name typed by the user because strcmp compares text, while == compares addresses; binary search takes 3 comparisons for 24 and for "Thu". |
-| 4. Insertion, deletion, overflow | Inserting a reading at index 2 is 5 shifts of 12 bytes; deleting index 0 is 7 shifts; at 10 of 10 the next insertion is an overflow. |
-| 5. One algorithm, many orders | find_max with compare_reading gives Thu 25 C; with compare_name it gives Wed; reverse swaps 3 elements byte by byte; qsort and bsearch work the same way. |
+| Two arrays that must agree | Two arrays, and only our memory keeps them together |
+| One array of whole readings | Day and temperature are one element |
+| The hottest day | Six comparisons for seven days |
+| One after another | Linear search: five comparisons |
+| Half of it at a time | Binary search: two comparisons |
+| Making room | Five readings move to the right |
+| Closing a gap | Seven readings move to the left |
+| No room left | The capacity never changes |
+| Reading and searching | O(n) against O(log n) |
+| Adding, taking out, and space | O(1) at the end, O(n) at the front |
 
-Each act is drawn step by step in [the explained walkthrough](docs/static-array-v3-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/static-array-v3-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what that costs in the worked example, as the demo prints it.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what that costs in the worked example.
 
 | Operation | What it does | Time: best / average / worst | Extra space | In the example |
 | --- | --- | --- | --- | --- |
@@ -151,7 +156,9 @@ The generic static array against the int-only static array and the generic dynam
 
 ```
 src/
-├── demo.c           Tells the story of the generic static array in five acts
+├── costs.c          Sums up costs the demo has measured
+├── costs.h          Sums up costs the demo has measured
+├── demo.c           Follows a weather station's week of temperatures: read, searched, corrected, and grown out of
 ├── elements.c       Comparison and print functions: the only code that knows what the elements really are
 ├── elements.h       The element types of the demo, and the comparison and print functions for each
 ├── generic_array.c  The generic array's operations: the static-array-v1 loops, moving elem_size bytes at a time
@@ -222,7 +229,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Static Array (Generic), explained](docs/static-array-v3-explained.md) | every act, picture by picture |
+| [Static Array (Generic), explained](docs/static-array-v3-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |

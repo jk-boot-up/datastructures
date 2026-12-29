@@ -1,0 +1,110 @@
+/** Follows a help desk that must always know which request is the next to be answered. */
+#include <stdio.h>
+
+#include "costs.h"
+#include "mixed.h"
+#include "pairing_heap.h"
+
+#define ELEMENT(n) (n)
+
+static int number_of(int element) {
+    return element;
+}
+
+static void fill(PairingHeap *desk, const int *minutes, int n) {
+    create(desk);
+    for (int i = 0; i < n; i++) {
+        insert(desk, ELEMENT(minutes[i]));
+    }
+}
+
+/** Writes a node with the ones below it in brackets: value(below below). */
+static void shape(const struct node *node) {
+    printf("%d", number_of(node->value));
+    for (const struct node *below = node->below; below != NULL; below = below->next) {
+        printf("%c", below == node->below ? '(' : ' ');
+        shape(below);
+    }
+    if (node->below != NULL) {
+        printf(")");
+    }
+}
+
+static void show(const char *label, const PairingHeap *desk) {
+    printf("  %s", label);
+    shape(desk->root);
+    printf("\n");
+}
+
+/** To join a row of n nodes to one heap takes n - 1 comparisons, in whatever order they are joined. */
+static long comparisons_to_remove(const PairingHeap *desk) {
+    long row = 0;
+    for (const struct node *node = desk->root->below; node != NULL; node = node->next) {
+        row++;
+    }
+    return row == 0 ? 0 : row - 1;
+}
+
+int main(void) {
+    enum { N = 1000 };
+    printf("A help desk on a busy day\n");
+    printf("  each request has some minutes left until it must be answered, and the one with the fewest is next\n");
+    printf("  requests pour in all the time, so taking one in must be quick\n");
+    printf("  the idea: do as little as possible now, and tidy up only when a request is answered\n");
+
+    printf("\nA new request is one comparison\n");
+    PairingHeap desk, other;
+    fill(&desk, (int[]) {5, 8}, 2);
+    show("requests with 5 and 8 minutes, as top(those below): ", &desk);
+    insert(&desk, ELEMENT(3));
+    show("one with 3 minutes comes in, is compared with the top, and goes above it: ", &desk);
+    insert(&desk, ELEMENT(9));
+    insert(&desk, ELEMENT(6));
+    insert(&desk, ELEMENT(7));
+    show("9, 6 and 7 come in, and each is hung below the 3: ", &desk);
+
+    printf("\nTwo desks become one\n");
+    fill(&other, (int[]) {10, 4}, 2);
+    show("the other desk: ", &other);
+    merge(&desk, &other);
+    printf("  the two tops are compared, and that is all: 1 comparison\n");
+    show("", &desk);
+
+    printf("\nThe first one leaves a row\n");
+    int first;
+    long needed = comparisons_to_remove(&desk);
+    remove_first(&desk, &first);
+    printf("  %d is answered, and 4, 7, 6, 9 and 5 are left in a row\n", number_of(first));
+    printf("  first in pairs: 4 with 7, 6 with 9, and 5 stays alone\n");
+    printf("  then from the last pair to the first: 5 with 6, and 4 with 5\n");
+    printf("  %ld comparisons, and the row is short again: ", needed);
+    shape(desk.root);
+
+    printf("\n\nAnswered one after another\n  ");
+    for (const char *comma = ""; remove_first(&desk, &first) == STATUS_OK; comma = ", ") {
+        printf("%s%d", comma, number_of(first));
+    }
+    printf("\n");
+    destroy(&desk);
+    destroy(&other);
+
+    printf("\nGood days and bad days\n");
+    static int order[N];
+    static long costs[N];
+    mixed_order(order, N);
+    PairingHeap many;
+    fill(&many, order, N);
+    for (int i = 0; i < N; i++) {
+        costs[i] = comparisons_to_remove(&many);
+        remove_first(&many, &first);
+    }
+    destroy(&many);
+    printf("  1,000 requests come in, in a mixed order: 1 comparison each, and none for the first\n");
+    printf("  the first answer after that tidies up everything: %ld comparisons\n", costs[0]);
+    print_costs("all 1,000 answers", costs, N, "comparisons");
+    printf("  first, insert and merge: O(1), always\n");
+    printf("  remove_first: average O(log n) over many answers, worst O(n) for a single one\n");
+    printf("  space: O(n), two pointers for each request\n");
+    printf("  already in C: nothing\n");
+    return 0;
+}

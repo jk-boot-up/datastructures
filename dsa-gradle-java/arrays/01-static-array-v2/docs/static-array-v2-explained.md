@@ -14,95 +14,158 @@ A recursive array operation handles one element, or one half, and calls itself f
 
 Picture a queue of seven people, and you want the total of the money in their pockets. You ask the first person. They do not count everyone; they ask the person behind them "what is the total from you to the end?", and wait. That person asks the next, and waits too. The last person has nobody behind, so they answer straight away with their own amount: that is the base case. Then the answers travel back up the queue, each person adding their own amount before passing it on. While the question travels down, everyone is standing there waiting: seven people waiting is seven frames on the call stack.
 
-## The 5 acts
+## The story
 
-### Act 1: Thinking recursively
+### A week in one array
 
-The sum of the week can be defined in terms of a smaller sum: the sum from index i is `arr[i]` plus the sum from index i + 1. That definition needs a place to stop, the **base case**: when i reaches n there are no elements left, and their sum is 0. The demo prints each call as it happens: `sum(0) = 21 + sum(1)`, `sum(1) = 23 + sum(2)`, and so on until `sum(7) = 0`. Only then can the additions happen, from the bottom back up: 20 + 0, 22 + 20, and so on, to 154.
+![Seven readings, ten places](images/story-1-1.png)
 
-![Going down: each call handles one element and asks for the sum of the rest](images/act-1-1.png)
-
-**Going down: each call handles one element and asks for the sum of the rest** Here are the calls going down. Sum of zero is twenty one, plus sum of one. But it cannot add yet. It must wait for sum of one. Sum of one waits for sum of two, and so on.
-
-![The base case: sum(7) = 0, because no elements are left](images/act-1-2.png)
-
-**The base case: sum(7) = 0, because no elements are left** At index seven there are no elements left. So sum of seven returns zero, without another call. That is the base case, and it is what stops the recursion. Now the answers travel back up, and each call adds its own element.
+**Seven readings, ten places** An array keeps many values side by side, in one block of memory. This one holds a week of temperatures, from Monday to Sunday. It has ten places, and seven are in use. Any of them can be reached in a single step, because the computer calculates where it is.
 
 What the demo printed:
 
 ```
+the sum of the week = the first day + the sum of the rest
 sum(0) = 21 + sum(1)
-  sum(1) = 23 + sum(2) ... sum(6) = 20 + sum(7)
-    sum(7) = 0   <- base case: no elements left
-sum() = 154, after 7 calls waiting on the stack at once
+sum(1) = 23 + sum(2)
+sum(2) = 19 + sum(3)
+sum(3) = 25 + sum(4)
+sum(4) = 24 + sum(5)
+sum(5) = 22 + sum(6)
+sum(6) = 20 + sum(7)
+sum(7) = 0   <- base case: no elements left
+sum() = 154, with 7 calls waiting on the call stack at the deepest point
 ```
 
-### Act 2: The call stack
+### The total, one day at a time
 
-Every call that has not returned keeps a **stack frame**: its own `i` and its own place in the code. Traversal visits `arr[i]` and calls itself for i + 1, so when it reaches the end, 7 frames are on the stack: the **recursion depth** is 7, one frame per element. That is the memory cost of recursion: O(n) extra space, where the loop used O(1). `findMax` shows the other direction of work: its base case is the last element, which is its own maximum, and each call compares its element with the maximum of the rest **as the calls return**. It finds 25 C at index 3, with 6 comparisons at depth 6.
+![Seven days, seven calls that wait](images/story-2-1.png)
 
-![Seven frames on the call stack, the newest on top](images/act-2-1.png)
-
-**Seven frames on the call stack, the newest on top** Here is the call stack. The first call is at the bottom. Each new call is pushed on top. Seven calls, seven frames. When the top one returns, it is popped, and the one below continues.
+**Seven days, seven calls that wait** How can we add up the week without a loop? The total from Monday is Monday's temperature, plus the total from Tuesday. The total from Tuesday is Tuesday's temperature, plus the total from Wednesday. The function calls itself for a shorter and shorter week, until no days are left. This is called recursion. Each call waits for the answer of the next one.
 
 What the demo printed:
 
 ```
-traverse: [21, 23, 19, 25, 24, 22, 20]
-call-stack depth 7: one frame per element, each waiting for the rest
-findMax = index 3 (25 C): depth 6, 6 comparisons on the way back up
+sum() = 154, with 7 calls waiting on the call stack at the deepest point
 ```
 
-### Act 3: Searching recursively
+### The hottest day
 
-Linear search written recursively: if the element at i is the key, return i; otherwise search from i + 1; if i reaches n, return -1. Finding 24 at index 4 takes 5 comparisons and 5 frames. Binary search is naturally recursive: compare with the middle element, then search only the half that can hold the key; an empty range, `low > high`, is the base case. On the sorted week [19, 20, 21, 23, 24, 25, 26] it compares with 23, then 25, then 24: 3 comparisons, 3 frames. Binary search's depth is its number of comparisons, about log2(n).
+![Six comparisons for seven days](images/story-3-1.png)
 
-![Recursive binary search for 24: search(0..6) at 23, search(4..6) at 25, search(4..4) finds it](images/act-3-1.png)
-
-**Recursive binary search for 24: search(0..6) at 23, search(4..6) at 25, search(4..4) finds it** Binary search for twenty four. The first call looks at the middle, twenty three. Too small, so it calls itself on the right half. The second call looks at twenty five. Too big, so it calls itself on the left part. The third call finds twenty four. Three calls deep.
+**Six comparisons for seven days** Which day was the hottest? Nobody knows in advance, so every reading is looked at once, and the hottest so far is remembered. That takes six comparisons for seven days, and the answer is Thursday.
 
 What the demo printed:
 
 ```
-linearSearch(24) = index 4: 5 comparisons, depth 5
-sorted [19, 20, 21, 23, 24, 25, 26]: binarySearch(24) = index 4, 3 comparisons, depth 3
+findMax() = index 3, 25 C: 6 comparisons, depth 6
 ```
 
-### Act 4: Insertion, deletion and reversal, recursively
+### One after another
 
-Shifting can be recursive too. `insertAt(2, 18)` calls `shiftRight(6, 2)`, which moves `arr[6]` one place right and calls `shiftRight(5, 2)`, and so on down to index 2; the base case is an index below the insertion position. Starting from the end keeps every element safe from being overwritten: 5 shifts at depth 5, and 18 is stored at index 2. `deleteAt(0)` calls `shiftLeft(0)`, moving each later element one place left: 7 shifts at depth 7. `reverse` swaps the two ends and calls itself on the part between them; with 7 elements it swaps 3 pairs, 3 frames deep, and the middle element stays where it is.
+![Linear search: five comparisons](images/story-4-1.png)
 
-![insertAt(2, 18): shiftRight moved indexes 6 down to 2, one call each](images/act-4-1.png)
-
-**insertAt(2, 18): shiftRight moved indexes 6 down to 2, one call each** Here is the array after the insertion. Eighteen, in purple, is at index two. The five elements after it, in amber, were each moved by one call of shift right. Five calls, five frames.
-
-![reverse: swap the ends, then reverse the middle; the centre element stays](images/act-4-2.png)
-
-**reverse: swap the ends, then reverse the middle; the centre element stays** Here is reverse. The first call swaps the two ends. The second call swaps the next pair in. The third call swaps the pair next to the middle. The middle element has nothing to swap with. That is the base case.
+**Linear search: five comparisons** Now we look for a day with twenty four degrees. In a week that is in no special order, there is only one way: look at Monday, then Tuesday, and go on until it is found. Here it takes five comparisons. This is called linear search.
 
 What the demo printed:
 
 ```
-insertAt(2, 18): 5 shifts, depth 5; [21, 23, 18, 19, 25, 24, 22, 20]
-deleteAt(0): 7 shifts, depth 7; [23, 18, 19, 25, 24, 22, 20]
-reverse: 3 swaps, depth 3; [20, 22, 24, 25, 19, 18, 23]
+linear search: index 4 after 5 comparisons, depth 5
 ```
 
-### Act 5: The limit of recursion
+### Half of it at a time
 
-The depth decides whether recursion is safe. On a sorted array of a million elements, recursive binary search needs 20 comparisons and 20 frames, because each call halves the range: O(log n) depth is always safe. Recursive linear search on the same array needs one frame per element, a million frames, and the call stack runs out first: Java throws a real `StackOverflowError`. The loop in the `static-array-v1` project searches the million with O(1) extra space and finishes. Java does not remove tail calls, so even a tail-recursive method keeps every frame. The rule: recurse when the depth is logarithmic; loop over long linear passes.
+![Binary search: two comparisons](images/story-5-1.png)
 
-![Depth 20 against depth 1,000,000: the call stack holds the first, not the second](images/act-5-1.png)
-
-**Depth 20 against depth 1,000,000: the call stack holds the first, not the second** Here are the two depths side by side. Binary search, twenty frames. Linear search, a million frames, far more than the call stack can hold. The work is similar in style. The depth is what matters.
+**Binary search: two comparisons** If the readings are sorted from cold to hot, there is a faster way. Begin in the middle. Twenty two is too cold, so everything to the left is too cold as well, and half of the array is ruled out at once. The middle of the rest is twenty four, and we have it, after two comparisons. This is binary search. For a million readings, it needs only about twenty.
 
 What the demo printed:
 
 ```
-binarySearch on 1,000,000: 20 comparisons, depth 20: halving keeps the stack small
-linearSearch on 1,000,000: StackOverflowError, one frame per element
-the same loop in the static-array-v1 project needs O(1) extra space and finishes
-Java does not remove tail calls, so even tail-recursive code keeps every frame
+binary search in the sorted copy [19, 20, 21, 22, 23, 24, 25]: index 5 after 2 comparisons, depth 2
+```
+
+### Making room
+
+![Five readings move to the right](images/story-6-1.png)
+
+**Five readings move to the right** A reading was forgotten, and it belongs at place number two. But the readings stand shoulder to shoulder. So the last one moves one place to the right, then the one before it, and so on, until the place is free. Five readings move, for one that is added.
+
+What the demo printed:
+
+```
+insertAt(2): 5 shifts, one call each: [21, 23, 18, 19, 25, 24, 22, 20]
+deleteAt(0): 7 shifts, one call each: [23, 18, 19, 25, 24, 22, 20]
+reverse(): 3 swaps, from the ends inward: [20, 22, 24, 25, 19, 18, 23]
+```
+
+### Closing a gap
+
+![Seven readings move to the left](images/story-7-1.png)
+
+**Seven readings move to the left** The first reading was wrong, and is taken out. An array has no holes, so all seven readings behind it move one place to the left. The nearer to the front we add or take out, the more has to move.
+
+What the demo printed:
+
+```
+insertAt(2): 5 shifts, one call each: [21, 23, 18, 19, 25, 24, 22, 20]
+deleteAt(0): 7 shifts, one call each: [23, 18, 19, 25, 24, 22, 20]
+reverse(): 3 swaps, from the ends inward: [20, 22, 24, 25, 19, 18, 23]
+```
+
+### No room left
+
+![The capacity never changes](images/story-8-1.png)
+
+**The capacity never changes** Three more days come in, and all ten places are taken. The next reading has nowhere to go. The size of this array was chosen at the beginning, and it never changes. That is why it is called a static array. The program must say no, and it must not write past the end.
+
+What the demo printed:
+
+```
+insertAt on a full array: overflow: the array is full (10 of 10)
+```
+
+### A million readings
+
+![Halving keeps the stack of calls small](images/story-9-1.png)
+
+**Halving keeps the stack of calls small** Every loop can be written as a function that calls itself. But is it wise? Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. Binary search is different. A million can be halved only about twenty times, so only twenty calls wait. Recursion is fine when the calls are few, and long arrays are walked with loops.
+
+What the demo printed:
+
+```
+binary search: 20 comparisons, depth 20: halving keeps the call stack small
+linear search: StackOverflowError, because every element needs its own waiting call
+a loop does the same search with one variable, so long arrays are walked with loops
+```
+
+### Reading and searching
+
+![O(n) against O(log n)](images/story-10-1.png)
+
+**O(n) against O(log n)** Let us collect what everything costs. Reading or changing one place is one step, always. Linear search finds the first reading in one comparison, needs four on average, and seven at worst, one for each reading. So it grows with the array, and we write O of n. Binary search needs three at worst, and grows only with the logarithm, O of log n. But the array must be sorted.
+
+What the demo printed:
+
+```
+linear search: best 1, average 4.0, worst 7 comparisons
+binary search: best 1, average 2.4, worst 3 comparisons
+get and update: 1 step in every case
+```
+
+### Adding, taking out, and space
+
+![O(1) at the end, O(n) at the front](images/story-11-1.png)
+
+**O(1) at the end, O(n) at the front** Adding at the end moves nothing, and adding at the front moves everything. On average, half of the readings move, so both adding and taking out are O of n. As for space, each comparison or shift needs one waiting call, so walking along the array costs memory too. To sum up: an array reaches any place in one step, because its elements stand side by side. The price is that they have to move together, and that the block never grows.
+
+What the demo printed:
+
+```
+insert: best 0, average 3.5, worst 7 shifts
+delete: best 0, average 3.0, worst 6 shifts
+extra space: one call-stack frame for each comparison or shift
+already in Java: int[] itself, and java.util.Arrays, which uses loops
 ```
 
 ## The operations in code
@@ -328,7 +391,7 @@ Swap the two ends, then reverse the part between them. The base case is `i >= j`
 
 ## The operations, and what they cost
 
-| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps, counted on the example |
 | --- | --- | --- | --- | --- | --- |
 | Traverse | Visit arr[i], then traverse from i + 1 | O(n) / O(n) / O(n) | O(n): depth n | O(1) | 7 reads, depth 7 |
 | Access `get(i)` | Return arr[i], by address calculation (not recursive) | O(1) / O(1) / O(1) | O(1) | O(1) | 1 step |

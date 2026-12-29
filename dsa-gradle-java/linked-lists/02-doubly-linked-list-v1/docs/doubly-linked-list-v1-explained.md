@@ -14,95 +14,121 @@ A doubly linked list gives every node prev and next pointers and keeps head and 
 
 Think of a train. Every carriage is coupled to the one in front and the one behind. A guard in any carriage can step forwards or backwards one carriage at a time. To take a carriage out of the middle, you uncouple it from both neighbours and couple those neighbours to each other: two couplings, and the rest of the train does not move. To add one, there are four couplings to make, and forgetting one leaves a carriage that can be reached from one direction but not the other.
 
-## The 5 acts
+## The story
 
-### Act 1: A viewer with next pointers only
+### Only forwards
 
-Suppose each photo only knew the next one. Looking at "mountain" and pressing Previous, the viewer cannot step back: it must start at "beach" and walk forward until the next photo is "mountain", three steps, to find "forest". The longer the album, the longer the walk. Deleting the photo on screen has the same problem, because the photo before it must be found to point past it.
+![How do we go back?](images/story-1-1.png)
 
-![One-way pointers: to go back from mountain, start again at beach](images/act-1-1.png)
-
-**One-way pointers: to go back from mountain, start again at beach** Here is the one-way album. Every arrow points forward. From the mountain, there is no arrow back.
+**How do we go back?** A photo viewer shows an album, one picture after another. If each photo only points at the next one, the next button is easy. But the previous button is not. The viewer would have to start again at the first photo, and walk until it stands one before the photo on the screen.
 
 What the demo printed:
 
 ```
-looking at "mountain", press Previous: walk from "beach", 3 steps to "forest"
-deleting the photo on screen means finding the one before it the same way
+beach, harbour, blurry, sunset: next is one step
+with next pointers only, previous means walking again from the first photo
 ```
 
-### Act 2: Pointers both ways, and both ends
+### A pointer each way
 
-Each photo becomes a node with `data`, `prev` and `next`, and the list keeps `head` and `tail`. Building the album with `insertAtEnd` walks nowhere: the tail pointer is already at the last node, so each insertion sets three pointers, 14 pointer changes in all for five photos (the first sets just head and tail). `displayForward` follows next pointers from the head; `displayBackward` follows prev pointers from the tail, which a singly linked list cannot do.
+![Next and previous: one step each](images/story-2-1.png)
 
-![Five nodes, each linked both ways; head at beach, tail at mountain](images/act-2-1.png)
-
-**Five nodes, each linked both ways; head at beach, tail at mountain** Here is the album. Each pair of neighbours is linked both ways. Head points at the beach, and tail at the mountain.
+**Next and previous: one step each** So each photo gets a second pointer, to the one before it. This is a doubly linked list. The list also remembers both ends: the head is the first photo, and the tail is the last. Now next is one step, and previous is one step too. The whole album can be shown from either end.
 
 What the demo printed:
 
 ```
-built with insertAtEnd through tail: 0 steps, 14 pointer changes
-displayForward():  head -> beach <-> cake <-> dog <-> forest <-> mountain <- tail
-displayBackward(): tail -> mountain <-> forest <-> dog <-> cake <-> beach <- head
+head -> beach <-> harbour <-> blurry <-> sunset <- tail
+showing beach; next is harbour; previous is beach again: 1 step each
+from the last photo back: tail -> sunset <-> blurry <-> harbour <-> beach <- head
 ```
 
-### Act 3: Insertion and deletion at both ends and in the middle
+### The bad photo goes
 
-Both ends cost O(1): `insertAtBeginning("airport")` sets three pointers, and so does `insertAtEnd("river")`, with no walking. `insertAtPosition(3, "garden")` walks two steps to "cake", the node before the position, and sets four pointers: the garden's prev and next, cake's next and dog's prev. `deleteAtEnd` goes through the tail, no walking, and changes two pointers: a singly linked list would have had to walk to the second-to-last node. `deleteByKey("cake")` compares three nodes, then unlinks cake by pointing its two neighbours at each other, with no separate prev pointer to keep.
+![The two neighbours point at each other](images/story-3-1.png)
 
-![insertAtPosition(3, "garden"): four pointers join garden to cake and dog](images/act-3-1.png)
-
-**insertAtPosition(3, "garden"): four pointers join garden to cake and dog** Here is the insertion. The garden's previous points to the cake, and its next to the dog. Then the cake's next and the dog's previous point to the garden. Four pointers.
-
-![deleteByKey("cake"): beach and garden now point at each other](images/act-3-2.png)
-
-**deleteByKey("cake"): beach and garden now point at each other** And the deletion. The beach's next and the garden's previous are pointed at each other. The cake is out, with two pointer changes.
+**The two neighbours point at each other** One photo is blurry, and it is deleted. Harbour and sunset are its neighbours, and now they point at each other. Because the blurry photo knows both of them, nobody has to search for the one before it.
 
 What the demo printed:
 
 ```
-insertAtBeginning("airport"): 3 pointer changes
-insertAtEnd("river"): 0 steps, 3 pointer changes
-insertAtPosition(3, "garden"): 2 steps, 4 pointer changes
-deleteAtEnd() removed "river": 0 steps, 2 pointer changes, through tail
-deleteByKey("cake"): 3 comparisons, 2 pointer changes, no prev pointer to keep
-head -> airport <-> beach <-> garden <-> dog <-> forest <-> mountain <- tail
+deleteByKey(blurry): 3 comparisons, then 2 pointers changed: harbour and sunset now point at each other
 ```
 
-### Act 4: The pointer nobody set
+### Taking the last one
 
-An insertion in the middle needs four pointers. Inserting "garden" after "beach" but forgetting the fourth, `cake.prev`, leaves the list half-joined: walking forwards reaches six photos, beach, garden, cake, dog, forest, mountain, but walking backwards from the tail reaches only five, because cake's prev still points to beach and skips the garden. A bug like this goes unnoticed until someone presses Previous. At the other extreme, deleting the only photo must set both `head` and `tail` to null.
+![One step at the end too](images/story-4-1.png)
 
-![The garden is reachable forwards, but cake.prev still points to beach](images/act-4-1.png)
-
-**The garden is reachable forwards, but cake.prev still points to beach** Here is the broken list. Forwards, beach, garden, cake. Backwards from the cake, the arrow goes straight to the beach, skipping the garden.
+**One step at the end too** The last photo is taken away as well. In a list with one pointer, that means walking along the whole album. Here, the tail knows the photo before it, and it is done in one step.
 
 What the demo printed:
 
 ```
-insert "garden" after "beach", setting 3 of the 4 pointers
-forwards:  [beach <-> garden <-> cake <-> dog <-> forest <-> mountain], 6 photos
-backwards: 5 photos; "cake".prev still points to "beach"
-delete the only photo: head is null, tail is null
+deleteAtEnd() = sunset: 0 steps, because tail knows the node before it
 ```
 
-### Act 5: Reversal, and the bill
+### Photos added anywhere
 
-Reversing a doubly linked list needs no three-pointer dance: every node already points both ways, so each node's `prev` and `next` are simply swapped, 10 pointer changes for 5 nodes, and then `head` and `tail` are swapped, 2 more. The album now runs from mountain to beach. The bill: every node carries two pointers, one more than a singly linked list, and an insertion in the middle sets 4 pointers instead of 2. Java's `java.util.LinkedList` is a doubly linked list with head and tail.
+![Four pointers for one photo in the middle](images/story-5-1.png)
 
-![After reverse: head at mountain, tail at beach](images/act-5-1.png)
-
-**After reverse: head at mountain, tail at beach** Here is the reversed album. Head now points at the mountain, and tail at the beach.
+**Four pointers for one photo in the middle** A photo of the airport goes in front, and lunch goes in between. For a new photo in the middle, four pointers are set: two in the new photo, and one in each neighbour. That is the price of the second pointer. There is a little more to keep in order at each change.
 
 What the demo printed:
 
 ```
-reverse(): 12 pointer changes (prev and next swapped in 5 nodes, then head and tail)
-head -> mountain <-> forest <-> dog <-> cake <-> beach <- tail
-every node carries two pointers: one more pointer per photo than a singly linked list
-an insertion in the middle sets 4 pointers, where a singly linked list sets 2
-already in Java: java.util.LinkedList is a doubly linked list with head and tail
+insertAtPosition(2, lunch): 4 pointers set, two of them in the neighbours
+search(lunch) = 2, search(blurry) = -1
+```
+
+### Newest first
+
+![Every pair of pointers is swapped](images/story-6-1.png)
+
+**Every pair of pointers is swapped** The visitor wants the newest photo first. Each photo swaps its two pointers, so that next becomes previous, and previous becomes next. Head and tail change places. No photo is moved or copied.
+
+What the demo printed:
+
+```
+newest first, with every pair of pointers swapped: [harbour <-> lunch <-> beach <-> airport]
+```
+
+### The last photo
+
+![Head and tail at the same time](images/story-7-1.png)
+
+**Head and tail at the same time** In the end one photo is left. It is the head and the tail at the same time, and both of its pointers are null. This is where many programs go wrong, so it is worth a test. When that one is gone too, the album is empty, and there is nothing more to delete.
+
+What the demo printed:
+
+```
+one photo is both head and tail: [airport]
+deleteAtEnd() on an empty album: underflow: the list is empty
+```
+
+### Fast at both ends
+
+![O(1) at both ends](images/story-8-1.png)
+
+**O(1) at both ends** What does it cost? Adding or taking away at either end is one step, in the best, the average and the worst case: O of one. That is what the second pointer buys.
+
+What the demo printed:
+
+```
+insert or delete at either end: 1 step in the best, average and worst case
+```
+
+### Slow to search
+
+![O(n) to search](images/story-9-1.png)
+
+**O(n) to search** Searching is as slow as in any linked list: one step at best, five hundred on average among a thousand, and a thousand at worst. That is O of n. The space is two pointers for each photo instead of one. To sum up: a doubly linked list goes both ways, and is quick at both ends. It is used where things come and go at both sides, such as a browser's history.
+
+What the demo printed:
+
+```
+search, and delete by key, among 1,000: best 1, average 500.5, worst 1,000 comparisons
+space: two pointers for each element instead of one, O(n)
+already in Java: java.util.LinkedList
 ```
 
 ## The operations in code
@@ -221,7 +247,7 @@ Every node already has pointers both ways, so reversing only swaps each node's `
 
 ## The operations, and what they cost
 
-| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |
 | --- | --- | --- | --- | --- |
 | Display forward / backward | Follow next from head, or prev from tail | O(n) / O(n) / O(n) | O(1) | 5 steps each way for 5 photos |
 | Count | Traverse and count the nodes | O(n) / O(n) / O(n) | O(1) | one step per node |

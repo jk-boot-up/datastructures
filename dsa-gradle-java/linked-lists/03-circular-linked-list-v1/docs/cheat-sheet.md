@@ -14,7 +14,7 @@
 
 ## Costs
 
-| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |
 | --- | --- | --- | --- | --- |
 | Display / count | do-while from last.next until back at last.next | O(n) / O(n) / O(n) | O(1) | 4 steps for 4 players |
 | Next turn | current = current.next, always, with no special case | O(1) / O(1) / O(1) | O(1) | 6 turns in 6 steps |

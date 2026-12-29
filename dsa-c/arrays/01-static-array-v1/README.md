@@ -36,27 +36,33 @@ Without an array, seven days are seven separate variables, and every question ha
 | **shift** | Moving an element one position left or right to open or close a gap during insertion or deletion. |
 | **overflow and underflow** | Inserting into a full array (overflow) or deleting from an empty one (underflow). |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts; `make test` checks that it still prints exactly `tests/expected-output.txt`:
+Run the demo and it follows the example from start to finish; `make test` checks that it still prints exactly `tests/expected-output.txt`:
 
 ```bash
 make run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. Seven separate variables | Without an array: six hand-written comparisons to find the maximum, and a seven-branch switch for 'day number 3'. |
-| 2. One array: int arr[10], n = 7 | The week in consecutive memory: capacity 10, n = 7, 40 bytes, and the address of arr[3] computed as base + 3 x 4. |
-| 3. Access, update, search | get(3) and update(5, 26) take 1 step each; linear search finds 24 after 5 comparisons and misses 30 after 7; binary search on the sorted week finds 24 in 3. |
-| 4. Insertion, deletion, overflow | insert_at(2, 18) shifts 5 elements right; delete_at(0) shifts 7 left; at n = 10 the next insertion is an overflow. |
-| 5. The bill | Binary search on 1,000,000 elements: 20 comparisons; linear search: 1,000,000, with O(1) extra space; growing from 7 to 31 places means a new array and 7 copies. |
+| Seven separate variables | One variable for each day |
+| One block of memory | Seven readings, ten places |
+| Straight to Thursday | Any place in one step |
+| The hottest day | Six comparisons for seven days |
+| One after another | Linear search: five comparisons |
+| Half of it at a time | Binary search: two comparisons |
+| Making room | Five readings move to the right |
+| Closing a gap | Seven readings move to the left |
+| No room left | The capacity never changes |
+| Reading and searching | O(n) against O(log n) |
+| Adding, taking out, and space | O(1) at the end, O(n) at the front |
 
-Each act is drawn step by step in [the explained walkthrough](docs/static-array-v1-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/static-array-v1-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what that costs in the worked example, as the demo prints it.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what that costs in the worked example.
 
 | Operation | What it does | Time: best / average / worst | Extra space | In the example |
 | --- | --- | --- | --- | --- |
@@ -198,11 +204,13 @@ How a static array compares with the structures it is usually weighed against (n
 
 ```
 src/
-├── demo.c          Tells the story of the static array in five acts
+├── costs.c         Sums up costs the demo has measured
+├── costs.h         Sums up costs the demo has measured
+├── demo.c          Follows a weather station's week of temperatures: read, searched, corrected, and grown out of
 ├── static_array.c  The static array's operations, each a loop using O(1) extra space
 ├── static_array.h  A static (fixed-capacity) array of integers with the operations of a data-structures textbook, written with loops
 ├── week.c          Seven variables and no index: every question must name all seven days
-└── week.h          The week kept in seven separate variables: act one's "before", with nothing to loop over
+└── week.h          The week kept in seven separate variables: how it was before the array, with nothing to loop over
 tests/
 ├── check.c              The test harness's counters, and main: runs the tests and reports
 ├── check.h              A tiny test harness: RUN(test) runs one test function, CHECK(condition) records a failure
@@ -271,7 +279,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Static Array, explained](docs/static-array-v1-explained.md) | every act, picture by picture |
+| [Static Array, explained](docs/static-array-v1-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |
@@ -286,7 +294,7 @@ The demo calls the textbook operations on `StaticArray`, which keeps a block of 
 
 ### The types and functions
 
-`StaticArray` is the data structure; `WeekInVariables` is act one's 'before'.
+`StaticArray` is the data structure; `WeekInVariables` is the same week without an array.
 
 ![Static Array: the classes](docs/images/class-diagram.png)
 

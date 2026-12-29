@@ -12,16 +12,20 @@
 | Start | Topic | Time |
 | --- | --- | --- |
 | 0:00 | The everyday idea and the picture | 10 min |
-| 0:10 | Act 1: A viewer with next pointers only | 7 min |
-| 0:17 | Act 2: Pointers both ways, and both ends | 7 min |
-| 0:24 | Act 3: Insertion and deletion at both ends and in the middle | 7 min |
-| 0:31 | Act 4: The pointer nobody set | 7 min |
-| 0:38 | Act 5: Reversal, and the bill | 7 min |
-| 0:45 | Try it yourself | 15 min |
+| 0:10 | Only forwards | 4 min |
+| 0:14 | A pointer each way | 4 min |
+| 0:18 | The bad photo goes | 4 min |
+| 0:22 | Taking the last one | 4 min |
+| 0:26 | Photos added anywhere | 4 min |
+| 0:30 | Newest first | 4 min |
+| 0:34 | The last photo | 4 min |
+| 0:38 | Fast at both ends | 4 min |
+| 0:42 | Slow to search | 4 min |
+| 0:46 | Try it yourself | 14 min |
 
 ## Walkthrough
 
-Start with the train analogy. Run the demo; in act one, ask how a singly list goes back. In act three, draw the four pointers of insertAtPosition on the board. In act four, remove one arrow and walk backwards. In act five, reverse on paper by swapping arrows. Finish with the comparison table and point to the LRU cache.
+Start with the train analogy. Run the demo and ask how a singly list goes back. Then draw the four pointers of insertAtPosition on the board. After that, remove one arrow and walk backwards. Next, reverse on paper by swapping arrows. Finish with the comparison table and point to the LRU cache.
 
 ## Exercises
 

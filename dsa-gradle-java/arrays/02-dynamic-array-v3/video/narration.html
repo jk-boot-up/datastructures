@@ -62,23 +62,23 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of moving house, but with a warehouse. Your furniture stays in the warehouse, and you keep a list of where each piece is. When the list runs out of lines, you copy it onto a sheet twice as long. Only the addresses are copied. The furniture never moves. And the list does not care whether the addresses point at chairs, or books, or bicycles.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. T is the element type, filled in each time the class is used. Size is how many elements are in use, and capacity is how many places there are. Each place holds a reference, the address of an object. A resize copies the references, not the objects. And equals compares contents.</p>
-<h2 id="4-act-one-one-class-any-element-type">4. Act One — One class, any element type</h2>
+<h2 id="4-one-class-any-element-type">4. One class, any element type</h2>
 <p>First, one class for any type. The same dynamic array holds song titles, as strings. It holds play counts, as integers. And it holds songs, a type of our own. Inside each is an ordinary array of four places. It is created as an array of object, because Java cannot create an array of T directly.</p>
 <h2 id="5-one-class-any-element-type">5. One class, any element type</h2>
 <p>Here are two of them. Titles and play counts. The same class, the same code, four places each, three in use.</p>
-<h2 id="6-act-two-full-double-it-copying-references">6. Act Two — Full? Double it, copying references</h2>
+<h2 id="6-full-double-it-copying-references">6. Full? Double it, copying references</h2>
 <p>Now the playlist fills up. Appending a fifth song needs a resize: a new array of eight places. Four references are copied across. Not four songs: four addresses. The song at index zero is still the very same object. Nine songs take two resizes, exactly as before.</p>
 <h2 id="7-full-double-it-copying-references">7. Full? Double it, copying references</h2>
 <p>Here is the resize. The old array of four, and the new array of eight. Each place holds an arrow to a song. The arrows are copied, and the songs stay put.</p>
-<h2 id="8-act-three-the-middle-and-equals">8. Act Three — The middle, and equals</h2>
+<h2 id="8-the-middle-and-equals">8. The middle, and equals</h2>
 <p>Now the middle. Inserting an intro at the front shifts nine songs. Deleting index five shifts four. Then we make a new song called Echoes, with the same length, and search for it. Search uses equals, and a record's equals compares the title and the length. So it is found, at index six, although it is a different object.</p>
 <h2 id="9-the-middle-and-equals">9. The middle, and equals</h2>
 <p>Here is the search. Six songs compared, and not equal. The seventh, Echoes, is equal: same title, same length. Seven comparisons.</p>
-<h2 id="10-act-four-deleting-clears-references">10. Act Four — Deleting clears references</h2>
+<h2 id="10-deleting-clears-references">10. Deleting clears references</h2>
 <p>Deleting is where references matter most. Deleting the last song sets its place to null. If the array kept the reference, the song could never be freed from memory. That is a memory leak. Then shrink to fit copies eight references into exactly eight places.</p>
 <h2 id="11-deleting-clears-references">11. Deleting clears references</h2>
 <p>Here is the array after the deletion. Eight songs. The place that held Last Train is now null, like every spare place.</p>
-<h2 id="12-act-five-the-bill">12. Act Five — The bill</h2>
+<h2 id="12-the-bill">12. The bill</h2>
 <p>And the bill. A thousand appends copy one thousand and twenty references. About one per append. Deleting down to a quarter halves the capacity. Every cost is the same as the string-only version. Generics change the type, not the algorithm. And this is how Java's array list is built.</p>
 <h2 id="13-the-bill">13. The bill</h2>
 <p>Here are the copies at each resize. Four, eight, sixteen, doubling each time, up to five hundred and twelve. One thousand and twenty in all, for a thousand appends.</p>

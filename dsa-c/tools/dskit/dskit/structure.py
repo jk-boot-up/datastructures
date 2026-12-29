@@ -301,6 +301,11 @@ def draw_tree(s, p, x0, y0):
         mark = _mark(p, lab)
         colour = (p.get("colours") or {}).get(str(lab))
         fill = {"red": "var(--vk-3f1d24, #3f1d24)", "black": "var(--vk-020617, #020617)"}.get(colour)
+        if p.get("wide") and len(str(lab)) > 4:         # a long text gets a box that is wide enough
+            half = len(str(lab)) * 4.8 + 12
+            s.rect(n["cx"] - half, n["cy"] - r, 2 * half, 2 * r, mark)
+            s.text(n["cx"], n["cy"], lab, size=16, colour=_style(mark)[2] if mark else None)
+            continue
         s.circle(n["cx"], n["cy"], r, mark, fill=fill if not mark else None)
         if colour == "red" and not mark:
             s.circle(n["cx"], n["cy"], r, "bad")
@@ -309,6 +314,8 @@ def draw_tree(s, p, x0, y0):
         if sub:
             s.text(n["cx"] + r + 4, n["cy"] - r + 2, sub, size=13, colour=c("muted"), anchor="start")
     w = max(n["cx"] for n in out) - x0 + r + 40
+    if p.get("wide"):
+        w += max(len(str(n["label"])) for n in out) * 5
     h = max(n["cy"] for n in out) - y0 + r + 12
     return w, h
 
@@ -336,7 +343,8 @@ def draw_graph(s, p, x0, y0):
         x, y = pos[str(n[0])]
         mark = _mark(p, n[0])
         s.circle(x, y, r, mark)
-        s.text(x, y, n[3] if len(n) > 3 else n[0], size=18, colour=_style(mark)[2] if mark else None)
+        s.text(x, y, n[3] if len(n) > 3 else n[0],
+               size=min(18, 80 / max(4, len(str(n[3] if len(n) > 3 else n[0])))), colour=_style(mark)[2] if mark else None)
     w = max(v[0] for v in pos.values()) - x0 + 70
     h = max(v[1] for v in pos.values()) - y0 + 70
     return w, h
@@ -346,11 +354,13 @@ def draw_buckets(s, p, x0, y0):
     rows = p["buckets"]
     longest = max((len(str(v)) for ch in rows for v in ch), default=0)
     bw, bh, gap = max(110, longest * 11 + 16), 44, 36
+    names = p.get("names")                  # names for the rows, in place of their numbers
+    iw = max(56, max(map(len, names)) * 11 + 18) if names else 56
     for b, chain in enumerate(rows):
         y = y0 + b * (bh + 12)
-        s.rect(x0, y, 56, bh, _mark(p, b), r=5)
-        s.text(x0 + 28, y + bh / 2, b, size=17, colour=c("muted"))
-        x = x0 + 56
+        s.rect(x0, y, iw, bh, _mark(p, b), r=5)
+        s.text(x0 + iw / 2, y + bh / 2, names[b] if names else b, size=17, colour=c("muted"))
+        x = x0 + iw
         if not chain:
             s.text(x + 30, y + bh / 2, p.get("empty", "·"), size=18, colour=c("line"))
         for i, v in enumerate(chain):
@@ -361,7 +371,7 @@ def draw_buckets(s, p, x0, y0):
             s.text(x + bw / 2, y + bh / 2, v, size=min(18, 160 / max(2, len(str(v))) + 4),
                    colour=_style(mark)[2] if mark else None)
             x += bw
-    width = 56 + max((len(ch) for ch in rows), default=0) * (bw + gap) + 20
+    width = iw + max((len(ch) for ch in rows), default=0) * (bw + gap) + 20
     return width, len(rows) * (bh + 12)
 
 

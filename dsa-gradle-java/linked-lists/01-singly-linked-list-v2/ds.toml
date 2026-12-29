@@ -222,67 +222,121 @@ Called as `head = insertSorted(head, clue)` for each clue. The list becomes: the
 caption = "count(oak tree) waits for count(old well) ... down to count(null) = 0"
 picture = { type = "stack", cells = ["count(oak tree)", "count(old well)", "count(red gate)", "count(bridge)", "count(fountain)", "count(chest)", "count(null) = 0"], width = 260, marks = { "6" = "ok" }, top_label = "top" }
 
-# ---------------------------------------------------------------- act 1
-[[act]]
-title = "A list is a node followed by a smaller list"
-summary = "count(the oak tree) = 1 + count(rest), down to count(null) = 0: count() = 6, with 6 calls waiting at once."
-detail = """The recursive view of a list: either it is empty, `null`, or it is a node followed by a smaller list, `node.next`. Counting follows directly: the empty list has 0 nodes, and any other list has 1 plus the count of the rest. The demo traces it: `count(the oak tree) = 1 + count(rest)`, `count(the old well) = 1 + count(rest)`, and so on to `count(null) = 0`, the base case. Then the additions happen on the way back up, and the answer is 6. At the deepest point six calls were waiting on the call stack."""
-speech = """First, the recursive view of a list. [[slnc 400]] A list is either empty, or a node followed by a smaller list. [[slnc 500]] So the count of a list is one, plus the count of the rest. [[slnc 400]] And the count of the empty list is zero. [[slnc 300]] That is the base case. [[slnc 500]] The oak tree asks the old well, which asks the red gate, and so on, until the empty list answers zero. [[slnc 400]] Six calls wait at once."""
-console = [["count(the oak tree) = 1 + count(rest)", "muted"], ["  count(the old well) = 1 + count(rest) ... count(the chest)", "muted"], ["    count(null) = 0   <- base case: the empty list", "ok"], ["count() = 6, with 6 calls waiting at once", "amber"]]
-[[act.frame]]
-caption = "Six count calls waiting on the stack, and the base case count(null) on top"
-say = """Here is the call stack. [[slnc 300]] One frame per clue, each waiting for the count of the rest. [[slnc 400]] On top, the empty list answers zero, and the answers flow back down."""
-picture = { type = "stack", cells = ["count(oak tree)", "count(old well)", "count(red gate)", "count(bridge)", "count(fountain)", "count(chest)", "count(null) = 0"], width = 260, marks = { "6" = "ok" }, top_label = "top" }
+# -------------------------------------------------------------- the story
+# One connected story: each solution leads to the next problem. The same words and pictures as docs/animation.html.
 
-# ---------------------------------------------------------------- act 2
-[[act]]
-title = "Forwards and backwards"
-summary = "display prints before the recursive call, displayReverse after it: the same six calls, depth 6, in opposite orders."
-detail = """`display` appends this node's data and then displays the rest, so the clues come out from the oak tree to the chest. `displayReverse` does the same two things in the other order: it displays the rest first, and appends this node's data when that call returns, so the chest is printed first and the oak tree last. Both go six calls deep. With a loop, printing a singly linked list backwards needs a stack of your own; here the call stack does it."""
-speech = """Now display, forwards and backwards. [[slnc 400]] Display prints this clue, then the rest. [[slnc 400]] Display reverse prints the rest first, and this clue afterwards, on the way back. [[slnc 500]] So the chest comes out first, and the oak tree last. [[slnc 400]] Just two lines swapped, and the call stack does the reversing."""
-console = [["display():        head -> the oak tree -> ... -> the chest -> null   depth 6", "ok"], ["displayReverse(): the chest <- the fountain <- the bridge <- the red gate <- the old well <- the oak tree <- (head)   depth 6", "ok"], ["printing after the recursive call instead of before it reverses the order", "amber"]]
-[[act.frame]]
-caption = "displayReverse: the deepest call, the chest, prints first; each call prints as it returns"
-say = """Here is the order of printing. [[slnc 300]] The calls go down from the oak tree to the chest. [[slnc 400]] The printing happens on the way back, so the chest is first."""
-picture = { type = "linked", nodes = ["oak tree", "old well", "red gate", "bridge", "fountain", "chest"], marks = { "5" = "ok" }, pointers = [[0, "printed 6th"], [5, "printed 1st"]] }
+[[story]]
+title = "A treasure hunt"
+summary = "In an array, every clue moves"
+detail = "Somebody prepares a treasure hunt. The clues are hidden at the oak, at the bridge and in the barn. The route is written down in an array, and then a new first clue is wanted. All three clues have to move one place. With a thousand clues, all one thousand would move, for a single new one."
+console = [["the clues are at the oak, the bridge and the barn, in that order", "muted"], ["in an array, a new first clue shifts all 3; in a route of 1,000 clues, all 1,000", "muted"]]
+[[story.frame]]
+caption = "In an array, every clue moves"
+say = "Somebody prepares a treasure hunt. The clues are hidden at the oak, at the bridge and in the barn. The route is written down in an array, and then a new first clue is wanted. All three clues have to move one place. With a thousand clues, all one thousand would move, for a single new one."
+picture = { type = "array", cells = ["new", "oak", "bridge", "barn"], marks = { "0" = "new", "1" = "hi", "2" = "hi", "3" = "hi" } }
 
-# ---------------------------------------------------------------- act 3
-[[act]]
-title = "Search and insertion, recursively"
-summary = "search finds the fountain with 5 comparisons at depth 5; get(3) is 3 deep; insertAtEnd goes 6 deep and the empty list at the end becomes the new node; insertAtPosition(1) is 1 deep."
-detail = """`search` compares this node with the key and, if it does not match, searches the rest with position + 1: the fountain is found at position 4 after 5 comparisons, 5 calls deep. `get(3)` calls itself three times. `insertAtEnd` uses the textbook pattern for changing a list: each call stores the result of the recursive call in `node.next` and returns itself, and the base case, the empty list after the chest, returns the new node, "the island". `insertAtPosition(1, "the mill")` recurses once, and at position 0 of the rest returns a new node pointing to the old well: 2 pointer changes."""
-speech = """Search and insertion, recursively. [[slnc 400]] Search asks: is it this clue? [[slnc 300]] If not, search the rest. [[slnc 400]] The fountain is found at depth five. [[slnc 500]] Insert at end goes all the way down, to the empty list after the chest. [[slnc 400]] That empty list is replaced by the new node, and each call on the way back stores the result in its next pointer."""
-console = [["search(\"the fountain\") = position 4: 5 comparisons, depth 5", "amber"], ["get(3) = \"the bridge\": depth 3", "muted"], ["insertAtEnd(\"the island\"): depth 6; the base case, the empty list at the end, becomes the new node", "ok"], ["insertAtPosition(1, \"the mill\"): depth 1, 2 pointers changed", "ok"], ["head -> the oak tree -> the mill -> the old well -> ... -> the chest -> the island -> null", "muted"]]
-[[act.frame]]
-caption = "insertAtEnd: the empty list after the chest is replaced by the new node"
-say = """Here is the insertion at the end. [[slnc 300]] The recursion reached the empty list after the chest. [[slnc 400]] The base case returned the new node, the island, and the chest stored it as its next."""
-picture = { type = "linked", nodes = ["bridge", "fountain", "chest", "the island"], marks = { "3" = "new" } }
+[[story]]
+title = "Each clue points at the next"
+summary = "The nodes may lie anywhere in memory"
+detail = "In a real treasure hunt it is much easier. Each clue only says where the next one is. A linked list works in the same way. Each element is a node, which holds a value and a pointer to the next node. The last one points at nothing, which is called null. The list itself only remembers the first node, the head."
+console = [["head -> oak -> bridge -> barn -> null", "muted"], ["the list itself keeps only the first pointer, head, to oak", "muted"], ["count() = 3: 3 steps, depth 3: one node, plus the count of the rest", "muted"]]
+[[story.frame]]
+caption = "The nodes may lie anywhere in memory"
+say = "In a real treasure hunt it is much easier. Each clue only says where the next one is. A linked list works in the same way. Each element is a node, which holds a value and a pointer to the next node. The last one points at nothing, which is called null. The list itself only remembers the first node, the head."
+picture = { type = "linked", nodes = ["oak", "bridge", "barn"], marks = {  }, pointers = [[0, "head"]] }
 
-# ---------------------------------------------------------------- act 4
-[[act]]
-title = "Deletion and reversal, recursively"
-summary = "deleteByKey finds the red gate at depth 4 and returns node.next in its place; deleteAtEnd is 6 deep; reverse is 5 deep on 6 nodes."
-detail = """`deleteByKey` needs no `prev` pointer. Each call compares its node with the key; the call holding "the red gate" returns `node.next`, the bridge, instead of itself, and the call before it, the old well, stores that as its next: the red gate is skipped. 4 comparisons, depth 4. `deleteAtEnd` recurses to the last node, "the island", whose call returns `null`, so the chest's next becomes null: depth 6. `reverse` reverses the rest first, then hangs this node on its end with `node.next.next = node; node.next = null`; on 6 nodes it goes 5 deep, and the old last node, the chest, comes back as the new head."""
-speech = """Deletion and reversal. [[slnc 400]] Delete by key needs no previous pointer. [[slnc 300]] The call holding the red gate returns the node after it, instead of itself. [[slnc 400]] The call before stores that, and the red gate is skipped. [[slnc 500]] Reverse reverses the rest of the list first. [[slnc 300]] Then it hangs this node on the end. [[slnc 400]] The chest comes back up as the new head."""
-console = [["deleteByKey(\"the red gate\"): 4 comparisons, depth 4; that call returns node.next instead of itself", "ok"], ["deleteAtEnd() removed \"the island\": depth 6", "amber"], ["reverse(): depth 5; reverse the rest, then hang this node on its end", "ok"], ["head -> the chest -> the fountain -> the bridge -> the old well -> the mill -> the oak tree -> null", "muted"]]
-[[act.frame]]
-caption = "reverse: the rest is already reversed; now bridge.next.next = bridge and bridge.next = null"
-say = """Here is one step of reverse. [[slnc 300]] The rest of the list, from the fountain on, is already reversed. [[slnc 400]] The fountain is pointed back at the bridge, and the bridge's next becomes null."""
-picture = { type = "linked", nodes = ["old well", "bridge", "fountain", "chest"], marks = { "2" = "ok", "3" = "ok" }, back = [1, 2], null_end = false, pointers = [[1, "node"], [3, "new head"]] }
+[[story]]
+title = "Walking along the list"
+summary = "Count = 3"
+detail = "How many clues are there? This is written with a function that calls itself. The number of clues from here is one, plus the number of clues from the next node on. When there is no next node, the answer is zero, and the waiting calls add up their ones."
+console = [["count() = 3: 3 steps, depth 3: one node, plus the count of the rest", "muted"]]
+[[story.frame]]
+caption = "Count = 3"
+say = "How many clues are there? This is written with a function that calls itself. The number of clues from here is one, plus the number of clues from the next node on. When there is no next node, the answer is zero, and the waiting calls add up their ones."
+picture = { type = "stack", width = 300, cells = ["oak: 1 + the rest", "bridge: 1 + the rest", "barn: 1 + the rest", "null: 0"], top_label = "now", marks = { "3" = "hi" } }
 
-# ---------------------------------------------------------------- act 5
-[[act]]
-title = "The limit of recursion"
-summary = "A million nodes built with insertAtBeginning (no recursion); a recursive count() throws StackOverflowError."
-detail = """Building a million-node list with `insertAtBeginning` is fine: each insertion is two pointer changes with no recursion. Counting it recursively is not: one frame per node, and the call stack runs out long before a million, so Java throws `StackOverflowError`. The loop in `singly-linked-list-v1` counts the same list with O(1) extra space. On lists, recursion depth equals the length; on balanced trees, later in the course, it is only the height, which is why recursion is the natural tool there."""
-speech = """And the limit. [[slnc 400]] We build a million nodes, inserting at the beginning, with no recursion at all. [[slnc 400]] Then we count them recursively. [[slnc 300]] One frame per node. [[slnc 300]] The call stack runs out, and Java throws a stack overflow error. [[slnc 500]] The loop version counts them with order one extra space."""
-console = [["1,000,000 nodes, built with insertAtBeginning: no recursion, O(1) each", "muted"], ["count(): StackOverflowError, one frame per node", "bad"], ["the loop in the singly-linked-list-v1 project counts them in O(1) extra space", "muted"]]
-[[act.frame]]
-caption = "One frame per node: a million-node recursion overflows the stack"
-say = """One count call per node, all waiting. [[slnc 300]] A million is far too many."""
-picture = { type = "stack", cells = ["count(node 0)", "count(node 1)", "...", "StackOverflowError"], width = 240, marks = { "3" = "bad" }, top_label = "overflow" }
+[[story]]
+title = "A new first clue"
+summary = "Two pointers, and nothing moves"
+detail = "Now the gate becomes the first clue. The gate points at the oak, and the head points at the gate. Two pointers are set, and nothing moves. It would be just as quick in a list of a million clues."
+console = [["insertAtBeginning(gate): 2 pointers set, 0 steps, nothing shifted", "muted"]]
+[[story.frame]]
+caption = "Two pointers, and nothing moves"
+say = "Now the gate becomes the first clue. The gate points at the oak, and the head points at the gate. Two pointers are set, and nothing moves. It would be just as quick in a list of a million clues."
+picture = { type = "linked", nodes = ["gate", "oak", "bridge", "barn"], marks = { "0" = "new" }, pointers = [[0, "head"]] }
+
+[[story]]
+title = "A clue in between"
+summary = "Walk there, then set two pointers"
+detail = "The well goes in between the oak and the bridge. First we walk to the oak. Then the well points at the bridge, and the oak points at the well. The change itself is quick again. What takes time is the walk to the right place."
+console = [["insertAtPosition(2, well): steps along 2, then 2 pointers set", "muted"]]
+[[story.frame]]
+caption = "Walk there, then set two pointers"
+say = "The well goes in between the oak and the bridge. First we walk to the oak. Then the well points at the bridge, and the oak points at the well. The change itself is quick again. What takes time is the walk to the right place."
+picture = { type = "linked", nodes = ["gate", "oak", "well", "bridge", "barn"], marks = { "2" = "new", "1" = "hi" }, pointers = [[0, "head"]] }
+
+[[story]]
+title = "Where is the barn?"
+summary = "Five nodes looked at"
+detail = "To find the barn, we start at the head and look at one node after another. It is the fifth. If a place is not in the list at all, we only know it after every node has been looked at."
+console = [["search(barn) = 4: 5 comparisons, depth 5", "muted"], ["search(pond) = -1: 5 comparisons, every node", "muted"]]
+[[story.frame]]
+caption = "Five nodes looked at"
+say = "To find the barn, we start at the head and look at one node after another. It is the fifth. If a place is not in the list at all, we only know it after every node has been looked at."
+picture = { type = "linked", nodes = ["gate", "oak", "well", "bridge", "barn"], marks = { "0" = "dim", "1" = "dim", "2" = "dim", "3" = "dim", "4" = "ok" }, pointers = [[0, "head"]] }
+
+[[story]]
+title = "A clue is taken away"
+summary = "The well points past the bridge"
+detail = "The bridge is closed, so its clue must go. The well simply points past it, at the barn. The bridge is not on the route any more, and its memory is given back. To take the first clue away, the head moves on. The last one is harder: we must walk to the node before it, because a node does not know who points at it."
+console = [["deleteByKey(bridge): the well now points past it, 1 pointer changed", "muted"], ["deleteAtBeginning() = gate: 0 steps", "muted"], ["deleteAtEnd() = barn: 2 steps to reach the node before it", "muted"], ["[oak -> well -> null]", "muted"]]
+[[story.frame]]
+caption = "The well points past the bridge"
+say = "The bridge is closed, so its clue must go. The well simply points past it, at the barn. The bridge is not on the route any more, and its memory is given back. To take the first clue away, the head moves on. The last one is harder: we must walk to the node before it, because a node does not know who points at it."
+picture = { type = "linked", nodes = ["gate", "oak", "well", "barn"], marks = { "2" = "hi" }, pointers = [[0, "head"]] }
+
+[[story]]
+title = "The hunt in reverse"
+summary = "Every pointer is turned round"
+detail = "Next year the hunt runs the other way. No node moves. We walk along the list once, and turn each pointer round, so that it points at the node before. At the end, the old last node is the new head."
+console = [["every pointer turned round: [barn -> well -> oak -> null]", "muted"]]
+[[story.frame]]
+caption = "Every pointer is turned round"
+say = "Next year the hunt runs the other way. No node moves. We walk along the list once, and turn each pointer round, so that it points at the node before. At the end, the old last node is the new head."
+picture = { type = "linked", nodes = ["oak", "well", "barn"], marks = { "2" = "hi" }, pointers = [[2, "head"]], back = [0, 1], null_end = false }
+
+[[story]]
+title = "How deep the calls go"
+summary = "One waiting call for each node"
+detail = "A function that calls itself for each node is short and easy to read. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. A loop needs one pointer, however long the list is. So real programs walk long lists with loops."
+console = [["counting a list of 1,000,000: StackOverflowError, one waiting call for each node", "muted"], ["a loop needs one pointer for any length, so long lists are walked with loops", "muted"]]
+[[story.frame]]
+caption = "One waiting call for each node"
+say = "A function that calls itself for each node is short and easy to read. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. A loop needs one pointer, however long the list is. So real programs walk long lists with loops."
+picture = { type = "stack", width = 220, cells = ["node 1", "node 2", "node 3", "..."], top_label = "now", marks = { "3" = "hi" } }
+
+[[story]]
+title = "Fast at the front"
+summary = "O(1) at the front, O(n) at the end"
+detail = "What does it all cost? Adding or taking away at the front is one step, in the best, the average and the worst case. That is O of one. At the end, the whole list must be walked every time, which is O of n."
+console = [["insert or delete at the beginning: 1 step in the best, average and worst case", "muted"], ["insert or delete at the end: the whole walk, O(n), every time", "muted"]]
+[[story.frame]]
+caption = "O(1) at the front, O(n) at the end"
+say = "What does it all cost? Adding or taking away at the front is one step, in the best, the average and the worst case. That is O of one. At the end, the whole list must be walked every time, which is O of n."
+picture = { type = "group", items = [{ type = "array", index = false, cells = ["best 1", "average 1", "worst 1"], marks = { "0" = "ok", "1" = "ok", "2" = "ok" }, title = "at the front" }, { type = "array", index = false, cells = ["always the whole walk"], marks = { "0" = "hi" }, title = "at the end" }], vertical = true }
+
+[[story]]
+title = "Slow to search"
+summary = "O(n) to search"
+detail = "Searching among one thousand nodes takes one step at best, about five hundred on average, and a thousand at worst: O of n. For space, each element needs one more pointer. The functions that call themselves also need one waiting call for each node. To sum up: a linked list is quick to change, and slow to look things up in. An array is the other way round."
+console = [["search among 1,000: best 1, average 500.5, worst 1,000 comparisons", "muted"], ["space: one node and one pointer for each element, O(n); and O(n) of call stack for each walk", "muted"], ["already in Java: java.util.LinkedList, which links both ways", "muted"]]
+[[story.frame]]
+caption = "O(n) to search"
+say = "Searching among one thousand nodes takes one step at best, about five hundred on average, and a thousand at worst: O of n. For space, each element needs one more pointer. The functions that call themselves also need one waiting call for each node. To sum up: a linked list is quick to change, and slow to look things up in. An array is the other way round."
+picture = { type = "array", index = false, cells = ["best 1", "average 500.5", "worst 1,000"], marks = { "0" = "ok", "1" = "hi", "2" = "bad" }, title = "nodes looked at, among 1,000" }
 
 [animation]
+made_by = "tools/animkit"
 subtitle = "A treasure hunt as a recursive linked list: count, display forwards and backwards, recursive search and insertion, delete by key without prev, recursive reverse, and a stack overflow."
 
 [docs.problem]
@@ -306,7 +360,7 @@ objectives = [
   "Explain how displayReverse and reverse use the way back up the recursion.",
   "State the time and stack space of each operation.",
 ]
-walkthrough = """Start with the team-of-finders analogy. Write count on the board from the definition. Run the demo; in act two, swap the two lines of display to get displayReverse. In act three, trace insertAtEnd and point out every `node.next =`. In act four, trace reverse on three nodes with arrows. In act five, show the StackOverflowError."""
+walkthrough = """Start with the team-of-finders analogy. Write count on the board from the definition. Run the demo and swap the two lines of display to get displayReverse. Then trace insertAtEnd and point out every `node.next =`. After that, trace reverse on three nodes with arrows. Next, show the StackOverflowError."""
 
 [docs.explained]
 sentence = """A recursive singly linked list treats a list as empty or a node followed by a smaller list, so each operation handles one node and calls itself on node.next, returning the new first node when it changes the list; the time is unchanged and the stack grows by one frame per node."""
@@ -323,7 +377,7 @@ requirements = [
   "Written by hand: `Node` with `data` and `next`; the list holds only `head`; no Java collections.",
   "Recursive display, displayReverse, count, insertAtEnd, insertAtPosition, deleteAtEnd, deleteByKey, search, get and reverse; insertAtBeginning and deleteAtBeginning O(1).",
   "Recursion depth counted; underflow reported; a real StackOverflowError demonstrated.",
-  "The demo prints five acts whose numbers the tests assert.",
+  "The demo tells one connected story whose numbers the tests assert.",
 ]
 nongoals = ["The loop version (singly-linked-list-v1)", "Generic element types (singly-linked-list-v4)"]
 
@@ -410,9 +464,9 @@ body = ["a list: empty (null), or a node + a smaller list", "base case: the empt
 narration = """The words. [[slnc 400]] A list is either empty, or a node followed by a smaller list. [[slnc 400]] The base case is the empty list, or the node you are looking for. [[slnc 400]] The recursive case handles this node, and calls itself on the next. [[slnc 400]] A method that changes the list returns the new first node. [[slnc 400]] And the depth is one frame per node visited."""
 
 [[scene]]
-key = "acts"
-kind = "acts"
-title = "acts"
+key = "story"
+kind = "story"
+title = "story"
 narration = ""
 
 [[scene]]
@@ -441,4 +495,4 @@ key = "outro"
 kind = "outro"
 title = "Thanks for Watching"
 body = ["Full source, notes, pictures and an animated walkthrough", "are in the repository. Try the three exercises", "in docs/exercises.md."]
-narration = """That's the singly linked list, written recursively. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] A list is empty, or a node followed by a smaller list, and every recursive operation follows that shape. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Write a recursive insert that keeps the list in alphabetical order. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]] Thanks for watching."""
+narration = """That's the singly linked list, written recursively. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] A list is empty, or a node followed by a smaller list, and every recursive operation follows that shape. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Write a recursive insert that keeps the list in alphabetical order. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]]"""

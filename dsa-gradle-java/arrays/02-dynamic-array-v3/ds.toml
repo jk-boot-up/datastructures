@@ -174,7 +174,7 @@ fix = "Grow by a factor: double, or one and a half as `ArrayList` does."
 
 [[exercise]]
 level = "easy"
-question = """Write `boolean contains(T key)` using the methods the class already has. What does `contains(new Song("Echoes", 201))` return after the demo's act three, and why?"""
+question = """Write `boolean contains(T key)` using the methods the class already has. What does `contains(new Song("Echoes", 201))` return in the demo, and why?"""
 answer = """```java
 boolean contains(T key) {
     return linearSearch(key) >= 0;
@@ -211,67 +211,101 @@ It allocates exactly 9 places and copies 9 references once. Appending one by one
 caption = "GenericDynamicArray<Song>: size 5, capacity 8; each place holds a reference to a Song"
 picture = { type = "array", cells = ["Blue Sky", "Rain Dance", "Night Drive", "Sunrise", "Paper Moon", "", "", ""], size = 5, pointers = [[5, "size = 5"]], title = "GenericDynamicArray<Song>, capacity 8" }
 
-# ---------------------------------------------------------------- act 1
-[[act]]
-title = "One class, any element type"
-summary = "The same class holds String titles, Integer play counts and Song records; inside each is (T[]) new Object[4]."
-detail = """Three playlists use one class. `GenericDynamicArray<String>` holds titles, `GenericDynamicArray<Integer>` holds play counts, and `GenericDynamicArray<Song>` holds records of our own, each a title and a length. Inside each is an array created as `(T[]) new Object[4]`, because Java cannot create `new T[4]`: T is erased when the program runs. Capacity 4, size 3 in each."""
-speech = """First, one class for any type. [[slnc 400]] The same dynamic array holds song titles, as strings. [[slnc 300]] It holds play counts, as integers. [[slnc 300]] And it holds songs, a type of our own. [[slnc 500]] Inside each is an ordinary array of four places. [[slnc 300]] It is created as an array of object, because Java cannot create an array of T directly."""
-console = [["GenericDynamicArray<String>:  [Blue Sky, Rain Dance, Night Drive]", "ok"], ["GenericDynamicArray<Integer>: [10, 20, 30]", "ok"], ["GenericDynamicArray<Song>:    [Blue Sky (3:34), Rain Dance (3:07), Night Drive (4:03)]", "ok"], ["inside each: (T[]) new Object[4], capacity 4, size 3", "muted"]]
-[[act.frame]]
-caption = "Three arrays from one class: Strings, Integers and Songs"
-say = """Here are two of them. [[slnc 300]] Titles and play counts. [[slnc 300]] The same class, the same code, four places each, three in use."""
-picture = { type = "group", items = [ { type = "array", cells = ["Blue Sky", "Rain Dance", "Night Drive", ""], size = 3, title = "<String>" }, { type = "array", cells = [10, 20, 30, ""], size = 3, title = "<Integer>" } ], gap = 50 }
+# -------------------------------------------------------------- the story
+# One connected story: each solution leads to the next problem. The same words and pictures as docs/animation.html.
 
-# ---------------------------------------------------------------- act 2
-[[act]]
-title = "Full? Double it, copying references"
-summary = "Appending Paper Moon to 4 songs resizes to 8 and copies 4 references; the Song at index 0 is still the same object; 9 songs take 2 resizes."
-detail = """After the fourth song the array is full, so appending "Paper Moon" allocates an array of 8 places and copies the 4 references across, then stores the new one. The songs themselves never move: after the resize, index 0 still holds the very same `Song` object. Four more songs follow; the ninth doubles the capacity again to 16. Nine appends, two resizes, twelve references copied: the same counts as the String-only dynamic array."""
-speech = """Now the playlist fills up. [[slnc 400]] Appending a fifth song needs a resize: a new array of eight places. [[slnc 400]] Four references are copied across. [[slnc 300]] Not four songs: four addresses. [[slnc 500]] The song at index zero is still the very same object. [[slnc 400]] Nine songs take two resizes, exactly as before."""
-console = [["append(Paper Moon (2:56)): full, new array of 8 places, 4 references copied", "amber"], ["index 0 still holds the very same Song object: true", "ok"], ["9 songs appended, 2 resizes, capacity 16", "ok"]]
-[[act.frame]]
-caption = "The resize copies references: the Song objects stay where they are"
-say = """Here is the resize. [[slnc 300]] The old array of four, and the new array of eight. [[slnc 400]] Each place holds an arrow to a song. [[slnc 300]] The arrows are copied, and the songs stay put."""
-picture = { type = "group", items = [ { type = "array", cells = ["ref", "ref", "ref", "ref"], title = "old: 4 references" }, { type = "array", cells = ["ref", "ref", "ref", "ref", "ref", "", "", ""], size = 5, marks = { "0" = "new", "1" = "new", "2" = "new", "3" = "new", "4" = "hi" }, title = "new: 4 copied, 1 written" } ], gap = 50 }
+[[story]]
+title = "How long should it be?"
+summary = "Too short, or far too long"
+detail = "A music player keeps a playlist in an array. But an array has a fixed length, and nobody knows how many songs will be added. With four places, the fifth song has nowhere to go. With ten thousand places, nearly all of them stay empty. We want an array that grows when it has to."
+console = [["a plain array of 4 songs is full after 4, and the fifth has nowhere to go", "muted"], ["room for 10,000 songs would nearly always be empty", "muted"]]
+[[story.frame]]
+caption = "Too short, or far too long"
+say = "A music player keeps a playlist in an array. But an array has a fixed length, and nobody knows how many songs will be added. With four places, the fifth song has nowhere to go. With ten thousand places, nearly all of them stay empty. We want an array that grows when it has to."
+picture = { type = "array", cells = ["Sunrise", "Rainfall", "Midnight", "Harbour", "Lanterns?"], size = 5, marks = { "4" = "bad" }, pointers = [[4, "no room"]] }
 
-# ---------------------------------------------------------------- act 3
-[[act]]
-title = "The middle, and equals"
-summary = "insertAt(0, Intro) shifts 9 songs; deleteAt(5) shifts 4; a new Song(\"Echoes\", 201) is found at index 6 by equals, although it is a different object."
-detail = """Inserting an intro at the front shifts all 9 song references one place right; deleting index 5, "Paper Moon", shifts the 4 after it left. Then a new `Song("Echoes", 201)` is made and searched for. Linear search compares with `equals`, and a record's `equals` compares its fields, title and length, so the search finds it at index 6 after 7 comparisons. It is not the same object as the one stored: `==` would have missed it."""
-speech = """Now the middle. [[slnc 400]] Inserting an intro at the front shifts nine songs. [[slnc 300]] Deleting index five shifts four. [[slnc 500]] Then we make a new song called Echoes, with the same length, and search for it. [[slnc 400]] Search uses equals, and a record's equals compares the title and the length. [[slnc 300]] So it is found, at index six, although it is a different object."""
-console = [["insertAt(0, Intro (0:42)): 9 songs shifted right", "amber"], ["deleteAt(5) removed Paper Moon (2:56): 4 songs shifted left", "amber"], ["linearSearch(new Song(\"Echoes\", 201)) = index 6 after 7 comparisons: a record's equals compares title and length", "ok"], ["but it is a different object: holdsSameObject = false", "muted"]]
-[[act.frame]]
-caption = "linearSearch with equals: indexes 0 to 5 do not match, index 6 does"
-say = """Here is the search. [[slnc 300]] Six songs compared, and not equal. [[slnc 300]] The seventh, Echoes, is equal: same title, same length. [[slnc 300]] Seven comparisons."""
-picture = { type = "array", cells = ["Intro", "Blue Sky", "Rain Dance", "Night Drive", "Sunrise", "Wild Honey", "Echoes", "Firefly", "Last Train"], marks = { "0" = "dim", "1" = "dim", "2" = "dim", "3" = "dim", "4" = "dim", "5" = "dim", "6" = "ok" }, pointers = [[6, "equals"]] }
+[[story]]
+title = "Size and capacity"
+summary = "Four songs, and the array is full"
+detail = "A dynamic array has a plain array inside, and remembers two numbers. The size is how many songs there are. The capacity is how many would fit. The new playlist has a capacity of four. The first four each song with its length go straight into the next free place, one step for each."
+console = [["a new playlist: size 0, capacity 4", "muted"], ["four songs: [Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Harbour (3:19)]", "muted"], ["size 4, capacity 4: full", "muted"]]
+[[story.frame]]
+caption = "Four songs, and the array is full"
+say = "A dynamic array has a plain array inside, and remembers two numbers. The size is how many songs there are. The capacity is how many would fit. The new playlist has a capacity of four. The first four each song with its length go straight into the next free place, one step for each."
+picture = { type = "array", cells = ["Sunrise", "Rainfall", "Midnight", "Harbour"], size = 4, marks = { "3" = "new" }, pointers = [[3, "size 4, capacity 4"]] }
 
-# ---------------------------------------------------------------- act 4
-[[act]]
-title = "Deleting clears references"
-summary = "16 places, 9 in use, 7 spare and all null; deleteAtEnd sets the freed place to null so the Song can be freed; shrinkToFit copies 8 references."
-detail = """Spare places hold `null`: capacity 16, size 9, seven empty. `deleteAtEnd` removes "Last Train" and sets its place to `null`, so no reference to the song remains in the array and the garbage collector can free it. Forgetting that line is a classic memory leak in a hand-written list. `shrinkToFit` then resizes to exactly 8 places, copying 8 references."""
-speech = """Deleting is where references matter most. [[slnc 400]] Deleting the last song sets its place to null. [[slnc 400]] If the array kept the reference, the song could never be freed from memory. [[slnc 300]] That is a memory leak. [[slnc 500]] Then shrink to fit copies eight references into exactly eight places."""
-console = [["capacity 16, size 9: 7 places spare, all null", "muted"], ["deleteAtEnd() removed Last Train (3:52); its place is set to null so the Song can be freed", "amber"], ["shrinkToFit(): capacity 8, 8 references copied", "ok"]]
-[[act.frame]]
-caption = "After deleteAtEnd: the freed place holds null, not a leftover reference"
-say = """Here is the array after the deletion. [[slnc 300]] Eight songs. [[slnc 300]] The place that held Last Train is now null, like every spare place."""
-picture = { type = "array", cells = ["Intro", "Blue Sky", "Rain Dance", "Night Drive", "Sunrise", "Wild Honey", "Echoes", "Firefly", "null", "null"], size = 8, marks = { "8" = "dim", "9" = "dim" } }
+[[story]]
+title = "Twice the room"
+summary = "Four songs copied, one written"
+detail = "Now comes the fifth song, and there is no room. So a new array is made, twice as long, with eight places. The four songs are copied over one by one, the fifth is written behind them, and the old array is given back. That was five steps instead of one."
+console = [["append(Lanterns): a new array of 8, 4 songs copied, 1 written", "muted"]]
+[[story.frame]]
+caption = "Four songs copied, one written"
+say = "Now comes the fifth song, and there is no room. So a new array is made, twice as long, with eight places. The four songs are copied over one by one, the fifth is written behind them, and the old array is given back. That was five steps instead of one."
+picture = { type = "group", items = [{ type = "array", cells = ["Sunrise", "Rainfall", "Midnight", "Harbour"], size = 4, marks = { "0" = "dim", "1" = "dim", "2" = "dim", "3" = "dim" }, pointers = [], title = "the old array: 4 places" }, { type = "array", cells = ["Sunrise", "Rainfall", "Midnight", "Harbour", "Lanterns", "", "", ""], size = 5, marks = { "4" = "new", "0" = "hi", "1" = "hi", "2" = "hi", "3" = "hi" }, pointers = [], title = "the new array: 8 places" }], vertical = true }
 
-# ---------------------------------------------------------------- act 5
-[[act]]
-title = "The bill"
-summary = "1,000 appends copy 1,020 references, about one each; deleting down to 256 of 1,024 halves the capacity; the costs equal the String-only version."
-detail = """A thousand appends copy 4 + 8 + ... + 512 = 1,020 references in total, about one per append: O(1) amortised, exactly as in the String-only dynamic array. Deleting from the end down to 256, a quarter of 1,024, halves the capacity to 512. Generics change the element type, not the algorithm or its costs. Java's `ArrayList<E>` is this structure on an `Object[]`, growing by half rather than doubling."""
-speech = """And the bill. [[slnc 400]] A thousand appends copy one thousand and twenty references. [[slnc 300]] About one per append. [[slnc 400]] Deleting down to a quarter halves the capacity. [[slnc 500]] Every cost is the same as the string-only version. [[slnc 400]] Generics change the type, not the algorithm. [[slnc 400]] And this is how Java's array list is built."""
-console = [["1,000 appends: 1,020 references copied, about 1 per append", "ok"], ["deleteAtEnd down to 256 of capacity 1024: capacity halves to 512", "ok"], ["the same costs as the String-only dynamic array: generics change the type, not the algorithm", "muted"], ["already in Java: java.util.ArrayList<E>, written exactly this way on an Object[]", "muted"]]
-[[act.frame]]
-caption = "References copied at each resize: 4, 8, 16 ... 512, about one per append"
-say = """Here are the copies at each resize. [[slnc 300]] Four, eight, sixteen, doubling each time, up to five hundred and twelve. [[slnc 400]] One thousand and twenty in all, for a thousand appends."""
-picture = { type = "grid", rows = [[4, 8, 16, 32, 64, 128, 256, 512]], col_labels = ["5th", "9th", "17th", "33rd", "65th", "129th", "257th", "513th"], cell_w = 80, cell_h = 52, note = "references copied at each resize: 1,020 in total" }
+[[story]]
+title = "Why twice as long?"
+summary = "Room for two more"
+detail = "The next song is easy again: there is room, and nothing is copied. Why twice as long, and not just one place longer? With one more place, every single song would mean copying the whole list again. By doubling, each copy buys as many free places as there were songs. The longer the list, the rarer the copying."
+console = [["append(Fireflies): 0 copied, 1 written, because there is room again", "muted"]]
+[[story.frame]]
+caption = "Room for two more"
+say = "The next song is easy again: there is room, and nothing is copied. Why twice as long, and not just one place longer? With one more place, every single song would mean copying the whole list again. By doubling, each copy buys as many free places as there were songs. The longer the list, the rarer the copying."
+picture = { type = "array", cells = ["Sunrise", "Rainfall", "Midnight", "Harbour", "Lanterns", "Fireflies", "", ""], size = 6, marks = { "5" = "new" }, pointers = [[5, "one step"]] }
+
+[[story]]
+title = "Moving a song to the front"
+summary = "Five songs move to make room"
+detail = "Everything else works as in any array. To find Harbour, we look at one song after another, four in all. To move it to the front, it is taken out, and two songs close the gap. Then five songs make room at the front. Reading a song by its number is still one single step."
+console = [["linearSearch(Harbour) = 3: 4 comparisons", "muted"], ["deleteAt(3) = Harbour (3:19): 2 shifts left", "muted"], ["insertAt(0): 5 shifts right", "muted"], ["[Harbour (3:19), Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Lanterns (3:21), Fireflies (3:08)]", "muted"]]
+[[story.frame]]
+caption = "Five songs move to make room"
+say = "Everything else works as in any array. To find Harbour, we look at one song after another, four in all. To move it to the front, it is taken out, and two songs close the gap. Then five songs make room at the front. Reading a song by its number is still one single step."
+picture = { type = "array", cells = ["Harbour", "Sunrise", "Rainfall", "Midnight", "Lanterns", "Fireflies", "", ""], size = 6, marks = { "0" = "new", "1" = "hi", "2" = "hi", "3" = "hi", "4" = "hi", "5" = "hi" }, pointers = [[0, "Harbour"]] }
+
+[[story]]
+title = "Giving room back"
+summary = "A quarter full: half as long"
+detail = "When songs are taken off, the array should not stay long for ever. When only a quarter of it is used, it is made half as long. Why not already at one half? Because then one song more and one song less could mean copying every time. And from an empty playlist, nothing can be taken: the program says so."
+console = [["down to 2 songs in 8 places: only a quarter full, so the array halves to 4", "muted"], ["deleteAtEnd() on an empty playlist: underflow: the array is empty", "muted"]]
+[[story.frame]]
+caption = "A quarter full: half as long"
+say = "When songs are taken off, the array should not stay long for ever. When only a quarter of it is used, it is made half as long. Why not already at one half? Because then one song more and one song less could mean copying every time. And from an empty playlist, nothing can be taken: the program says so."
+picture = { type = "group", items = [{ type = "array", cells = ["Harbour", "Sunrise", "", "", "", "", "", ""], size = 2, marks = {  }, pointers = [], title = "2 songs in 8 places: a quarter" }, { type = "array", cells = ["Harbour", "Sunrise", "", ""], size = 2, marks = { "0" = "ok", "1" = "ok" }, pointers = [], title = "now 4 places" }], vertical = true }
+
+[[story]]
+title = "Songs, numbers, anything"
+summary = "Written once, used for any type"
+detail = "The array does not care what it holds. Here it keeps whole songs, and in the next moment plain numbers, the lengths in seconds. The growing and the copying are the same. In Java, the type is written in angle brackets, and the compiler refuses to put anything else in."
+console = [["GenericDynamicArray<Integer> for lengths in seconds: [180, 215]", "muted"], ["appending a String to it does not compile; inside is an Object[], because Java cannot create new T[n]", "muted"], ["search finds an equal Song, not only the same object, because it calls equals", "muted"]]
+[[story.frame]]
+caption = "Written once, used for any type"
+say = "The array does not care what it holds. Here it keeps whole songs, and in the next moment plain numbers, the lengths in seconds. The growing and the copying are the same. In Java, the type is written in angle brackets, and the compiler refuses to put anything else in."
+picture = { type = "group", items = [{ type = "array", cells = ["Sunrise", "Rainfall"], title = "songs" }, { type = "array", cells = [180, 215], title = "lengths in seconds" }] }
+
+[[story]]
+title = "Adding a song"
+summary = "O(1), spread over many songs"
+detail = "What does it cost to add a song? The demo adds one thousand and twenty five. Nearly always it is one step. At worst it is one thousand and twenty five, when everything is copied. But that is so rare that the average is only three steps. So adding at the end is called O of one, amortised: a single one may be slow, but spread over all of them, each one is cheap."
+console = [["append, 1,025 times: best 1, average 3.0, worst 1,025 copies and writes", "muted"], ["the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised", "muted"]]
+[[story.frame]]
+caption = "O(1), spread over many songs"
+say = "What does it cost to add a song? The demo adds one thousand and twenty five. Nearly always it is one step. At worst it is one thousand and twenty five, when everything is copied. But that is so rare that the average is only three steps. So adding at the end is called O of one, amortised: a single one may be slow, but spread over all of them, each one is cheap."
+picture = { type = "array", index = false, cells = ["best 1", "average 3.0", "worst 1,025"], marks = { "0" = "ok", "1" = "hi", "2" = "bad" }, title = "steps to add one song" }
+
+[[story]]
+title = "Searching, and space"
+summary = "Space O(n), at most about twice the songs"
+detail = "Searching looks at one song at best, at half of them on average, and at all of them at worst: O of n. Adding or taking out at the front moves every song, and at the end none. For space, the array may have twice as many places as songs, just after it has grown. To sum up: a dynamic array is an ordinary array that moves to a longer one before it is too late. Every programming language has one, and it is the list that you will use most."
+console = [["search: best 1, average 513.0, worst 1,025 comparisons", "muted"], ["insert or delete at the beginning: every song shifts, O(n); at the end: none", "muted"], ["space: O(n), with 1,025 songs in 2,048 places just after doubling: the most waste there is while growing", "muted"], ["already in Java: java.util.ArrayList", "muted"]]
+[[story.frame]]
+caption = "Space O(n), at most about twice the songs"
+say = "Searching looks at one song at best, at half of them on average, and at all of them at worst: O of n. Adding or taking out at the front moves every song, and at the end none. For space, the array may have twice as many places as songs, just after it has grown. To sum up: a dynamic array is an ordinary array that moves to a longer one before it is too late. Every programming language has one, and it is the list that you will use most."
+picture = { type = "array", index = false, cells = ["best 1", "average 513", "worst 1,025"], marks = { "0" = "ok", "1" = "hi", "2" = "bad" }, title = "songs looked at, among 1,025" }
 
 [animation]
+made_by = "tools/animkit"
 subtitle = "A playlist of Song records in a generic dynamic array: a T[] made from Object[], resizes that copy references, equals for search, and null for freed places."
 
 [docs.problem]
@@ -295,7 +329,7 @@ objectives = [
   "Explain why freed places must be set to null.",
   "State that every cost is unchanged from the String-only dynamic array.",
 ]
-walkthrough = """Show the String-only DynamicArray and ask how to store songs. Replace String with T and hit `new T[n]`; introduce the Object[] cast. Run the demo; in act two, draw references as arrows and show they are copied. In act three, show equals finding a separately made Song. In act four, discuss the memory leak a leftover reference causes. Finish by opening the source of java.util.ArrayList and finding elementData."""
+walkthrough = """Show the String-only DynamicArray and ask how to store songs. Replace String with T and hit `new T[n]`; introduce the Object[] cast. Run the demo and draw references as arrows and show they are copied. Then show equals finding a separately made Song. After that, discuss the memory leak a leftover reference causes. Finish by opening the source of java.util.ArrayList and finding elementData."""
 
 [docs.explained]
 sentence = """A generic dynamic array stores references to any type T on an Object[] cast to T[], doubles when full, halves when a quarter full, and finds elements with equals: Java's ArrayList, built by hand."""
@@ -313,7 +347,7 @@ requirements = [
   "Doubling when full, halving when a quarter full, shrinkToFit.",
   "append, insertAt, deleteAtEnd, deleteAt, linearSearch (equals), get, update, traverse.",
   "Freed places set to null; null elements refused.",
-  "The demo prints five acts whose numbers the tests assert.",
+  "The demo tells one connected story whose numbers the tests assert.",
 ]
 nongoals = ["The String-only version (dynamic-array-v1)", "Recursive versions (dynamic-array-v4)"]
 
@@ -399,9 +433,9 @@ body = ["T: the element type, filled in at each use", "size and capacity: in use
 narration = """The words. [[slnc 400]] T is the element type, filled in each time the class is used. [[slnc 400]] Size is how many elements are in use, and capacity is how many places there are. [[slnc 400]] Each place holds a reference, the address of an object. [[slnc 400]] A resize copies the references, not the objects. [[slnc 400]] And equals compares contents."""
 
 [[scene]]
-key = "acts"
-kind = "acts"
-title = "acts"
+key = "story"
+kind = "story"
+title = "story"
 narration = ""
 
 [[scene]]
@@ -430,4 +464,4 @@ key = "outro"
 kind = "outro"
 title = "Thanks for Watching"
 body = ["Full source, notes, pictures and an animated walkthrough", "are in the repository. Try the three exercises", "in docs/exercises.md."]
-narration = """That's the generic dynamic array. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] Store references in an array of object, double it when full, and clear every place you free. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Write delete by key, using linear search and delete at. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]] Thanks for watching."""
+narration = """That's the generic dynamic array. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] Store references in an array of object, double it when full, and clear every place you free. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Write delete by key, using linear search and delete at. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]]"""

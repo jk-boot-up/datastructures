@@ -1,0 +1,34 @@
+The coldest day from here to there
+  eight days, 0 to 7, and their temperatures in degrees: 5 3 6 1 4 2 7 3
+  which was the coldest from day 1 to day 6? and from day 4 to day 7? many such questions will come
+  to read all days of the range each time takes long when the range is long
+
+Work out some answers before
+  the lowest temperature of each 1, 2, 4 and 8 days in a row:
+    1 day:  5 3 6 1 4 2 7 3
+    2 days: 3 3 1 1 2 2 3
+    4 days: 1 1 1 1 2
+    8 days: 1
+  each answer is the lower one of two answers in the row before, so no day is read again
+
+Two answers are enough
+  day 1 to day 6 are six days, and there is no row for six, but there is one for four
+  take the four days from day 1 on, 1 to 4: 1 degrees
+  and the four days up to day 6, 3 to 6: 1 degrees
+  so the coldest was day 3, after 2 looks
+  the days 3 and 4 are in both, and that does no harm: the coldest stays the coldest
+  for a sum it would be wrong, because these days would count twice
+
+A whole year
+  the coldest of the 91 days from day 90 to day 180: day 93 with 5 degrees, after 2 looks
+  the coldest of the whole year: day 358 with -8 degrees, after 2 looks again
+  the table for it has 9 rows, and 2783 entries
+
+Good days and bad days
+  1,000 ranges of the year, with the table: best 2, average 2.0, worst 2 looks
+  and to read all days of these ranges: best 1, average 95.2, worst 346 looks
+  coldest_day: always O(1), however long the range is
+  to make the table: always O(n log n), and so is its space
+  call stack: one call for each row and one to stop, 10 deep for a year, so it cannot overflow
+  the price: when one temperature changes, the table has to be made again
+  already in C++: nothing

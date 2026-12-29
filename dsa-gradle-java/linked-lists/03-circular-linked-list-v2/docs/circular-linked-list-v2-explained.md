@@ -14,88 +14,125 @@ A recursive circular linked list stops each recursion at last, the end of one la
 
 Picture the players round the table, and the dealer wants to know how many are playing. The dealer asks the player on the left, "how many from you round to me?", and waits. Each player asks the next and waits. The player just before the dealer, the last one, answers "one: just me", and does not ask further: that is the base case. If the players waited for someone with nobody to their left, the question would go round for ever.
 
-## The 5 acts
+## The story
 
-### Act 1: The base case is last, not null
+### After the last player
 
-Counting recursively round the table: `count(Ann) = 1 + count(Ben)`, `count(Ben) = 1 + count(Cat)`, `count(Cat) = 1 + count(Dan)`. Dan is `last`, the end of the lap, so `count(Dan)` is simply 1: the base case. The answer is 4, with four calls waiting at the deepest point. A recursion written for a straight list, waiting for `null`, would go round the circle for ever and overflow the call stack.
+![A straight list ends, but the game goes on](images/story-1-1.png)
 
-![Four count calls; the base case is Dan, the last node](images/act-1-1.png)
-
-**Four count calls; the base case is Dan, the last node** Here is the call stack. Four calls, one per player. On top, Dan: the last node.
+**A straight list ends, but the game goes on** Four friends play a card game: Ann, Ben, Cat and Dan. After Dan, it is Ann's turn again. A straight list ends at Dan, with a pointer to nothing. So at every turn the program must ask whether the list is at its end, and jump back to the start.
 
 What the demo printed:
 
 ```
-count(Ann) = 1 + count(Ben)
-  count(Ben) = 1 + count(Cat), count(Cat) = 1 + count(Dan)
-    count(Dan) = 1   <- base case: this is last, the lap is over
-count() = 4, depth 4; waiting for null would recurse for ever and overflow
+Ann, Ben, Cat, Dan; and after Dan it is Ann's turn again
+a straight list ends at Dan: every turn needs a check for null, and a jump back to the start
 ```
 
-### Act 2: One lap, recursively
+### Joining the two ends
 
-`display` appends each player and recurses on the next until it has appended `last`: one lap, four calls deep. Inserting "Eve" at the beginning and "Fay" at the end uses `last` and `last.next` directly: depth 0, 5 pointer changes.
+![The last one points at the first](images/story-2-1.png)
 
-![Eve at the beginning, Fay at the end: both through last](images/act-2-1.png)
-
-**Eve at the beginning, Fay at the end: both through last** Here is the table now. Eve is first, Fay is last.
+**The last one points at the first** At a round table there is no end. So let the last node point back at the first. This is a circular linked list. There is no null in it anywhere. The list remembers the last node, because the first is just one step behind it. That way both ends are close at hand.
 
 What the demo printed:
 
 ```
-display(): Ann -> Ben -> Cat -> Dan -> (back to Ann), depth 4
-insertAtBeginning("Eve") and insertAtEnd("Fay"): depth 0, 5 pointer changes
+a table for one points back at itself: Ann -> (back to Ann)
+Ann -> Ben -> Cat -> Dan -> (back to Ann)
 ```
 
-### Act 3: Find recursively, link in O(1)
+### Taking turns
 
-Operations inside the circle find their node recursively and then link it. `search("Dan")` compares five players, five calls deep. `insertAtPosition(3, "Gus")` finds Ben, the node before the position, two calls deep, and links Gus with two pointers. `deleteByKey("Cat")` looks for the node before Cat, starting from `last`: five comparisons. `deleteAtEnd` finds Dan, the node before Fay, four calls deep; Dan then points to Eve and becomes `last`.
+![Each turn moves one pointer](images/story-3-1.png)
 
-![After the changes: Gus in, Cat and Fay out; Dan is last](images/act-3-1.png)
-
-**After the changes: Gus in, Cat and Fay out; Dan is last** Here is the table now. Dan is last, and points back to Eve.
+**Each turn moves one pointer** Now a turn is only one step along the circle. Six turns are Ann, Ben, Cat, Dan, and then Ann and Ben again. Nothing special happens after Dan, and there is nothing to check.
 
 What the demo printed:
 
 ```
-search("Dan") = position 4: 5 comparisons, depth 5
-insertAtPosition(3, "Gus"): the node before found at depth 2, 2 pointers changed
-deleteByKey("Cat"): 5 comparisons, depth 5
-deleteAtEnd() removed Fay: the node before last found at depth 4
-Eve -> Ann -> Ben -> Gus -> Dan -> (back to Eve)
+six turns: Ann, Ben, Cat, Dan, Ann, Ben: 1 step each, and nothing special happens after Dan
 ```
 
-### Act 4: Counting out, by a recursive formula
+### Eve joins
 
-The counting-out game can be solved without the circle. With one player, the winner is at position 0. With n players, the first to leave is at position k - 1, and the game carries on with n - 1 players starting just after; so the winner is J(n - 1) places further on, wrapped round with mod n. For five players and k = 3 the formula gives position 3: Dan, the same winner the list simulation finds. For 41 players it gives position 30, the classic answer, 41 calls deep.
+![One more chair at the end of the round](images/story-4-1.png)
 
-![The formula's winner: position 3, Dan](images/act-4-1.png)
-
-**The formula's winner: position 3, Dan** Here is the circle of five. The formula picks position three: Dan.
+**One more chair at the end of the round** Eve wants to play too, and will be the last of the round. Eve is placed between Dan, who was last, and Ann, who is first. Eve points at Ann, Dan points at Eve, and the list remembers Eve as its last node. That is three pointers, and nobody has to move.
 
 What the demo printed:
 
 ```
-J(1) = 0, J(n) = (J(n - 1) + k) mod n: winner at position 3 of 5 with k = 3, depth 5
-position 3 is Dan: the same winner the list simulation finds, without the list
-41 players, k = 3: winner at position 30, depth 41
+insertAtEnd(Eve): 0 steps, 3 pointers set
 ```
 
-### Act 5: The limit of recursion
+### Fay joins, and Ann leaves
 
-A million `insertAtEnd` calls use `last` and never recurse. A recursive count of the million needs one frame per player in the lap, and Java throws `StackOverflowError`. The do-while loops of `circular-linked-list-v1` go round in O(1) extra space, and the Josephus formula can be rewritten as a loop the same way.
+![Eve points past Ann](images/story-5-1.png)
 
-![One frame per player: a million-player lap overflows](images/act-5-1.png)
-
-**One frame per player: a million-player lap overflows** One call per player. Far too many.
+**Eve points past Ann** Fay sits down between Ben and Cat, and Ann has to go home. Eve sits before Ann, so Eve now points at Ben. The circle is closed again. Finding somebody means asking one player after another, one round at most.
 
 What the demo printed:
 
 ```
-1,000,000 players, joined with insertAtEnd: no recursion, O(1) each
-count(): StackOverflowError, one frame per player in the lap
-the do-while loops of the circular-linked-list-v1 project need O(1) extra space
+Fay sits down at position 2, and Ann leaves: 1 pointer changed
+Ben -> Fay -> Cat -> Dan -> Eve -> (back to Ben)
+search(Dan) = 3: that many turns to wait, 4 comparisons, depth 4
+search(Ann) = -1: one whole lap, 5 comparisons
+```
+
+### Every third one is out
+
+![The fourth player wins](images/story-6-1.png)
+
+**The fourth player wins** Here is an old counting game. Five players stand in a circle, and every third one is out, until a single one is left. Who is it? A function that calls itself can answer without any list. With one player, it is the one in place zero. With one player more, the winner is three places further round the circle. Five calls, and the answer is place three. Counted from zero, that is the fourth player.
+
+What the demo printed:
+
+```
+five players, and every third one is out: who is left?
+one player: position 0 wins; n players: (the winner among n - 1, plus 3) mod n
+winnerPosition(5, 3) = 3, the fourth player, in 5 calls and without a list
+```
+
+### Where does it stop?
+
+![One waiting call for each player](images/story-7-1.png)
+
+**One waiting call for each player** A function that walks round the table by calling itself has a problem: there is no null to stop at. So it stops when it has reached the last node of the round. Without that check it would go round for ever. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped.
+
+What the demo printed:
+
+```
+there is no null to stop at: the base case is the last node of the lap
+counting a table of 1,000,000: StackOverflowError, one waiting call for each node
+```
+
+### What is quick
+
+![O(1) for a turn](images/story-8-1.png)
+
+**O(1) for a turn** What does it cost? The next turn, a new player at either end, and taking the first one away are one step in every case: O of one. Only the last player is hard to take away. The whole circle must be walked to find the one before, which is O of n.
+
+What the demo printed:
+
+```
+next turn, insert at either end, delete at the beginning: 1 step in every case
+delete at the end: a whole lap to find the node before the last, O(n), every time
+```
+
+### What is slow
+
+![O(n) to search](images/story-9-1.png)
+
+**O(n) to search** Searching among one thousand players takes one step at best, five hundred on average, and a thousand at worst: O of n. The space is one pointer for each player. The recursive walks also need one waiting call for each player. To sum up: when something goes round and round, let the data go round too. Computers use such circles to give each running program its turn.
+
+What the demo printed:
+
+```
+search, and delete by key, among 1,000: best 1, average 500.5, worst 1,000 comparisons
+space: one node and one pointer for each element, O(n); and O(n) of call stack for each lap
+already in Java: nothing circular in java.util; games usually keep an index and use % size
 ```
 
 ## The operations in code
@@ -203,7 +240,7 @@ With one player, the winner is at position 0. With n players, the first to leave
 
 ## The operations, and what they cost
 
-| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps, counted on the example |
 | --- | --- | --- | --- | --- | --- |
 | Display / count | This node, then the rest of the lap; stop at last | O(n) / O(n) / O(n) | O(n) | O(1) | depth 4 for 4 players |
 | Insert at beginning / end, delete at beginning | Through last and last.next; no recursion | O(1) / O(1) / O(1) | O(1) | O(1) | depth 0 |

@@ -37,8 +37,7 @@ the demo's output, on a slide, in the narration or in a chapter list. The story 
 - **the edge case**: the moment that trips people up (full, empty, a collision, a rebalance, a resize);
 - **the cost**: time and space in plain words, and the JDK class (or well-known library) that already does this.
 
-`arrays/01-static-array-v1` is the reference. Projects built before this rule still tell their story in five
-numbered acts, and change when they are next rebuilt.
+`arrays/01-static-array-v1` is the reference.
 
 ## 2. Making it crystal clear for a complete beginner
 

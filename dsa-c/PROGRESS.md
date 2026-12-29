@@ -32,8 +32,14 @@ tests/expected-output.txt` (use `ulimit -s 8192` first for recursive projects), 
 
 ## Status
 
-Code is being written first for every project, in the Java, C++ and C courses together; documents, animations and
-videos come later. [index.md](index.md) shows which projects have code. The eight array projects still tell their
-story in numbered acts, and `dynamic-array-v4` has a demo but no tests yet.
+The code and tests of all 156 projects are ready, in the Java, C++ and C courses together; documents and videos come
+later. [index.md](index.md) shows what each project has. The documents of
+the array projects follow the same story as their animations; their rendered videos are older and need a rebuild.
+
+Every project also has a narrated animation, `docs/animation.html`, with an audio switch and light, medium and dark
+themes. They are made for all three courses at once by `tools/animkit` at the top of the repository:
+`tools/animkit/animkit.sh build <slug>` writes the pages and the voice, `pages` only the pages, and `check` looks at
+every page. The words and pictures of a structure are in `tools/animkit/stories/<slug>.py`. The voice clips are not committed;
+`build` makes them again.
 
 HTML: every .md has a themed (Light / Dim / Dark) .html twin; `tools/dskit/dskit.sh html-all` regenerates them all.

@@ -10,6 +10,17 @@ A **singly linked list** keeps its values in separate **nodes** that can sit any
 
 > New to data structures? Read [Start here](../../START-HERE.md) first: it explains memory, references and counting steps in ten minutes.
 
+## The versions of this project
+
+The same structure is built more than once, and each version changes one idea. Take them in order.
+
+| Version | What is new in it |
+| --- | --- |
+| **`singly-linked-list-v1`** (this one) | Start here: plain loops and one simple element type |
+| [`singly-linked-list-v2`](../01-singly-linked-list-v2/README.md) | The same operations, written recursively |
+| [`singly-linked-list-v3`](../01-singly-linked-list-v3/README.md) | The same structure with type parameters: any type of object |
+| [`singly-linked-list-v4`](../01-singly-linked-list-v4/README.md) | Generic and recursive: any type of object, operations written recursively |
+
 ## The everyday idea
 
 Think of a treasure hunt. The first clue is handed to you. It says: the next clue is under the oak tree. Under the oak tree, a clue says: the next one is in the old well. Nobody gives you a map of every clue; each one only knows where the next is. To add a clue, you rewrite just one clue to point at the new spot, and the new clue points on to where that one used to lead. To reach the sixth clue, though, you have to walk the whole trail from the start.
@@ -34,29 +45,34 @@ In an array, a new clue near the front means every later clue shifts one place t
 | **pointer change** | Setting one pointer (head or a next) to a different node. Inserting takes two; deleting takes one. |
 | **prev and current** | The two pointers used to walk a list: `current` is the node being looked at, `prev` the one before it, needed to delete `current` or insert before it. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:
+Run the demo and it follows the example from start to finish, printing the real numbers that the tests check:
 
 ```bash
 ./gradlew run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. The hunt in an array | Six clues at indexes 0 to 5; a new clue at index 1 shifts 5 clues one place right. |
-| 2. Nodes and next pointers | The hunt as six nodes: built with insertAtEnd in 10 steps, displayed from head to null, and counted by a 6-step traversal. |
-| 3. Search, insertion and deletion | search finds the fountain in 5 comparisons; get(3) takes 3 steps; insertAtPosition and insertAtBeginning change 2 pointers each; deleteByKey, deleteAtBeginning and deleteAtEnd change 1. |
-| 4. Two pointers in the wrong order | prev.next = newNode first: the mill points at itself and 4 of 7 clues become unreachable; deleting from an empty list is an underflow. |
-| 5. Reversal, and the bill | reverse turns 6 next pointers around and moves head: 7 pointer changes, no data moved; get(999) takes 999 steps and insertAtEnd on 1,000 nodes takes 999. |
+| A treasure hunt | In an array, every clue moves |
+| Each clue points at the next | The nodes may lie anywhere in memory |
+| Walking along the list | Count = 3 |
+| A new first clue | Two pointers, and nothing moves |
+| A clue in between | Walk there, then set two pointers |
+| Where is the barn? | Five nodes looked at |
+| A clue is taken away | The well points past the bridge |
+| The hunt in reverse | Every pointer is turned round |
+| Fast at the front | O(1) at the front, O(n) at the end |
+| Slow to search | O(n) to search |
 
-Each act is drawn step by step in [the explained walkthrough](docs/singly-linked-list-v1-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/singly-linked-list-v1-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column counts the steps on the worked example, so every formula can be checked against a real number.
 
-| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |
 | --- | --- | --- | --- | --- |
 | Display (traverse) | Follow next pointers from head to null | O(n) / O(n) / O(n) | O(1) | 6 steps for 6 clues |
 | Count | Traverse and count the nodes (only head is stored) | O(n) / O(n) / O(n) | O(1) | 6 steps |
@@ -136,7 +152,7 @@ public void insertAtPosition(int pos, String data) {
 }
 ```
 
-Walk to `prev`, the node before the position. Then the order of the two pointer changes matters: first the new node points to the rest (`newNode.next = prev.next`), and only then does `prev` point to the new node. The other order loses the rest of the list, as act four shows.
+Walk to `prev`, the node before the position. Then the order of the two pointer changes matters: first the new node points to the rest (`newNode.next = prev.next`), and only then does `prev` point to the new node. The other order loses the rest of the list, as the demo shows.
 
 ### Deletion by key
 
@@ -214,10 +230,11 @@ How a singly linked list compares with the structures it is usually weighed agai
 
 ```
 src/main/java/com/jk/explore/singlylinkedlist/
+├── Costs.java                 Sums up costs the demo has measured, and prints numbers the same way on every machine
 ├── Lines.java                 The demo's printed lines, kept in one {@code StringBuilder} so the tests can check them
 ├── Node.java                  A node of a singly linked list: the data it holds and a pointer to the next node
 ├── SinglyLinkedList.java      A singly linked list: nodes joined by next pointers, and a pointer to the first node, the head
-├── SinglyLinkedListDemo.java  Tells the story of the singly linked list in five acts, printing the real step counts
+├── SinglyLinkedListDemo.java  Follows a treasure hunt: each clue says where the next one is, and the organiser changes the route
 └── StepCounter.java           Counts what a linked-list operation costs: traversal steps (following one next pointer), comparisons (checking one node's data against a key), and pointer changes (setting one pointer)
 ```
 
@@ -227,7 +244,7 @@ src/main/java/com/jk/explore/singlylinkedlist/
 ./gradlew test
 ```
 
-21 tests in `DemoRunsTest`, `SinglyLinkedListTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
+23 tests in `DemoRunsTest`, `SinglyLinkedListTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
 
 ## Common mistakes
 
@@ -280,7 +297,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Singly Linked List, explained](docs/singly-linked-list-v1-explained.md) | every act, picture by picture |
+| [Singly Linked List, explained](docs/singly-linked-list-v1-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |
@@ -317,4 +334,4 @@ prev and current walk together until current holds the key.
 
 ## Where this sits
 
-Part of the [data structures course](../../index.md), in *specialised*.
+Part of the [data structures course](../../index.md), in *linked-lists*.

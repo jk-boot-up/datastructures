@@ -62,23 +62,23 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Picture the players round the table. The dealer asks the player on the left: how many from you round to me? Each player asks the next, and waits. The player just before the dealer answers: one, just me. That is the base case. If everyone waited for a player with nobody to their left, the question would go round for ever.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. A lap goes from the first node round to the last. The base case is the last node, never null. Nodes are found recursively and linked in one step. And the Josephus formula finds the counting-out winner.</p>
-<h2 id="4-act-one-the-base-case-is-last-not-null">4. Act One — The base case is last, not null</h2>
+<h2 id="4-the-base-case-is-last-not-null">4. The base case is last, not null</h2>
 <p>First, the base case. Count of Ann is one, plus count of Ben. Count of Ben is one, plus count of Cat. And so on, to Dan. Dan is last, the end of the lap. So count of Dan is just one. In a circle there is no null. A recursion waiting for null would go round for ever.</p>
 <h2 id="5-the-base-case-is-last-not-null">5. The base case is last, not null</h2>
 <p>Here is the call stack. Four calls, one per player. On top, Dan: the last node.</p>
-<h2 id="6-act-two-one-lap-recursively">6. Act Two — One lap, recursively</h2>
+<h2 id="6-one-lap-recursively">6. One lap, recursively</h2>
 <p>Display goes one lap, four calls deep, and stops at the last player. Inserting at the beginning and at the end needs no recursion at all: the last pointer reaches both.</p>
 <h2 id="7-one-lap-recursively">7. One lap, recursively</h2>
 <p>Here is the table now. Eve is first, Fay is last.</p>
-<h2 id="8-act-three-find-recursively-link-in-o-1">8. Act Three — Find recursively, link in O(1)</h2>
+<h2 id="8-find-recursively-link-in-o-1">8. Find recursively, link in O(1)</h2>
 <p>Inside the circle, find first, then link. Search for Dan: five comparisons, five calls deep. Insert Gus at position three: the node before found two calls deep. Delete Cat: five comparisons. Delete at the end: the node before last found four calls deep.</p>
 <h2 id="9-find-recursively-link-in-o-1">9. Find recursively, link in O(1)</h2>
 <p>Here is the table now. Dan is last, and points back to Eve.</p>
-<h2 id="10-act-four-counting-out-by-a-recursive-formula">10. Act Four — Counting out, by a recursive formula</h2>
+<h2 id="10-counting-out-by-a-recursive-formula">10. Counting out, by a recursive formula</h2>
 <p>The counting-out game has a recursive formula. With one player, the winner is at position zero. With n players, the winner is the winner for n minus one, moved on k places, round the circle. For five players, counting in threes, the formula says position three: Dan. The same winner, without building the circle.</p>
 <h2 id="11-counting-out-by-a-recursive-formula">11. Counting out, by a recursive formula</h2>
 <p>Here is the circle of five. The formula picks position three: Dan.</p>
-<h2 id="12-act-five-the-limit-of-recursion">12. Act Five — The limit of recursion</h2>
+<h2 id="12-the-limit-of-recursion">12. The limit of recursion</h2>
 <p>And the limit. A million players join with no recursion. Counting them recursively needs a million frames, and the stack overflows. The loop version goes round with order one extra space.</p>
 <h2 id="13-the-limit-of-recursion">13. The limit of recursion</h2>
 <p>One call per player. Far too many.</p>

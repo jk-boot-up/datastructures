@@ -10,6 +10,17 @@ A **generic singly linked list** is the `singly-linked-list-v1` project written 
 
 > New to data structures? Read [Start here](../../START-HERE.md) first: it explains memory, references and counting steps in ten minutes.
 
+## The versions of this project
+
+The same structure is built more than once, and each version changes one idea. Take them in order.
+
+| Version | What is new in it |
+| --- | --- |
+| [`singly-linked-list-v1`](../01-singly-linked-list-v1/README.md) | Start here: plain loops and one simple element type |
+| [`singly-linked-list-v2`](../01-singly-linked-list-v2/README.md) | The same operations, written recursively |
+| **`singly-linked-list-v3`** (this one) | The same structure with type parameters: any type of object |
+| [`singly-linked-list-v4`](../01-singly-linked-list-v4/README.md) | Generic and recursive: any type of object, operations written recursively |
+
 ## The everyday idea
 
 Picture the treasure-hunt trail again, but now each signpost holds a slip that says where the prize for this stop is kept, rather than the prize itself, plus the direction to the next signpost. The trail does not care whether the prizes are coins, books or maps: the signposts work the same for all. To ask whether a stop has "the fountain, 50 metres", you compare what the slip describes, not the slip itself.
@@ -32,29 +43,35 @@ Without generics, a list of place names, a list of distances and a list of clues
 | **equals** | How nodes are matched: by contents. A record's `equals` compares its fields. |
 | **head, next, null** | As in any singly linked list: the first node, the pointer to the following node, and the end. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:
+Run the demo and it follows the example from start to finish, printing the real numbers that the tests check:
 
 ```bash
 ./gradlew run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. One class, any element type | One class holds the hunt as String place names, Integer distances and Clue records; adding a String to the Integer list does not compile. |
-| 2. Node<T>: data is a reference | count() takes 6 steps; each Node<Clue> holds a reference to a Clue and a next pointer, not a copy of the Clue. |
-| 3. Search and deletion with equals | A separately made Clue("the fountain", 50) is found at position 4 with 5 equals comparisons, though it is a different object; insertAtPosition changes 2 pointers; deleteByKey finds the red gate in 4 comparisons. |
-| 4. Deleting at both ends | deleteAtBeginning changes 1 pointer; deleteAtEnd walks 3 steps; the removed nodes and Clues can be garbage-collected; an empty list is an underflow. |
-| 5. The same algorithm for every type | reverse() makes 7 pointer changes on six Integers and on six Strings, with the very same code. |
+| A treasure hunt | In an array, every clue moves |
+| Each clue points at the next | The nodes may lie anywhere in memory |
+| Walking along the list | Count = 3 |
+| A new first clue | Two pointers, and nothing moves |
+| A clue in between | Walk there, then set two pointers |
+| Where is the barn? | Five nodes looked at |
+| A clue is taken away | The well points past the bridge |
+| The hunt in reverse | Every pointer is turned round |
+| One list, any type | The same list, now with numbers |
+| Fast at the front | O(1) at the front, O(n) at the end |
+| Slow to search | O(n) to search |
 
-Each act is drawn step by step in [the explained walkthrough](docs/singly-linked-list-v3-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/singly-linked-list-v3-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column counts the steps on the worked example, so every formula can be checked against a real number.
 
-| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |
 | --- | --- | --- | --- | --- |
 | Display / count | Follow next pointers from head to null | O(n) / O(n) / O(n) | O(1) | 6 steps for 6 clues |
 | Insert at beginning | newNode.next = head; head = newNode | O(1) / O(1) / O(1) | O(1) | 2 pointer changes |
@@ -159,8 +176,9 @@ The generic singly linked list against its neighbours (n nodes):
 ```
 src/main/java/com/jk/explore/singlylinkedlistgeneric/
 ├── Clue.java                         One clue of the treasure hunt: a type of our own, to show that the generic list holds any type
+├── Costs.java                        Sums up costs the demo has measured, and prints numbers the same way on every machine
 ├── GenericSinglyLinkedList.java      A generic singly linked list: nodes holding data of any type {@code T}, joined by next pointers, and a pointer to the first node, the head
-├── GenericSinglyLinkedListDemo.java  Tells the story of the generic singly linked list in five acts, printing the real step counts
+├── GenericSinglyLinkedListDemo.java  Follows a treasure hunt: each clue says where the next one is, and the organiser changes the route
 ├── Lines.java                        The demo's printed lines, kept in one {@code StringBuilder} so the tests can check them
 ├── Node.java                         A node of a generic singly linked list: the data it holds, of any type {@code T}, and a pointer to the next node
 └── StepCounter.java                  Counts what a linked-list operation costs: traversal steps (following one next pointer), comparisons (checking one node's data against a key), and pointer changes (setting one pointer)
@@ -172,7 +190,7 @@ src/main/java/com/jk/explore/singlylinkedlistgeneric/
 ./gradlew test
 ```
 
-24 tests in `DemoRunsTest`, `GenericSinglyLinkedListTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
+27 tests in `DemoRunsTest`, `GenericSinglyLinkedListTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
 
 ## Common mistakes
 
@@ -222,7 +240,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Singly Linked List (Generic), explained](docs/singly-linked-list-v3-explained.md) | every act, picture by picture |
+| [Singly Linked List (Generic), explained](docs/singly-linked-list-v3-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |
@@ -259,4 +277,4 @@ Five equals calls; the fifth node's Clue is equal, though not the same object.
 
 ## Where this sits
 
-Part of the [data structures course](../../index.md), in *specialised*.
+Part of the [data structures course](../../index.md), in *linked-lists*.

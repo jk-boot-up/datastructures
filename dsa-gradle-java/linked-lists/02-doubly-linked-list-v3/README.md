@@ -10,6 +10,17 @@ A **generic doubly linked list** is the `doubly-linked-list-v1` project written 
 
 > New to data structures? Read [Start here](../../START-HERE.md) first: it explains memory, references and counting steps in ten minutes.
 
+## The versions of this project
+
+The same structure is built more than once, and each version changes one idea. Take them in order.
+
+| Version | What is new in it |
+| --- | --- |
+| [`doubly-linked-list-v1`](../02-doubly-linked-list-v1/README.md) | Start here: plain loops and one simple element type |
+| [`doubly-linked-list-v2`](../02-doubly-linked-list-v2/README.md) | The same operations, written recursively |
+| **`doubly-linked-list-v3`** (this one) | The same structure with type parameters: any type of object |
+| [`doubly-linked-list-v4`](../02-doubly-linked-list-v4/README.md) | Generic and recursive: any type of object, operations written recursively |
+
 ## The everyday idea
 
 Picture a train whose carriages are coupled front and back, and can carry any cargo: passengers, coal, cars. The couplings work the same whatever is inside. A guard can walk either way, carriages can be added or removed at either end, and to ask whether a carriage carries "a dog photo of 610 kilobytes" you look at the cargo's description, not at the carriage.
@@ -31,29 +42,34 @@ A list of photos, a list of names and a list of sizes should not need three copi
 | **head and tail** | The first and last node; both ends are one step away. |
 | **equals** | How nodes are matched: by contents. A record's `equals` compares its fields. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:
+Run the demo and it follows the example from start to finish, printing the real numbers that the tests check:
 
 ```bash
 ./gradlew run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. One class, any element type | One class holds String names, Integer sizes (displayed backward) and Photo records. |
-| 2. Node<T>: prev, a reference to the data, next | The head's prev is null and its next holds cake; the tail's next is null and its prev holds forest. |
-| 3. Both ends, and equals in the middle | Insert at both ends: 0 steps, 6 pointers; search finds a new Photo("dog", 610) at position 3 with 4 equals comparisons; insertAtPosition sets 4 pointers; deleteByKey finds cake in 3 comparisons and changes 2. |
-| 4. Deleting at the ends through head and tail | deleteAtBeginning and deleteAtEnd: 0 steps, 4 pointer changes together; an empty list is an underflow. |
-| 5. The same algorithm for every type | reverse() makes 12 pointer changes on five Integers and on five Strings, with the same code. |
+| Only forwards | How do we go back? |
+| A pointer each way | Next and previous: one step each |
+| The bad photo goes | The two neighbours point at each other |
+| Taking the last one | One step at the end too |
+| Photos added anywhere | Four pointers for one photo in the middle |
+| Newest first | Every pair of pointers is swapped |
+| The last photo | Head and tail at the same time |
+| One list, any type | The same list, now with numbers |
+| Fast at both ends | O(1) at both ends |
+| Slow to search | O(n) to search |
 
-Each act is drawn step by step in [the explained walkthrough](docs/doubly-linked-list-v3-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/doubly-linked-list-v3-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column counts the steps on the worked example, so every formula can be checked against a real number.
 
-| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |
 | --- | --- | --- | --- | --- |
 | Display forward / backward | Follow next from head, or prev from tail | O(n) / O(n) / O(n) | O(1) | 5 steps each way for 5 photos |
 | Insert / delete at beginning or end | Through head or tail: 3 pointers to insert, 2 to delete | O(1) / O(1) / O(1) | O(1) | 0 steps |
@@ -150,8 +166,9 @@ The generic doubly linked list against its neighbours (n nodes):
 
 ```
 src/main/java/com/jk/explore/doublylinkedlistgeneric/
+├── Costs.java                        Sums up costs the demo has measured, and prints numbers the same way on every machine
 ├── GenericDoublyLinkedList.java      A generic doubly linked list, holding data of any type {@code T}: every node has a {@code prev} and a {@code next} pointer, and the list keeps pointers to both ends, {@code head} and {@code tail}
-├── GenericDoublyLinkedListDemo.java  Tells the story of the generic doubly linked list in five acts, printing the real step counts
+├── GenericDoublyLinkedListDemo.java  Follows someone looking through holiday photos: next, previous, and deleting the bad ones
 ├── Lines.java                        The demo's printed lines, kept in one {@code StringBuilder} so the tests can check them
 ├── Node.java                         A node of a doubly linked list: its data, a pointer to the previous node and a pointer to the next node, as {@code struct node { data; struct node prev, next; }} in a C textbook
 ├── Photo.java                        One photo in the viewer: a type of our own, to show that the generic list holds any type
@@ -164,7 +181,7 @@ src/main/java/com/jk/explore/doublylinkedlistgeneric/
 ./gradlew test
 ```
 
-19 tests in `DemoRunsTest`, `GenericDoublyLinkedListTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
+21 tests in `DemoRunsTest`, `GenericDoublyLinkedListTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
 
 ## Common mistakes
 
@@ -214,7 +231,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Doubly Linked List (Generic), explained](docs/doubly-linked-list-v3-explained.md) | every act, picture by picture |
+| [Doubly Linked List (Generic), explained](docs/doubly-linked-list-v3-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |
@@ -251,4 +268,4 @@ Three equals comparisons, then two pointer changes.
 
 ## Where this sits
 
-Part of the [data structures course](../../index.md), in *specialised*.
+Part of the [data structures course](../../index.md), in *linked-lists*.

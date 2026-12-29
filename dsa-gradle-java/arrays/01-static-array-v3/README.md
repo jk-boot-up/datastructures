@@ -10,6 +10,17 @@ A **generic static array** is the static array written once for **any element ty
 
 > New to data structures? Read [Start here](../../START-HERE.md) first: it explains memory, references and counting steps in ten minutes.
 
+## The versions of this project
+
+The same structure is built more than once, and each version changes one idea. Take them in order.
+
+| Version | What is new in it |
+| --- | --- |
+| [`static-array-v1`](../01-static-array-v1/README.md) | Start here: plain loops and one simple element type |
+| [`static-array-v2`](../01-static-array-v2/README.md) | The same operations, written recursively |
+| **`static-array-v3`** (this one) | The same structure with type parameters: any type of object |
+| [`static-array-v4`](../01-static-array-v4/README.md) | Generic and recursive: any type of object, operations written recursively |
+
 ## The everyday idea
 
 Picture the same row of numbered lockers, but now every locker holds a **label with an address** on it rather than the thing itself: the thing is kept somewhere else, and the label tells you where. The lockers do not care what the things are, parcels, books, bicycles, so the same row works for anything. When the manager says "this row is for books only", nobody may put a bicycle's label in it. To ask "is this the same book?" you compare the books, not the labels: two labels can point at two copies of the same book.
@@ -34,29 +45,34 @@ Without generics, the course would need a separate array class for every element
 | **type erasure** | Java removes type parameters when it compiles, so at run time `T` is unknown and `new T[10]` is not allowed. |
 | **overflow and underflow** | Inserting into a full array (overflow) or deleting from an empty one (underflow), as in any static array. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:
+Run the demo and it follows the example from start to finish, printing the real numbers that the tests check:
 
 ```bash
 ./gradlew run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. One class, any element type | The same GenericStaticArray holds Integer temperatures, String day names and Reading records; storing a String in the Integer array does not compile. |
-| 2. Inside: an array of references | new T[10] is not allowed, so the array is created as (T[]) new Comparable[10]; copying it copies 7 references, and both arrays share the same objects. |
-| 3. Searching with equals and compareTo | Linear search finds 24 with 5 equals comparisons and finds a separately made "Fri" that == would miss; binary search finds 24 and "Thu" with 3 compareTo comparisons each. |
-| 4. Insertion, deletion, overflow | Inserting a reading at index 2 shifts 5; deleting index 0 shifts 7 and sets the freed place to null; at 10 of 10 the next insert is an overflow. |
-| 5. One algorithm, many orders | The same findMax returns Thu 25 C for readings (by temperature) and Wed for day names (alphabetically); reverse swaps 3 pairs; there is no sum, because T need not be a number. |
+| Two arrays that must agree | Two arrays, and only our memory keeps them together |
+| One array of whole readings | Day and temperature are one element |
+| The hottest day | Six comparisons for seven days |
+| One after another | Linear search: five comparisons |
+| Half of it at a time | Binary search: two comparisons |
+| Making room | Five readings move to the right |
+| Closing a gap | Seven readings move to the left |
+| No room left | The capacity never changes |
+| Reading and searching | O(n) against O(log n) |
+| Adding, taking out, and space | O(1) at the end, O(n) at the front |
 
-Each act is drawn step by step in [the explained walkthrough](docs/static-array-v3-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/static-array-v3-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column counts the steps on the worked example, so every formula can be checked against a real number.
 
-| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |
 | --- | --- | --- | --- | --- |
 | Traverse | Visit arr[0] to arr[n-1] once | O(n) / O(n) / O(n) | O(1) | 7 reads for the week |
 | Access `get(i)` | Return the reference in arr[i] | O(1) / O(1) / O(1) | O(1) | 1 step |
@@ -191,8 +207,9 @@ The generic static array against the int-only static array and the generic dynam
 
 ```
 src/main/java/com/jk/explore/staticarraygeneric/
+├── Costs.java                   Sums up costs the demo has measured, and prints numbers the same way on every machine
 ├── GenericStaticArray.java      A static (fixed-capacity) array that holds elements of any type {@code T}, with the operations of a data-structures textbook, written with loops
-├── GenericStaticArrayDemo.java  Tells the story of the generic static array in five acts, printing the real step counts
+├── GenericStaticArrayDemo.java  Follows a weather station's week of temperatures: one array type now holds temperatures, names and whole readings
 ├── Lines.java                   The demo's printed lines, kept in one {@code StringBuilder} so the tests can check them
 ├── Reading.java                 One day's temperature reading: a type of our own, to show that the generic array holds any type that can be put in order
 └── StepCounter.java             Counts what an array operation costs, so the demo prints real numbers instead of claims: element reads and writes, comparisons, shifts (moving an element to the next position), swaps, and copies into a new array
@@ -204,7 +221,7 @@ src/main/java/com/jk/explore/staticarraygeneric/
 ./gradlew test
 ```
 
-24 tests in `DemoRunsTest`, `GenericStaticArrayTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
+26 tests in `DemoRunsTest`, `GenericStaticArrayTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
 
 ## Common mistakes
 
@@ -256,7 +273,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Static Array (Generic), explained](docs/static-array-v3-explained.md) | every act, picture by picture |
+| [Static Array (Generic), explained](docs/static-array-v3-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |
@@ -293,4 +310,4 @@ Three compareTo calls on the sorted day names.
 
 ## Where this sits
 
-Part of the [data structures course](../../index.md), in *specialised*.
+Part of the [data structures course](../../index.md), in *arrays*.

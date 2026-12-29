@@ -62,31 +62,31 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of a family moving house. They buy a house with a few spare bedrooms. Each new child takes a spare room, and nothing else changes. When every room is full, they move to a house twice the size, carrying everything across in one big move. Moving is hard work. But the new house is so much bigger that they will not move again for a long time. That is a dynamic array.</p>
 <h2 id="3-two-numbers-to-keep-apart">3. Two Numbers To Keep Apart</h2>
 <p>Two numbers, and it is important to keep them apart. The size is how many songs are stored. The capacity is how many places the array inside has, used or not. The difference is the spare room. And a resize means a new, bigger array, with every element copied across.</p>
-<h2 id="4-act-one-a-playlist-in-a-fixed-array">4. Act One — A playlist in a fixed array</h2>
+<h2 id="4-a-playlist-in-a-fixed-array">4. A playlist in a fixed array</h2>
 <p>First, the playlist in a fixed array of four places. Four songs fill it. The fifth song fails, with an index out of bounds exception. The obvious fix is a new array, one place bigger, for every song. But each time, every song already there must be copied across. For a thousand songs, that is almost half a million copies.</p>
 <h2 id="5-a-playlist-in-a-fixed-array">5. A playlist in a fixed array</h2>
 <p>Here is the full array. Four places, numbered zero to three, and four songs. The fifth song would need index four, which does not exist. So the program stops.</p>
 <h2 id="6-a-playlist-in-a-fixed-array">6. A playlist in a fixed array</h2>
 <p>Growing by one place each time means copying everything, every time. The fifth song copies four. The sixth copies five. The seventh copies six. The copies grow with the array, and a thousand songs cost four hundred and ninety nine thousand, four hundred and ninety four of them.</p>
-<h2 id="7-act-two-size-and-capacity">7. Act Two — Size and capacity</h2>
+<h2 id="7-size-and-capacity">7. Size and capacity</h2>
 <p>Now the dynamic array. Inside, it keeps an ordinary array, with room to spare. It remembers two numbers. The capacity: how many places it has. And the size: how many are in use. With three songs, the capacity is four and the size is three.</p>
 <h2 id="8-size-and-capacity">8. Size and capacity</h2>
 <p>Here it is. Four places inside, and three songs. The dashed place is spare. It is not part of the array yet. The size, three, points at it: that is where the next song will go.</p>
 <h2 id="9-size-and-capacity">9. Size and capacity</h2>
 <p>Adding Sunrise writes it into index three, and the size becomes four. One step. No copying. But now the size equals the capacity. There are no spare places left.</p>
-<h2 id="10-act-three-full-double-it">10. Act Three — Full? Double it</h2>
+<h2 id="10-full-double-it">10. Full? Double it</h2>
 <p>Now the fifth song, with the array full. The dynamic array makes a new array, twice as big: eight places. It copies the four songs across, and then writes the new one. The next three songs cost one step each. The ninth song finds it full again, and it doubles to sixteen, copying eight.</p>
 <h2 id="11-full-double-it">11. Full? Double it</h2>
 <p>Here is the resize. The old array of four, and the new array of eight. The four songs are copied across, in purple. Paper Moon goes into index four. And now there are three spare places, so the next three songs cost one step each.</p>
 <h2 id="12-full-double-it">12. Full? Double it</h2>
 <p>Why is doubling so much cheaper? Because each resize buys as much room as everything copied so far. Four copies buy four free appends. Eight copies buy eight. For a thousand songs, the copies add up to one thousand and twenty. About one per song. Growing by one place cost almost five hundred times as much.</p>
-<h2 id="13-act-four-the-middle-and-the-spare-places">13. Act Four — The middle, and the spare places</h2>
+<h2 id="13-the-middle-and-the-spare-places">13. The middle, and the spare places</h2>
 <p>Now the middle of the array. Inserting an intro at the front shifts all nine songs one place to the right. Deleting index five shifts the four songs after it one place to the left. Now the capacity is sixteen, and the size is nine. Seven spare places.</p>
 <h2 id="14-the-middle-and-the-spare-places">14. The middle, and the spare places</h2>
 <p>To put the intro in index zero, every song must shift one place to the right, starting from the last. Nine shifts. The dynamic array made adding at the end cheap, but the front is still expensive.</p>
 <h2 id="15-the-middle-and-the-spare-places">15. The middle, and the spare places</h2>
 <p>After deleting one song, nine remain, in an array of sixteen places. The seven dashed places are spare. Asking for index nine is refused, because the array only holds nine songs, numbered zero to eight. Capacity is room. Size is what is stored.</p>
-<h2 id="16-act-five-the-bill">16. Act Five — The bill</h2>
+<h2 id="16-the-bill">16. The bill</h2>
 <p>And the bill. Doubling leaves room to spare. At five hundred and thirteen songs, the array has one thousand and twenty four places. Five hundred and eleven are empty. And most appends take one step, but the one that resizes copies everything. At five hundred and twelve songs, one append copies all five hundred and twelve. Deleting gives memory back. When only a quarter of the places are in use, the capacity is halved.</p>
 <h2 id="17-the-bill">17. The bill</h2>
 <p>Here is the memory cost, drawn small. Five songs, just after a resize to eight places: three are spare. At five hundred and thirteen songs, it is five hundred and eleven. Doubling trades memory for speed.</p>

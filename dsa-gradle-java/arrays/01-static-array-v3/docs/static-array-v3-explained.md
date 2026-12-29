@@ -14,92 +14,142 @@ A generic static array is the static array written once with a type parameter T,
 
 Picture the same row of numbered lockers, but now every locker holds a **label with an address** on it rather than the thing itself: the thing is kept somewhere else, and the label tells you where. The lockers do not care what the things are, parcels, books, bicycles, so the same row works for anything. When the manager says "this row is for books only", nobody may put a bicycle's label in it. To ask "is this the same book?" you compare the books, not the labels: two labels can point at two copies of the same book.
 
-## The 5 acts
+## The story
 
-### Act 1: One class, any element type
+### Two arrays that must agree
 
-One class is used three times. `GenericStaticArray<Integer>` holds the temperatures, `GenericStaticArray<String>` holds the day names, and `GenericStaticArray<Reading>` holds a record of our own with a day and a temperature. Traversal prints all three with the same loop. The type argument is checked by the compiler: `temps.update(0, "hot")` is refused before the program ever runs, which an array of `Object` could not do.
+![Two arrays, and only our memory keeps them together](images/story-1-1.png)
 
-![Three arrays, one class: T is Integer, String, and Reading](images/act-1-1.png)
-
-**Three arrays, one class: T is Integer, String, and Reading** Here are the three arrays. The same class, the same code. Only the type in angle brackets changes. Integer, string, and reading.
+**Two arrays, and only our memory keeps them together** An array keeps many values side by side, in one block of memory. A weather station has a week of temperatures in one array, and the names of the days in another. That works, until somebody sorts one array and forgets the other. Then every day has the wrong temperature, and nothing warns us.
 
 What the demo printed:
 
 ```
-GenericStaticArray<Integer>: [21, 23, 19, 25, 24, 22, 20]
-GenericStaticArray<String>:  [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
-GenericStaticArray<Reading>: [Mon 21 C, Tue 23 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
-one class, three element types; temps.update(0, "hot") does not compile
+temperatures: [21, 23, 19, 25, 24, 22, 20]
+days, in a second array: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+sort or shorten one and forget the other, and every day has the wrong temperature
+yet both came from one class: <Integer> in one, <String> in the other
 ```
 
-### Act 2: Inside: an array of references
+### One array of whole readings
 
-Java removes type parameters when it compiles, which is called type erasure, so `new T[10]` cannot be written: the program would not know what T is. The array is created as `new Comparable[10]` and cast to `T[]`, which is safe because only T is ever stored. Each place holds a **reference**, the address of an object stored elsewhere. So when `copyWithCapacity(31)` grows the array, it copies 7 references, not 7 objects: index 0 of the old and the new array point at the very same object.
+![Day and temperature are one element](images/story-2-1.png)
 
-![Each place holds a reference; the objects live elsewhere in memory](images/act-2-1.png)
-
-**Each place holds a reference; the objects live elsewhere in memory** Here is the picture. The array holds references, drawn as arrows. The objects themselves are elsewhere. Following the arrow is one more step than reading an int.
+**Day and temperature are one element** It is better to keep the day and the temperature together, as one reading. For that, the array must be able to hold any type, not only numbers. In Java, the type is written in angle brackets, and the compiler refuses to put anything else in. Everything else about the array stays the same.
 
 What the demo printed:
 
 ```
-new T[10] is not allowed: T is erased when the program runs
-so arr = (T[]) new Comparable[10]: 10 references, n = 7
-copyWithCapacity(31): 7 references copied; index 0 is the same object: true
+[Mon 21 C, Tue 23 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+get(3) = Thu 25 C: 1 step, day and temperature together
+putting a String in this array does not compile, so the mistake never runs
+the array holds references: an int is boxed into an Integer object first
 ```
 
-### Act 3: Searching with equals and compareTo
+### The hottest day
 
-With objects, `==` asks only whether two references point at the same object. A new string "Fri", made separately, is a different object from the one in the array, so `==` says false. Linear search therefore uses `equals`, which compares contents: it finds 24 at index 4 after 5 comparisons, and finds the new "Fri" at index 4. Binary search needs order, and `<` works only on numbers, so it uses `compareTo`, negative, zero or positive. On the sorted temperatures it finds 24 in 3 comparisons; on the sorted day names [Fri, Mon, Sat, Sun, Thu, Tue, Wed] it finds "Thu" in 3 comparisons too, because String's compareTo is alphabetical.
+![Six comparisons for seven days](images/story-3-1.png)
 
-![Binary search on day names: Sun (go right), Tue (go left), Thu: 3 compareTo calls](images/act-3-1.png)
-
-**Binary search on day names: Sun (go right), Tue (go left), Thu: 3 compareTo calls** Binary search on the sorted day names. The middle is Sunday. Thursday comes after it alphabetically, so go right. The middle of the right half is Tuesday. Thursday comes before it, so go left. And there is Thursday. Three comparisons.
+**Six comparisons for seven days** Which day was the hottest? Nobody knows in advance, so every reading is looked at once, and the hottest so far is remembered. That takes six comparisons for seven days, and the answer is Thursday. Only the way of comparing two readings belongs to the reading; the search is the same for every type.
 
 What the demo printed:
 
 ```
-linearSearch(24) = index 4: 5 comparisons with equals
-linearSearch(new String("Fri")) = index 4: equals compares the text
-days.get(4) == new String("Fri") is false: == compares references
-sorted [19, 20, 21, 23, 24, 25, 26]: binarySearch(24) = index 4, 3 comparisons with compareTo
-sorted [Fri, Mon, Sat, Sun, Thu, Tue, Wed]: binarySearch("Thu") = index 4, 3 comparisons
+findMax() = index 3, Thu 25 C: 6 comparisons with compareTo
+"hottest" comes from Reading.compareTo, which compares temperatures; the array only calls it
 ```
 
-### Act 4: Insertion, deletion, overflow
+### One after another
 
-Insertion and deletion are the same loops as in the int version, moving references instead of numbers. A corrected reading, "Wed* 18 C", goes in at index 2: five references shift right. Deleting index 0 removes "Mon 21 C": seven references shift left, and then the last place, no longer in use, is set to `null`. That line matters for objects: if the array kept the old reference, the garbage collector could never free the object. Three more readings fill the array to 10 of 10, and the next insertion is an overflow.
+![Linear search: five comparisons](images/story-4-1.png)
 
-![deleteAt(0): seven references shift left, and the freed place becomes null](images/act-4-1.png)
-
-**deleteAt(0): seven references shift left, and the freed place becomes null** Here is the array after the deletion. Seven references, in amber, shifted one place to the left. The place after them, which used to hold a copy of the last reference, is now null.
+**Linear search: five comparisons** Now we look for a day with twenty four degrees. In a week that is in no special order, there is only one way: look at Monday, then Tuesday, and go on until it is found. Here it takes five comparisons. This is called linear search.
 
 What the demo printed:
 
 ```
-insertAt(2, Wed* 18 C): 5 shifts, n = 8
-deleteAt(0) removed Mon 21 C: 7 shifts; the freed place is set to null
-[Tue 23 C, Wed* 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
-n = 10, insertAt(0, Thu 30 C): overflow: the array is full (10 of 10)
+linear search: index 4 after 5 comparisons with equals
 ```
 
-### Act 5: One algorithm, many orders
+### Half of it at a time
 
-`findMax` is written once and asks each element for its order through `compareTo`. For readings, whose `compareTo` compares temperatures, it returns "Thu 25 C" after 6 comparisons. For day names, String's `compareTo` is alphabetical, so the same method returns "Wed". Reverse swaps references: 3 swaps for 7 readings. One operation from the int version is missing: `sum()`, because adding needs numbers and `T` can be any type. Java's own `ArrayList<E>` and `Arrays.binarySearch(T[], key)` are generic in exactly this way.
+![Binary search: two comparisons](images/story-5-1.png)
 
-![findMax on readings compares temperatures: Thu 25 C is the largest](images/act-5-1.png)
-
-**findMax on readings compares temperatures: Thu 25 C is the largest** Here is find max on the readings. Six comparisons, each asking a reading to compare itself with the largest so far. Thursday, at twenty five degrees, wins.
+**Binary search: two comparisons** If the readings are sorted from cold to hot, there is a faster way. Begin in the middle. Twenty two is too cold, so everything to the left is too cold as well, and half of the array is ruled out at once. The middle of the rest is twenty four, and we have it, after two comparisons. This is binary search. For a million readings, it needs only about twenty.
 
 What the demo printed:
 
 ```
-readings, findMax by temperature: Thu 25 C, 6 comparisons
-day names, findMax alphabetically: Wed
-reverse: 3 swaps; [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Tue 23 C, Mon 21 C]
-no sum(): adding needs numbers, and T can be any type
-already in Java: java.util.ArrayList<E> and Arrays.binarySearch(T[], key) are generic the same way
+binary search in the sorted copy [19, 20, 21, 22, 23, 24, 25]: index 5 after 2 comparisons
+```
+
+### Making room
+
+![Five readings move to the right](images/story-6-1.png)
+
+**Five readings move to the right** A reading was forgotten, and it belongs at place number two. But the readings stand shoulder to shoulder. So the last one moves one place to the right, then the one before it, and so on, until the place is free. Five readings move, for one that is added.
+
+What the demo printed:
+
+```
+insertAt(2): 5 shifts: [Mon 21 C, Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+deleteAt(0): 7 shifts: [Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+reverse(): 3 swaps, from the ends inward: [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Wed 18 C, Tue 23 C]
+```
+
+### Closing a gap
+
+![Seven readings move to the left](images/story-7-1.png)
+
+**Seven readings move to the left** The first reading was wrong, and is taken out. An array has no holes, so all seven readings behind it move one place to the left. The nearer to the front we add or take out, the more has to move.
+
+What the demo printed:
+
+```
+insertAt(2): 5 shifts: [Mon 21 C, Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+deleteAt(0): 7 shifts: [Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+reverse(): 3 swaps, from the ends inward: [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Wed 18 C, Tue 23 C]
+```
+
+### No room left
+
+![The capacity never changes](images/story-8-1.png)
+
+**The capacity never changes** Three more days come in, and all ten places are taken. The next reading has nowhere to go. The size of this array was chosen at the beginning, and it never changes. That is why it is called a static array. The program must say no, and it must not write past the end.
+
+What the demo printed:
+
+```
+insertAt on a full array: overflow: the array is full (10 of 10)
+```
+
+### Reading and searching
+
+![O(n) against O(log n)](images/story-9-1.png)
+
+**O(n) against O(log n)** Let us collect what everything costs. Reading or changing one place is one step, always. Linear search finds the first reading in one comparison, needs four on average, and seven at worst, one for each reading. So it grows with the array, and we write O of n. Binary search needs three at worst, and grows only with the logarithm, O of log n. But the array must be sorted.
+
+What the demo printed:
+
+```
+linear search: best 1, average 4.0, worst 7 comparisons
+binary search: best 1, average 2.4, worst 3 comparisons
+get and update: 1 step in every case
+```
+
+### Adding, taking out, and space
+
+![O(1) at the end, O(n) at the front](images/story-10-1.png)
+
+**O(1) at the end, O(n) at the front** Adding at the end moves nothing, and adding at the front moves everything. On average, half of the readings move, so both adding and taking out are O of n. As for space, the array itself is all it needs, and the work on it takes only a few variables more. To sum up: an array reaches any place in one step, because its elements stand side by side. The price is that they have to move together, and that the block never grows.
+
+What the demo printed:
+
+```
+insert: best 0, average 3.5, worst 7 shifts
+delete: best 0, average 3.0, worst 6 shifts
+extra space: O(1); the array itself is O(capacity)
+already in Java: ArrayList<E> and Arrays.asList hold any type; a plain T[] is what they are built on
 ```
 
 ## The operations in code
@@ -206,7 +256,7 @@ The same shifts as the int version, plus one line: the place that falls out of u
 
 ## The operations, and what they cost
 
-| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |
 | --- | --- | --- | --- | --- |
 | Traverse | Visit arr[0] to arr[n-1] once | O(n) / O(n) / O(n) | O(1) | 7 reads for the week |
 | Access `get(i)` | Return the reference in arr[i] | O(1) / O(1) / O(1) | O(1) | 1 step |

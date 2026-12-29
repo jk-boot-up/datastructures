@@ -62,23 +62,23 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Picture a row of identical lockers, and a caretaker who is told only one thing: every box here is twelve centimetres wide. The caretaker finds locker three at once, three times twelve centimetres along. And can move boxes along, without knowing what is inside. To compare two boxes, the caretaker needs a helper who knows the contents. That helper is the comparison function.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. Void pointer: a pointer to memory of unknown type. Element size: how many bytes one element takes. Mem copy: copies bytes without knowing what they mean. A comparison function returns negative, zero, or positive. And type safety is what the void pointer gives up.</p>
-<h2 id="4-act-one-one-array-type-any-element-type">4. Act One — One array type, any element type</h2>
+<h2 id="4-one-array-type-any-element-type">4. One array type, any element type</h2>
 <p>First, one array type, for any element type. The same functions hold the temperatures, as integers. They hold the day names. And they hold readings, a struct of our own. But there is a catch. The compiler cannot check the type any more. Passing a day name to the array of temperatures would compile without a warning.</p>
 <h2 id="5-one-array-type-any-element-type">5. One array type, any element type</h2>
 <p>Here are two of the arrays. The same functions, the same loops. Only the element size and the helper functions differ.</p>
-<h2 id="6-act-two-inside-bytes-and-an-element-size">6. Act Two — Inside: bytes and an element size</h2>
+<h2 id="6-inside-bytes-and-an-element-size">6. Inside: bytes and an element size</h2>
 <p>What does the array really hold? Bytes, and an element size. Four bytes for an integer, eight for a pointer to text, twelve for a reading. Element three of the readings starts three times twelve bytes from the beginning: byte thirty six. And copying the array of names copies the pointers, so both arrays point at the same text.</p>
 <h2 id="7-inside-bytes-and-an-element-size">7. Inside: bytes and an element size</h2>
 <p>Here are the readings. Each takes twelve bytes. Element three starts at byte thirty six: one calculation, as for any array.</p>
-<h2 id="8-act-three-searching-with-comparison-functions">8. Act Three — Searching with comparison functions</h2>
+<h2 id="8-searching-with-comparison-functions">8. Searching with comparison functions</h2>
 <p>Now searching. The array cannot compare elements itself, so every search is given a comparison function. For the day names, the function uses string compare, which compares the letters. So a day name typed by the user is found. Double equals would compare the addresses, and say they are different. Binary search uses the same function to decide which half to keep: three comparisons.</p>
 <h2 id="9-searching-with-comparison-functions">9. Searching with comparison functions</h2>
 <p>Binary search on the sorted names. Sunday, then Tuesday, then Thursday. Three calls to the comparison function.</p>
-<h2 id="10-act-four-insertion-deletion-overflow">10. Act Four — Insertion, deletion, overflow</h2>
+<h2 id="10-insertion-deletion-overflow">10. Insertion, deletion, overflow</h2>
 <p>Insertion and deletion work as before, with whole elements. Inserting a reading at index two shifts five readings, twelve bytes each. Deleting index zero copies the reading out, and shifts seven. And when all ten places are used, the next insertion is an overflow.</p>
 <h2 id="11-insertion-deletion-overflow">11. Insertion, deletion, overflow</h2>
 <p>Here is the array after the insertion. The new reading, in purple, at index two. Five readings, in amber, each moved one place right.</p>
-<h2 id="12-act-five-one-algorithm-many-orders">12. Act Five — One algorithm, many orders</h2>
+<h2 id="12-one-algorithm-many-orders">12. One algorithm, many orders</h2>
 <p>One algorithm, many orders. Find max is written once. Given the comparison of temperatures, it returns Thursday. Given the comparison of names, it returns Wednesday. The order lives in the function you pass in. And that is exactly how the standard library's quick sort and binary search work.</p>
 <h2 id="13-one-algorithm-many-orders">13. One algorithm, many orders</h2>
 <p>Here is find max with the temperature comparison. Thursday, at twenty five degrees.</p>

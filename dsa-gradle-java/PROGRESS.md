@@ -41,12 +41,14 @@ Folders are `<category>/<number>-<slug>-v<version>`: v1 loops, v2 recursive, v3 
 | Project | State |
 | --- | --- |
 | static-array-v1 | rebuilt: one connected story, best/average/worst cases; waiting for the user's review |
-| static-array-v2, -v3, -v4 | built, renamed; still in numbered acts, still needs the best/average/worst discussion |
-| dynamic-array-v1 to -v4 | the same |
-| singly-linked-list-v1 to -v4, doubly-linked-list-v1 to -v4 | the same |
-| circular-linked-list-v1, -v2 | the same |
-| skip-list-v1 | textbook names applied; needs a new ds.toml and rebuild; then its versions |
-| everything else | code is being written first, in the Java, C++ and C courses together: [index.md](index.md) shows which projects have code. A project with code only has a starter `ds.toml` that still has to be written |
+| the other arrays and linked lists that have documents | documents, animations and video scripts tell one connected story; their rendered videos are older and need a rebuild |
+| everything else | the code and tests of all 156 projects are ready, in the Java, C++ and C courses together: [index.md](index.md) shows what each project has. A project without documents only has a starter `ds.toml` that still has to be written |
+
+Every project also has a narrated animation, `docs/animation.html`, with an audio switch and light, medium and dark
+themes. They are made for all three courses at once by `tools/animkit` at the top of the repository:
+`tools/animkit/animkit.sh build <slug>` writes the pages and the voice, `pages` only the pages, and `check` looks at
+every page. The words and pictures of a structure are in `tools/animkit/stories/<slug>.py`. The voice clips are not committed;
+`build` makes them again.
 
 Every video rendered before 27 December 2026 may show its drawn pictures blank (title and caption only):
 the slide renderer read the SVG's `height:auto` as zero. That is fixed in `videokit/slides/kinds.py`,

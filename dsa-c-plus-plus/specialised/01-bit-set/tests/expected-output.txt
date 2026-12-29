@@ -1,0 +1,34 @@
+A row in a cinema
+  a row has 16 seats, from 0 to 15, and each is booked or free: that is one bit for each seat
+  0000000000000000  nobody has booked yet, and all 16 seats are in one number
+
+Booking a seat
+  0001000000000000  seat 3 is booked: turn bit 3 on
+  1011110010000000  and then the seats 0, 2, 4, 5 and 8
+  is seat 4 taken? yes; and seat 7? no
+
+Two seats side by side
+  the first free seat is 1, but Ann and Ben want to sit together
+  0100001101111111  turn all bits around: 1 is free now
+  1000011011111110  and move them one place to the left, so that each seat sees its neighbour
+  where both have a 1, two seats are free: the first ones are 6 and 7
+
+The same seat twice
+  Cat comes in the afternoon and in the evening, and wants the same seat
+  1011110010000000  the afternoon
+  0100001100000000  the evening
+  1111111110000000  booked in one of them, or in both; that is one single step for all seats
+  the first seat that is free both times is 9
+
+How many are booked?
+  turn off the last bit that is on, again and again, until none is left: 6 times, so 6 seats
+
+Good days and bad days
+  a million seats take 125,000 bytes, and with one byte for each it would be a million
+  to put two such sets together takes 15625 steps, for each does 64 seats at once
+  only each 10,000th seat is free; the next free one is found after: best 16, average 86.8, worst 157 looks
+  contains, add and remove: always O(1)
+  next_free: best O(1), worst O(n / 64); add_all and keep_common: always O(n / 64)
+  space: O(n), one bit for each number that could be in the set, whether it is or not
+  so it is a bad choice for a few very large numbers
+  already in C++: std::bitset, with a size that is fixed in the program, and std::vector<bool>

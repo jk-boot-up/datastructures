@@ -35,4 +35,10 @@ with a single version has no suffix.
 
 ## Status
 
-The code comes first. Documents, diagrams, animations and videos are not started.
+The code and tests of all 156 projects are ready. Documents, diagrams and videos are not started.
+
+Every project also has a narrated animation, `docs/animation.html`, with an audio switch and light, medium and dark
+themes. They are made for all three courses at once by `tools/animkit` at the top of the repository:
+`tools/animkit/animkit.sh build <slug>` writes the pages and the voice, `pages` only the pages, and `check` looks at
+every page. The words and pictures of a structure are in `tools/animkit/stories/<slug>.py`. The voice clips are not committed;
+`build` makes them again.

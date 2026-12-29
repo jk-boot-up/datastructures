@@ -62,25 +62,25 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of a treasure hunt. You are handed the first clue. It says: the next clue is under the oak tree. Under the oak tree, a clue sends you to the old well. Nobody has a map of every clue. Each clue only knows where the next one is. To add a clue, you rewrite one clue to point at the new spot. But to reach the last clue, you must walk the whole trail. That is a linked list.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words a textbook uses. A node holds its data, and a next pointer. The head is the first node, and it is the only one the list stores. Null is the next pointer of the last node, and marks the end. And current and prev are the two pointers used to walk the list.</p>
-<h2 id="4-act-one-the-hunt-in-an-array">4. Act One — The hunt in an array</h2>
+<h2 id="4-the-hunt-in-an-array">4. The hunt in an array</h2>
 <p>First, the hunt stored in an array. Six clues, at indexes zero to five. The organisers want a new clue, the mill, at index one. An array cannot open a gap. So five clues shift one place to the right. Every insertion near the front shifts nearly everything.</p>
 <h2 id="5-the-hunt-in-an-array">5. The hunt in an array</h2>
 <p>Here is the array after the insertion. The mill is at index one, in purple. The five clues after it, in amber, each shifted one place to the right. Five shifts for one new clue.</p>
-<h2 id="6-act-two-nodes-and-next-pointers">6. Act Two — Nodes and next pointers</h2>
+<h2 id="6-nodes-and-next-pointers">6. Nodes and next pointers</h2>
 <p>Now the same hunt as a linked list. Each clue is a node, holding its data and a next pointer. The last next pointer is null. The list itself remembers only the head, the first node. Inserting at the end must walk to the last node every time: ten steps to build the hunt. And counting the clues means walking all six nodes.</p>
 <h2 id="7-nodes-and-next-pointers">7. Nodes and next pointers</h2>
 <p>Here is the list. Head points to the oak tree. Each node points to the next. The chest's next pointer is null: the end. The nodes can be anywhere in memory; the pointers put them in order.</p>
-<h2 id="8-act-three-search-insertion-and-deletion">8. Act Three — Search, insertion and deletion</h2>
+<h2 id="8-search-insertion-and-deletion">8. Search, insertion and deletion</h2>
 <p>Now the textbook operations. Search compares node after node: five comparisons to find the fountain. Inserting the mill at position one walks to the oak tree, then changes two pointers. Nothing shifts. Inserting at the beginning also changes two pointers. Deleting the red gate points the old well past it: one pointer. Deleting at the beginning moves the head. And deleting at the end walks to the node before the last.</p>
 <h2 id="9-search-insertion-and-deletion">9. Search, insertion and deletion</h2>
 <p>Here is the insertion. First, the new node, the mill, points to the old well. Then the oak tree points to the mill. Two pointers changed, and no clue moved.</p>
 <h2 id="10-search-insertion-and-deletion">10. Search, insertion and deletion</h2>
 <p>And the deletion. We walk with two pointers, prev and current. When current reaches the red gate, prev, the old well, is pointed past it, to the bridge. One pointer changed. The red gate can no longer be reached.</p>
-<h2 id="11-act-four-two-pointers-in-the-wrong-order">11. Act Four — Two pointers in the wrong order</h2>
+<h2 id="11-two-pointers-in-the-wrong-order">11. Two pointers in the wrong order</h2>
 <p>What happens if the two pointers are set in the wrong order? First, the old well is pointed at the mill. Now nothing points to the red gate. Then the mill copies the old well's pointer, which points at the mill itself. The mill points at itself. Only three clues can be reached. The other four are lost.</p>
 <h2 id="12-two-pointers-in-the-wrong-order">12. Two pointers in the wrong order</h2>
 <p>Here is the broken list. The oak tree, the old well, and the mill, which points back at itself. The four clues after it, in red, still exist, but no pointer leads to them.</p>
-<h2 id="13-act-five-reversal-and-the-bill">13. Act Five — Reversal, and the bill</h2>
+<h2 id="13-reversal-and-the-bill">13. Reversal, and the bill</h2>
 <p>Now reversal. Three pointers walk the list: previous, current, and next. Each node's next pointer is turned around to point backwards. Seven pointer changes, and no clue moves. And the bill. Reaching position nine hundred and ninety nine takes nine hundred and ninety nine steps. An array takes one.</p>
 <h2 id="14-reversal-and-the-bill">14. Reversal, and the bill</h2>
 <p>Here is reversal half way. The nodes behind current already point backwards. Next holds on to the rest of the list, so nothing is lost when current's pointer is turned.</p>

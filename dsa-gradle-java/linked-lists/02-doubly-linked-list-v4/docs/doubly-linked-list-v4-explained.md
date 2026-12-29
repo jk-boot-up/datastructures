@@ -14,85 +14,147 @@ The generic recursive doubly linked list matches Node<T> data with equals, walks
 
 Picture guards on a train carrying any kind of cargo. Asked whether a carriage holds a certain crate, a guard checks their own carriage and, if not, asks the next guard along, forwards or backwards, and waits. Each guard only needs to know how to compare two crates.
 
-## The 5 acts
+## The story
 
-### Act 1: Recursion along prev, with equals
+### Only forwards
 
-Starting at the tail, each call compares its photo with the key using `equals` and, if not equal, recurses on `prev`. Mountain and forest do not match; dog does, because a record's `equals` compares name and size: a base case. Display backward follows the same prev pointers to `null`, five calls deep.
+![How do we go back?](images/story-1-1.png)
 
-![Three calls along prev; the third finds an equal Photo](images/act-1-1.png)
-
-**Three calls along prev; the third finds an equal Photo** Here are the three calls, from the tail backwards.
+**How do we go back?** A photo viewer shows an album, one picture after another. If each photo only points at the next one, the next button is easy. But the previous button is not. The viewer would have to start again at the first photo, and walk until it stands one before the photo on the screen.
 
 What the demo printed:
 
 ```
-mountain 1200KB: not equal, recurse on prev
-  forest 930KB: not equal, recurse on prev
-    dog 610KB: equals   <- base case: found
-tail -> mountain 1200KB <-> ... <-> beach 820KB <- head, depth 5
+beach, harbour, blurry, sunset: next is one step
+with next pointers only, previous means walking again from the first photo
 ```
 
-### Act 2: The same recursion, any type
+### A pointer each way
 
-The same recursive methods work on `Integer` sizes and `String` names: five calls deep each, whatever `T` is.
+![Next and previous: one step each](images/story-2-1.png)
 
-![Five names, linked both ways](images/act-2-1.png)
-
-**Five names, linked both ways** Here are the names.
+**Next and previous: one step each** So each photo gets a second pointer, to the one before it. This is a doubly linked list. The list also remembers both ends: the head is the first photo, and the tail is the last. Now next is one step, and previous is one step too. The whole album can be shown from either end.
 
 What the demo printed:
 
 ```
-<Integer> count() = 5, depth 5
-<String>  head -> beach <-> cake <-> dog <-> forest <-> mountain <- tail, depth 5
+head -> beach 400KB <-> harbour 520KB <-> blurry 310KB <-> sunset 640KB <- tail
+showing beach 400KB; next is harbour 520KB; previous is beach 400KB again: 1 step each
+from the last photo back: tail -> sunset 640KB <-> blurry 310KB <-> harbour 520KB <-> beach 400KB <- head
 ```
 
-### Act 3: Both ends without recursion; the middle found recursively
+### The bad photo goes
 
-Inserting at the beginning and the end uses head and tail: depth 0. In the middle, the node is found recursively and then linked in O(1): `search` finds the dog at depth 4; `insertAtPosition(3, garden)` finds the node before at depth 2 and sets 4 pointers; `deleteByKey(cake)` finds it at depth 3 and changes 2.
+![The two neighbours point at each other](images/story-3-1.png)
 
-![After the changes: airport ... river, garden in, cake out](images/act-3-1.png)
-
-**After the changes: airport ... river, garden in, cake out** Here is the album now.
+**The two neighbours point at each other** One photo is blurry, and it is deleted. Harbour and sunset are its neighbours, and now they point at each other. Because the blurry photo knows both of them, nobody has to search for the one before it.
 
 What the demo printed:
 
 ```
-insertAtBeginning and insertAtEnd: depth 0, 6 pointer changes
-search(new Photo("dog", 610)) = position 3: 4 equals calls, depth 4
-insertAtPosition(3, garden 760KB): found at depth 2, 4 pointers set
-deleteByKey(new Photo("cake", 540)): found at depth 3, 2 pointers changed
+deleteByKey(blurry): 3 comparisons, then 2 pointers changed: harbour and sunset now point at each other
 ```
 
-### Act 4: Reversal, recursively
+### Taking the last one
 
-Each call swaps its node's prev and next and recurses on the saved old next: seven calls deep for seven photos, 14 pointer changes, then head and tail swap: 16.
+![One step at the end too](images/story-4-1.png)
 
-![The reversed album](images/act-4-1.png)
-
-**The reversed album** Here is the reversed album.
+**One step at the end too** The last photo is taken away as well. In a list with one pointer, that means walking along the whole album. Here, the tail knows the photo before it, and it is done in one step.
 
 What the demo printed:
 
 ```
-reverse(): depth 7, 16 pointer changes
-head -> river 880KB <-> mountain 1200KB <-> ... <-> airport 700KB <- tail
+deleteAtEnd() = sunset 640KB: 0 steps, because tail knows the node before it
 ```
 
-### Act 5: The limit of recursion
+### Photos added anywhere
 
-A million `insertAtEnd` calls need no recursion; counting the million recursively needs a frame per node and throws `StackOverflowError`. Generics change what each node refers to; recursion changes how much stack each walk needs.
+![Four pointers for one photo in the middle](images/story-5-1.png)
 
-![One frame per node: a million overflow](images/act-5-1.png)
-
-**One frame per node: a million overflow** One call per node. Far too many.
+**Four pointers for one photo in the middle** A photo of the airport goes in front, and lunch goes in between. For a new photo in the middle, four pointers are set: two in the new photo, and one in each neighbour. That is the price of the second pointer. There is a little more to keep in order at each change.
 
 What the demo printed:
 
 ```
-count() of 1,000,000 nodes: StackOverflowError, one frame per node
-generics change what each node refers to; recursion changes how much stack each walk needs
+insertAtPosition(2, lunch): 4 pointers set, two of them in the neighbours
+search(lunch) = 2, search(blurry) = -1
+```
+
+### Newest first
+
+![Every pair of pointers is swapped](images/story-6-1.png)
+
+**Every pair of pointers is swapped** The visitor wants the newest photo first. Each photo swaps its two pointers, so that next becomes previous, and previous becomes next. Head and tail change places. No photo is moved or copied.
+
+What the demo printed:
+
+```
+newest first, with every pair of pointers swapped: [harbour 520KB <-> lunch 150KB <-> beach 400KB <-> airport 210KB]
+```
+
+### The last photo
+
+![Head and tail at the same time](images/story-7-1.png)
+
+**Head and tail at the same time** In the end one photo is left. It is the head and the tail at the same time, and both of its pointers are null. This is where many programs go wrong, so it is worth a test. When that one is gone too, the album is empty, and there is nothing more to delete.
+
+What the demo printed:
+
+```
+one photo is both head and tail: [airport 210KB]
+deleteAtEnd() on an empty album: underflow: the list is empty
+```
+
+### How deep the calls go
+
+![One waiting call for each photo](images/story-8-1.png)
+
+**One waiting call for each photo** The walks along the album are written with functions that call themselves, one call for each photo. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. At the two ends there is no walk, and so no waiting calls at all.
+
+What the demo printed:
+
+```
+counting a list of 1,000,000: StackOverflowError, one waiting call for each node
+inserting and deleting at the ends makes no recursive calls, so those still work
+```
+
+### One list, any type
+
+![The same list, now with numbers](images/story-9-1.png)
+
+**The same list, now with numbers** The list does not know that it holds photos. The same list can hold their sizes, which are plain numbers. In Java, the type is written in angle brackets, and the compiler refuses to put anything else in.
+
+What the demo printed:
+
+```
+GenericRecursiveDoublyLinkedList<Integer> for the sizes: [400 <-> 520]
+adding a String to it does not compile; search and deleteByKey call equals
+```
+
+### Fast at both ends
+
+![O(1) at both ends](images/story-10-1.png)
+
+**O(1) at both ends** What does it cost? Adding or taking away at either end is one step, in the best, the average and the worst case: O of one. That is what the second pointer buys.
+
+What the demo printed:
+
+```
+insert or delete at either end: 1 step in the best, average and worst case
+```
+
+### Slow to search
+
+![O(n) to search](images/story-11-1.png)
+
+**O(n) to search** Searching is as slow as in any linked list: one step at best, five hundred on average among a thousand, and a thousand at worst. That is O of n. The space is two pointers for each photo instead of one. The recursive walks also need one waiting call for each photo. To sum up: a doubly linked list goes both ways, and is quick at both ends. It is used where things come and go at both sides, such as a browser's history.
+
+What the demo printed:
+
+```
+search, and delete by key, among 1,000: best 1, average 500.5, worst 1,000 comparisons
+space: two pointers for each element instead of one, O(n); and O(n) of call stack for each walk
+already in Java: java.util.LinkedList
 ```
 
 ## The operations in code
@@ -184,7 +246,7 @@ Swap `prev` and `next`, recurse on the saved old next; then swap head and tail.
 
 ## The operations, and what they cost
 
-| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps, counted on the example |
 | --- | --- | --- | --- | --- | --- |
 | Display forward / backward, count | Recurse along next from head, or prev from tail | O(n) / O(n) / O(n) | O(n) | O(1) | depth 5 for 5 nodes |
 | Insert / delete at both ends | Through head or tail; no recursion | O(1) / O(1) / O(1) | O(1) | O(1) | depth 0 |

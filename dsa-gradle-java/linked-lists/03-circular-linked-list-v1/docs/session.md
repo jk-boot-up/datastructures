@@ -12,16 +12,19 @@
 | Start | Topic | Time |
 | --- | --- | --- |
 | 0:00 | The everyday idea and the picture | 10 min |
-| 0:10 | Act 1: Players in a straight line | 7 min |
-| 0:17 | Act 2: Join the ends: last.next is the first node | 7 min |
-| 0:24 | Act 3: Turns, insertion and deletion | 7 min |
-| 0:31 | Act 4: Waiting for null | 7 min |
-| 0:38 | Act 5: Counting out, and the bill | 7 min |
-| 0:45 | Try it yourself | 15 min |
+| 0:10 | After the last player | 4 min |
+| 0:14 | Joining the two ends | 4 min |
+| 0:18 | Taking turns | 4 min |
+| 0:22 | Eve joins | 4 min |
+| 0:26 | Fay joins, and Ann leaves | 4 min |
+| 0:30 | Every third one is out | 4 min |
+| 0:34 | What is quick | 4 min |
+| 0:38 | What is slow | 4 min |
+| 0:42 | Try it yourself | 18 min |
 
 ## Walkthrough
 
-Start with the table analogy. Run the demo; in act two, show that last.next is the first node. In act three, perform insertAtEnd on the board as insert-at-beginning plus a move of last. In act four, discuss why while (current != null) never stops. Play the counting-out game with the class in act five.
+Start with the table analogy. Run the demo and show that last.next is the first node. Then perform insertAtEnd on the board as insert-at-beginning plus a move of last. After that, discuss why while (current != null) never stops. Play the counting-out game with the class.
 
 ## Exercises
 

@@ -62,23 +62,23 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of the row of numbered lockers again. But now each locker holds a label, with an address, and the thing itself is kept somewhere else. The lockers do not care what the things are, so the same row works for books, or for bicycles. When the manager says, this row is for books only, nobody may store a bicycle's label there. That is a generic array: one design, any type, and a rule that is checked.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. T is the type parameter, filled in each time the class is used. Each place stores a reference, the address of an object. Equals asks whether two objects have the same contents. Compare to asks whether one is smaller, equal, or larger. And T extends comparable means: any type whose elements can be put in order.</p>
-<h2 id="4-act-one-one-class-any-element-type">4. Act One — One class, any element type</h2>
+<h2 id="4-one-class-any-element-type">4. One class, any element type</h2>
 <p>First, one class for any type. The same generic array holds the temperatures, as integers. It holds the day names, as strings. And it holds readings, a type of our own. The type is written in angle brackets, and the compiler checks it. Putting a word into the array of integers does not even compile.</p>
 <h2 id="5-one-class-any-element-type">5. One class, any element type</h2>
 <p>Here are the three arrays. The same class, the same code. Only the type in angle brackets changes. Integer, string, and reading.</p>
-<h2 id="6-act-two-inside-an-array-of-references">6. Act Two — Inside: an array of references</h2>
+<h2 id="6-inside-an-array-of-references">6. Inside: an array of references</h2>
 <p>What does the array really hold? Java cannot create an array of T directly, because T is forgotten when the program runs. So the class creates an array of comparable things, and casts it. Each place holds a reference: the address of an object stored elsewhere. Copying the array copies seven references, not seven objects. Both arrays point at the same objects.</p>
 <h2 id="7-inside-an-array-of-references">7. Inside: an array of references</h2>
 <p>Here is the picture. The array holds references, drawn as arrows. The objects themselves are elsewhere. Following the arrow is one more step than reading an int.</p>
-<h2 id="8-act-three-searching-with-equals-and-compareto">8. Act Three — Searching with equals and compareTo</h2>
+<h2 id="8-searching-with-equals-and-compareto">8. Searching with equals and compareTo</h2>
 <p>Now searching. With objects, double equals only asks: is this the very same object? A new string, Fri, made separately, is a different object, so double equals says false. So linear search uses the equals method, which compares the contents. Binary search needs order, so it uses compare to. It finds twenty four in three comparisons, and Thursday among the sorted day names in three as well.</p>
 <h2 id="9-searching-with-equals-and-compareto">9. Searching with equals and compareTo</h2>
 <p>Binary search on the sorted day names. The middle is Sunday. Thursday comes after it alphabetically, so go right. The middle of the right half is Tuesday. Thursday comes before it, so go left. And there is Thursday. Three comparisons.</p>
-<h2 id="10-act-four-insertion-deletion-overflow">10. Act Four — Insertion, deletion, overflow</h2>
+<h2 id="10-insertion-deletion-overflow">10. Insertion, deletion, overflow</h2>
 <p>Insertion and deletion work exactly as before. Inserting a reading at index two shifts five references right. Deleting index zero shifts seven references left. Then one extra step: the freed place is set to null. Otherwise the array would keep the deleted object alive. And when all ten places are used, the next insertion is an overflow.</p>
 <h2 id="11-insertion-deletion-overflow">11. Insertion, deletion, overflow</h2>
 <p>Here is the array after the deletion. Seven references, in amber, shifted one place to the left. The place after them, which used to hold a copy of the last reference, is now null.</p>
-<h2 id="12-act-five-one-algorithm-many-orders">12. Act Five — One algorithm, many orders</h2>
+<h2 id="12-one-algorithm-many-orders">12. One algorithm, many orders</h2>
 <p>One algorithm, many orders. Find max is written once. For readings, it compares temperatures, and returns Thursday, twenty five degrees. For day names, it compares alphabetically, and returns Wednesday. Each type brings its own order. And there is no sum here, because adding needs numbers, and T can be any type.</p>
 <h2 id="13-one-algorithm-many-orders">13. One algorithm, many orders</h2>
 <p>Here is find max on the readings. Six comparisons, each asking a reading to compare itself with the largest so far. Thursday, at twenty five degrees, wins.</p>

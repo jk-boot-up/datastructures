@@ -14,88 +14,126 @@ A generic dynamic array in C is a growable byte block with an element size: it d
 
 Picture moving house with boxes: the removals firm does not need to know what is in the boxes, only that every box is the same size, 20 centimetres, say. When the van is full, the firm brings one twice as big and carries every box across. To find "the box with the Echoes record", the firm asks you, the person who knows what is inside, to check each box.
 
-## The 5 acts
+## The story
 
-### Act 1: One array type, any element type
+### How long should it be?
 
-Three playlists use one array type: titles as `char *` pointers (8 bytes each on a 64-bit machine), play counts as `int`s (4 bytes), and `Song` structs (a 16-character title and a length: 20 bytes). The array knows only the element size. Each starts with capacity 4 and holds 3 elements.
+![Too short, or far too long](images/story-1-1.png)
 
-![Three arrays, one type: only the element size differs](images/act-1-1.png)
-
-**Three arrays, one type: only the element size differs** Here are two of them. Titles and play counts. The same code, four places each, three in use.
+**Too short, or far too long** A music player keeps a playlist in an array. But an array has a fixed length, and nobody knows how many songs will be added. With four places, the fifth song has nowhere to go. With ten thousand places, nearly all of them stay empty. We want an array that grows when it has to.
 
 What the demo printed:
 
 ```
-titles (char *): [Blue Sky, Rain Dance, Night Drive]
-plays (int):     [10, 20, 30]
-songs (Song):    [Blue Sky (3:34), Rain Dance (3:07), Night Drive (4:03)]
-elem_size 8, 4 and 20 bytes; capacity 4, size 3 each
+a plain array of 4 songs is full after 4, and the fifth has nowhere to go
+room for 10,000 songs would nearly always be empty
 ```
 
-### Act 2: Full? Double it, copying bytes
+### Size and capacity
 
-After the fourth song the block is full, so appending "Paper Moon" allocates a block for 8 songs and copies the 4 songs across, 4 x 20 = 80 bytes, before copying the new song in and freeing the old block. Four more songs follow; the ninth doubles the capacity again to 16.
+![Four songs, and the array is full](images/story-2-1.png)
 
-![The resize: a block of 8, the 4 songs' bytes copied, then Paper Moon](images/act-2-1.png)
-
-**The resize: a block of 8, the 4 songs' bytes copied, then Paper Moon** Here is the resize. The old block of four, and the new block of eight. Four songs copied, and the new one written.
+**Four songs, and the array is full** A dynamic array has a plain array inside, and remembers two numbers. The size is how many songs there are. The capacity is how many would fit. The new playlist has a capacity of four. The first four each song with its length go straight into the next free place, one step for each.
 
 What the demo printed:
 
 ```
-append(Paper Moon): full, new block of 8 songs, 4 songs copied (80 bytes)
-9 songs appended, capacity 16
+a new playlist: size 0, capacity 4
+four songs: [Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Harbour (3:19)]
+size 4, capacity 4: full
 ```
 
-### Act 3: The middle, and comparison functions
+### Twice the room
 
-Inserting an intro at the front shifts all 9 songs one place right, 20 bytes each; deleting "Paper Moon" at index 5 shifts the 4 after it left. Searching needs a comparison function: `compare_song` compares the title with `strcmp` and then the length. Echoes at 3:21 is found at index 6 after 7 comparisons; Echoes at 3:20 is not found, because to this comparison function it is a different song.
+![Four songs copied, one written](images/story-3-1.png)
 
-![linear_search with compare_song: indexes 0 to 5 differ, index 6 matches](images/act-3-1.png)
-
-**linear_search with compare_song: indexes 0 to 5 differ, index 6 matches** Here is the search. Six songs that do not match. The seventh, Echoes, matches in title and length.
+**Four songs copied, one written** Now comes the fifth song, and there is no room. So a new array is made, twice as long, with eight places. The four songs are copied over one by one, the fifth is written behind them, and the old array is given back. That was five steps instead of one.
 
 What the demo printed:
 
 ```
-insert_at(0, Intro (0:42)): 9 songs shifted right
-delete_at(5) removed Paper Moon: 4 songs shifted left
-linear_search(Echoes (3:21), compare_song) = index 6 after 7 comparisons: title and length compared
-linear_search(Echoes (3:20)) = -1: a different length is a different song
+appending Lanterns: a new array of 8, 4 songs copied, 1 written
 ```
 
-### Act 4: Deleting, and giving memory back
+### Why twice as long?
 
-With 9 songs in 16 places, 7 are spare. `delete_at_end` copies "Last Train" out to the caller's variable, since the array's own bytes may be reused or freed. `shrink_to_fit` then resizes to exactly 8 places, copying 8 songs and freeing the larger block.
+![Room for two more](images/story-4-1.png)
 
-![After shrink_to_fit: eight songs in exactly eight places](images/act-4-1.png)
-
-**After shrink_to_fit: eight songs in exactly eight places** Here is the result. Eight songs, eight places, no spare room.
+**Room for two more** The next song is easy again: there is room, and nothing is copied. Why twice as long, and not just one place longer? With one more place, every single song would mean copying the whole list again. By doubling, each copy buys as many free places as there were songs. The longer the list, the rarer the copying.
 
 What the demo printed:
 
 ```
-capacity 16, size 9: 7 places spare
-delete_at_end() removed Last Train; its bytes were copied out to the caller
-shrink_to_fit(): capacity 8, 8 songs copied
+appending Fireflies: capacity still 8, so nothing is copied
 ```
 
-### Act 5: The bill
+### Moving a song to the front
 
-A thousand appends of ints copy 4 + 8 + ... + 512 = 1,020 elements in total, about one per append: O(1) amortised, as in the `char *` version. Deleting from the end down to 256, a quarter of 1,024, halves the capacity to 512. `void *` changes the element type, not the algorithm or its costs; `realloc` does the grow-and-copy for any block of bytes.
+![Five songs move to make room](images/story-5-1.png)
 
-![Elements copied at each resize: 4, 8, 16 ... 512, about one per append](images/act-5-1.png)
-
-**Elements copied at each resize: 4, 8, 16 ... 512, about one per append** Here are the copies at each resize. Four, eight, sixteen, doubling each time, up to five hundred and twelve.
+**Five songs move to make room** Everything else works as in any array. To find Harbour, we look at one song after another, four in all. To move it to the front, it is taken out, and two songs close the gap. Then five songs make room at the front. Reading a song by its number is still one single step.
 
 What the demo printed:
 
 ```
-1,000 appends of ints: 1,020 elements copied, about 1 per append
-delete_at_end down to 256 of capacity 1024: capacity halves to 512
-the same costs as the char * dynamic array: void * changes the type, not the algorithm
-already in C: realloc does the grow-and-copy for any block of bytes
+linear_search for Harbour: index 3, 4 comparisons
+delete_at 3: 2 shifts left
+insert_at 0: 5 shifts right
+[Harbour (3:19), Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Lanterns (3:21), Fireflies (3:08)]
+```
+
+### Giving room back
+
+![A quarter full: half as long](images/story-6-1.png)
+
+**A quarter full: half as long** When songs are taken off, the array should not stay long for ever. When only a quarter of it is used, it is made half as long. Why not already at one half? Because then one song more and one song less could mean copying every time. And from an empty playlist, nothing can be taken: the program says so.
+
+What the demo printed:
+
+```
+down to 2 songs in 8 places: only a quarter full, so the array halves to 4
+delete_at_end on an empty playlist: underflow
+```
+
+### Songs, numbers, anything
+
+![Written once, used for any type](images/story-7-1.png)
+
+**Written once, used for any type** The array does not care what it holds. Here it keeps whole songs, and in the next moment plain numbers, the lengths in seconds. The growing and the copying are the same. The C language has no special feature for this. The structure works with pointers that may point at anything, and the program hands over small functions that know how to compare or print one element. The compiler cannot notice a wrong type, so here the programmer has to be careful.
+
+What the demo printed:
+
+```
+the same array for lengths in seconds: [180, 215, 242]
+a song is 20 bytes and a length 4: the size is all the array knows about its elements
+```
+
+### Adding a song
+
+![O(1), spread over many songs](images/story-8-1.png)
+
+**O(1), spread over many songs** What does it cost to add a song? The demo adds one thousand and twenty five. Nearly always it is one step. At worst it is one thousand and twenty five, when everything is copied. But that is so rare that the average is only three steps. So adding at the end is called O of one, amortised: a single one may be slow, but spread over all of them, each one is cheap.
+
+What the demo printed:
+
+```
+append, 1,025 times: best 1, average 3.0, worst 1025 copies and writes
+the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised
+```
+
+### Searching, and space
+
+![Space O(n), at most about twice the songs](images/story-9-1.png)
+
+**Space O(n), at most about twice the songs** Searching looks at one song at best, at half of them on average, and at all of them at worst: O of n. Adding or taking out at the front moves every song, and at the end none. For space, the array may have twice as many places as songs, just after it has grown. To sum up: a dynamic array is an ordinary array that moves to a longer one before it is too late. Every programming language has one, and it is the list that you will use most.
+
+What the demo printed:
+
+```
+search: best 1, average 513.0, worst 1025 comparisons
+insert or delete at the beginning: every song shifts, O(n); at the end: none
+space: O(n), with 1025 songs in 2048 places just after doubling: the most waste there is while growing
+already in C: only the parts; malloc and realloc make room, and the rest is written by hand
 ```
 
 ## The operations in code

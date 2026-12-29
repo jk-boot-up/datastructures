@@ -1,0 +1,36 @@
+One-way streets
+  each place has a list of the streets that begin there
+    Station: -> Market -> Museum
+    Market: -> Park
+    Museum: -> Park
+    Park: -> Station -> Harbour
+    Harbour:
+    Castle: -> Station
+  7 streets, and 7 entries; a table would have 36 cells
+
+Is there a street
+  from the Station to the Museum? yes, after 2 looks into the list of the Station
+  and back? no, because these are one-way streets
+
+Where can I drive
+  from the Station, always straight on, and back only at a dead end: Station, Market, Park, Harbour, Museum
+  each street is looked at once: 6 looks
+  the Castle is not there: a street begins at it, but none leads to it
+
+How far is it
+  first all places one street away, then two, then three: Station 0, Market 1, Museum 1, Park 2, Harbour 3, Castle never
+
+A street is closed
+  no way from the Market to the Park now, so the drive is Station, Market, Museum, Park, Harbour
+
+Any type of vertex
+  AdjacencyList<Place>: Castle (900 visitors) -> Harbour (400 visitors)
+
+Good days and bad days
+  1,000 crossings with 3 streets each: is there a street?: best 1, average 2.0, worst 3 looks
+  a drive to all of them: 3,000 looks, where a table needs 1,000,000
+  a square where a street begins to every other crossing: 999 looks for the last one
+  add_vertex: O(1) on average; add_edge, has_edge and remove_edge: best O(1), worst O(d) for d streets that begin there
+  reachable_from and distances_from: O(n + e), for n places and e streets
+  space: O(n + e), only for streets that exist
+  already in C++: nothing

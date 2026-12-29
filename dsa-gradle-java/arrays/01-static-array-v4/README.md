@@ -10,6 +10,17 @@ This project combines the two variations of the **static array**. Like `static-a
 
 > New to data structures? Read [Start here](../../START-HERE.md) first: it explains memory, references and counting steps in ten minutes.
 
+## The versions of this project
+
+The same structure is built more than once, and each version changes one idea. Take them in order.
+
+| Version | What is new in it |
+| --- | --- |
+| [`static-array-v1`](../01-static-array-v1/README.md) | Start here: plain loops and one simple element type |
+| [`static-array-v2`](../01-static-array-v2/README.md) | The same operations, written recursively |
+| [`static-array-v3`](../01-static-array-v3/README.md) | The same structure with type parameters: any type of object |
+| **`static-array-v4`** (this one) | Generic and recursive: any type of object, operations written recursively |
+
 ## The everyday idea
 
 Picture a queue of seven people, each holding a card. You want to know who holds a card that matches yours. You ask the first person to compare their card with yours. If it does not match, they ask the person behind them the same question and wait. The cards may be anything, numbers, names, photographs: each person just knows how to compare two cards of that kind. When someone finds a match, or the queue runs out, the answer travels back up the queue to you. While the question travels down, everyone asked is standing there waiting: that is the call stack.
@@ -33,29 +44,35 @@ The generic version answers "how do I write the structure once for every type?";
 | **call stack and frame** | Java keeps one frame, holding a call's parameters and local variables, for every call that has not returned. |
 | **recursion depth** | The most frames on the stack at once: the extra space of a recursive operation. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:
+Run the demo and it follows the example from start to finish, printing the real numbers that the tests check:
 
 ```bash
 ./gradlew run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. Recursion, for any element type | Recursive linear search for "Thu": each call asks equals and, if not, calls itself on the rest, until the match at index 3, depth 4. |
-| 2. The same recursion, three types | Traversal of Integer, String and Reading arrays is the same recursive method, depth 7 each; a separately made "Fri" is found with equals at depth 5. |
-| 3. compareTo, recursively | Recursive binary search finds "Thu" in the sorted names with 3 compareTo calls at depth 3; recursive findMax gives Thu 25 C for readings and Wed for names. |
-| 4. Insertion, deletion and reversal, recursively | insertAt(2, Wed* 18 C) shifts 5 at depth 5; deleteAt(0) shifts 7 at depth 7 and clears the freed place; reverse swaps 3 at depth 3. |
-| 5. The limit of recursion | On 1,000,000 Integers, recursive binary search is 20 compareTo calls deep; recursive linear search throws StackOverflowError. |
+| Two arrays that must agree | Two arrays, and only our memory keeps them together |
+| One array of whole readings | Day and temperature are one element |
+| The hottest day | Six comparisons for seven days |
+| One after another | Linear search: five comparisons |
+| Half of it at a time | Binary search: two comparisons |
+| Making room | Five readings move to the right |
+| Closing a gap | Seven readings move to the left |
+| No room left | The capacity never changes |
+| A million readings | Halving keeps the stack of calls small |
+| Reading and searching | O(n) against O(log n) |
+| Adding, taking out, and space | O(1) at the end, O(n) at the front |
 
-Each act is drawn step by step in [the explained walkthrough](docs/static-array-v4-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/static-array-v4-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column counts the steps on the worked example, so every formula can be checked against a real number.
 
-| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps, counted on the example |
 | --- | --- | --- | --- | --- | --- |
 | Traverse | Visit arr[i], then traverse from i + 1 | O(n) / O(n) / O(n) | O(n) | O(1) | 7 reads, depth 7, for each type |
 | Access `get(i)` / update | One address calculation (not recursive) | O(1) / O(1) / O(1) | O(1) | O(1) | 1 step |
@@ -199,8 +216,9 @@ The four static-array projects side by side (n elements):
 
 ```
 src/main/java/com/jk/explore/staticarraygenericrecursive/
+├── Costs.java                            Sums up costs the demo has measured, and prints numbers the same way on every machine
 ├── GenericRecursiveStaticArray.java      A static (fixed-capacity) array of any element type {@code T}, whose operations are written recursively
-├── GenericRecursiveStaticArrayDemo.java  Tells the story of the generic, recursive static array in five acts, printing the real counts and the real depth of every recursion
+├── GenericRecursiveStaticArrayDemo.java  Follows a weather station's week of temperatures: every question is answered by one call for the rest of the list
 ├── Lines.java                            The demo's printed lines, kept in one {@code StringBuilder} so the tests can check them
 ├── Reading.java                          One day's temperature reading: a type of our own, to show that the generic array holds any type that can be put in order
 └── StepCounter.java                      Counts what an array operation costs, so the demo prints real numbers instead of claims: element reads and writes, comparisons, shifts (moving an element to the next position), swaps, copies into a new array, and the deepest recursion reached (the most call-stack frames alive at once, which is the extra space a recursive version uses)
@@ -212,7 +230,7 @@ src/main/java/com/jk/explore/staticarraygenericrecursive/
 ./gradlew test
 ```
 
-21 tests in `DemoRunsTest`, `GenericRecursiveStaticArrayTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
+24 tests in `DemoRunsTest`, `GenericRecursiveStaticArrayTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
 
 ## Common mistakes
 
@@ -264,7 +282,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Static Array (Generic, Recursive), explained](docs/static-array-v4-explained.md) | every act, picture by picture |
+| [Static Array (Generic, Recursive), explained](docs/static-array-v4-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |
@@ -301,4 +319,4 @@ Three calls, each on half the range; the index returns through every frame.
 
 ## Where this sits
 
-Part of the [data structures course](../../index.md), in *specialised*.
+Part of the [data structures course](../../index.md), in *arrays*.

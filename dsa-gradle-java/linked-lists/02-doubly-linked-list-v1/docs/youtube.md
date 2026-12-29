@@ -23,15 +23,15 @@ CHAPTERS
 00:00 Introduction
 00:50 The Everyday Idea
 01:16 The Words
-01:41 Act One — A viewer with next pointers only
+01:41 A viewer with next pointers only
 02:04 A viewer with next pointers only
-02:13 Act Two — Pointers both ways, and both ends
+02:13 Pointers both ways, and both ends
 02:38 Pointers both ways, and both ends
-02:49 Act Three — Insertion and deletion at both ends and in the middle
+02:49 Insertion and deletion at both ends and in the middle
 03:18 Insertion and deletion at both ends and in the middle
-03:44 Act Four — The pointer nobody set
+03:44 The pointer nobody set
 04:10 The pointer nobody set
-04:22 Act Five — Reversal, and the bill
+04:22 Reversal, and the bill
 04:48 Reversal, and the bill
 04:55 Time and Space Complexity
 05:26 Compared With Related Structures
@@ -53,15 +53,15 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:50 The Everyday Idea
 01:16 The Words
-01:41 Act One — A viewer with next pointers only
+01:41 A viewer with next pointers only
 02:04 A viewer with next pointers only
-02:13 Act Two — Pointers both ways, and both ends
+02:13 Pointers both ways, and both ends
 02:38 Pointers both ways, and both ends
-02:49 Act Three — Insertion and deletion at both ends and in the middle
+02:49 Insertion and deletion at both ends and in the middle
 03:18 Insertion and deletion at both ends and in the middle
-03:44 Act Four — The pointer nobody set
+03:44 The pointer nobody set
 04:10 The pointer nobody set
-04:22 Act Five — Reversal, and the bill
+04:22 Reversal, and the bill
 04:48 Reversal, and the bill
 04:55 Time and Space Complexity
 05:26 Compared With Related Structures

@@ -1,0 +1,37 @@
+Eight islands without a bridge
+  each island is a group of its own: Ash | Bay | Cove | Dale | Elm | Fern | Glen | Hill
+
+Bridges are built
+  Ash and Bay get a bridge, and Bay goes below Ash, as top(those below): Ash(Bay) | Cove | Dale | Elm | Fern | Glen | Hill
+  Cove and Dale, then Ash and Cove: Ash(Bay Cove(Dale)) | Elm | Fern | Glen | Hill
+  only the tops are connected, so for two large groups it is still one step
+
+Can I walk there
+  from Bay to Dale? go up from both: Ash and Ash, so yes
+  Dale stood below Cove, and now it points straight at Ash: Ash(Bay Cove Dale) | Elm | Fern | Glen | Hill
+  from Bay to Elm? go up from both: Ash and Elm, so no
+
+The smaller group goes below
+  a bridge from Elm to Bay: Elm is alone, and the other group has 4, so Elm goes below Ash
+  Ash(Bay Cove Dale Elm) | Fern | Glen | Hill
+  so nobody gets further from the top, except those in the smaller group
+
+The way gets shorter
+  the same islands, but all bridges were built between groups of the same size: Ash(Bay Cove(Dale) Elm(Fern Glen(Hill)))
+  from Hill to the top it is 3 steps, over Glen and Elm to Ash
+  and now all three point straight at the top: Ash(Bay Cove(Dale) Elm(Fern) Glen Hill)
+  the next time, it is 1 step
+
+Any type of element
+  a set of structs: the top of Bay (7 beaches) is Ash (3 beaches)
+
+Good days and bad days
+  1,024 islands, always joined in groups of the same size, which is the worst that can happen
+  each island looks for its top: best 0, average 2.0, worst 10 steps up
+  call stack: one call for each step and one for the top, 11 deep at most, so it cannot overflow
+  and once more: best 0, average 1.0, worst 1 steps up
+  find_top, connected and join: average almost O(1) over many, worst O(log n) for a single one
+  without the two rules, the islands could stand in one long line, and then it would be O(n)
+  space: O(n), two numbers for each island
+  what it cannot do: take a bridge away again
+  already in C: nothing

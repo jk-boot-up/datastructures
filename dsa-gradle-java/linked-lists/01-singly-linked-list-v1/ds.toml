@@ -140,7 +140,7 @@ note = """With only a head pointer, the last node must be found by walking: `whi
 [[listing]]
 op = "Insertion at a position"
 method = "SinglyLinkedList#insertAtPosition"
-note = """Walk to `prev`, the node before the position. Then the order of the two pointer changes matters: first the new node points to the rest (`newNode.next = prev.next`), and only then does `prev` point to the new node. The other order loses the rest of the list, as act four shows."""
+note = """Walk to `prev`, the node before the position. Then the order of the two pointer changes matters: first the new node points to the rest (`newNode.next = prev.next`), and only then does `prev` point to the new node. The other order loses the rest of the list, as the demo shows."""
 [[listing]]
 op = "Deletion by key"
 method = "SinglyLinkedList#deleteByKey"
@@ -231,71 +231,111 @@ When `fast` reaches the end, `slow` has gone half as far: the middle. One pass, 
 caption = "each node holds its data and a next pointer; head points to the first node; the last next is null"
 picture = { type = "linked", nodes = ["oak tree", "old well", "red gate", "bridge"], pointers = [[0, "head"]], title = "the hunt, as a chain of nodes" }
 
-# ---------------------------------------------------------------- act 1
-[[act]]
-title = "The hunt in an array"
-summary = "Six clues at indexes 0 to 5; a new clue at index 1 shifts 5 clues one place right."
-detail = """Stored in an array, the six clues sit at indexes 0 to 5. The organisers want a new clue, the mill, at index 1. An array cannot open a gap, so every clue from index 1 onwards shifts one place right, starting from the end: five shifts. Every insertion near the front of an array shifts nearly everything, and the cost grows with the length of the hunt."""
-speech = """First, the hunt stored in an array. [[slnc 400]] Six clues, at indexes zero to five. [[slnc 400]] The organisers want a new clue, the mill, at index one. [[slnc 400]] An array cannot open a gap. [[slnc 300]] So five clues shift one place to the right. [[slnc 500]] Every insertion near the front shifts nearly everything."""
-console = [["6 clues at indexes 0 to 5", "muted"], ["a new clue at index 1: 5 clues shifted one place right", "bad"], ["every insertion near the front shifts nearly everything", "bad"]]
-[[act.frame]]
-caption = "To fit the mill at index 1, the clues at indexes 1 to 5 each shifted one place right"
-say = """Here is the array after the insertion. [[slnc 300]] The mill is at index one, in purple. [[slnc 400]] The five clues after it, in amber, each shifted one place to the right. [[slnc 400]] Five shifts for one new clue."""
-picture = { type = "array", cells = ["oak tree", "the mill", "old well", "red gate", "bridge", "fountain", "chest"], marks = { "1" = "new", "2" = "hi", "3" = "hi", "4" = "hi", "5" = "hi", "6" = "hi" } }
+# -------------------------------------------------------------- the story
+# One connected story: each solution leads to the next problem. The same words and pictures as docs/animation.html.
 
-# ---------------------------------------------------------------- act 2
-[[act]]
-title = "Nodes and next pointers"
-summary = "The hunt as six nodes: built with insertAtEnd in 10 steps, displayed from head to null, and counted by a 6-step traversal."
-detail = """Each clue becomes a `Node`: its `data` and a `next` pointer to the following node; the last node's `next` is `null`. The list stores only `head`, a pointer to the first node. Building the hunt with `insertAtEnd` walks to the last node every time: 0, 0, 1, 2, 3 and 4 steps, 10 in all. `display` follows the pointers from `head` to `null`. And because only `head` is stored, `count` must traverse every node: 6 steps to learn there are 6 clues."""
-speech = """Now the same hunt as a linked list. [[slnc 400]] Each clue is a node, holding its data and a next pointer. [[slnc 400]] The last next pointer is null. [[slnc 300]] The list itself remembers only the head, the first node. [[slnc 500]] Inserting at the end must walk to the last node every time: ten steps to build the hunt. [[slnc 400]] And counting the clues means walking all six nodes."""
-console = [["built with insertAtEnd: 10 steps in all, each walking to the last node", "amber"], ["head -> the oak tree -> the old well -> the red gate -> the bridge -> the fountain -> the chest -> null", "ok"], ["count() = 6: 6 steps, because only head is stored", "muted"]]
-[[act.frame]]
-caption = "Six nodes: data and a next pointer each; head points to the first, the last next is null"
-say = """Here is the list. [[slnc 300]] Head points to the oak tree. [[slnc 300]] Each node points to the next. [[slnc 300]] The chest's next pointer is null: the end. [[slnc 400]] The nodes can be anywhere in memory; the pointers put them in order."""
-picture = { type = "linked", nodes = ["oak tree", "old well", "red gate", "bridge", "fountain", "chest"], pointers = [[0, "head"]] }
+[[story]]
+title = "A treasure hunt"
+summary = "In an array, every clue moves"
+detail = "Somebody prepares a treasure hunt. The clues are hidden at the oak, at the bridge and in the barn. The route is written down in an array, and then a new first clue is wanted. All three clues have to move one place. With a thousand clues, all one thousand would move, for a single new one."
+console = [["the clues are at the oak, the bridge and the barn, in that order", "muted"], ["in an array, a new first clue shifts all 3; in a route of 1,000 clues, all 1,000", "muted"]]
+[[story.frame]]
+caption = "In an array, every clue moves"
+say = "Somebody prepares a treasure hunt. The clues are hidden at the oak, at the bridge and in the barn. The route is written down in an array, and then a new first clue is wanted. All three clues have to move one place. With a thousand clues, all one thousand would move, for a single new one."
+picture = { type = "array", cells = ["new", "oak", "bridge", "barn"], marks = { "0" = "new", "1" = "hi", "2" = "hi", "3" = "hi" } }
 
-# ---------------------------------------------------------------- act 3
-[[act]]
-title = "Search, insertion and deletion"
-summary = "search finds the fountain in 5 comparisons; get(3) takes 3 steps; insertAtPosition and insertAtBeginning change 2 pointers each; deleteByKey, deleteAtBeginning and deleteAtEnd change 1."
-detail = """There is no jumping: `search("the fountain")` compares node after node and finds it at position 4 after 5 comparisons, and `get(3)` follows 3 next pointers. Insertion changes pointers only: `insertAtPosition(1, "the mill")` walks to the oak tree, points the mill at the old well, then points the oak tree at the mill: 2 pointer changes, nothing shifted. `insertAtBeginning("the start")` points the new node at the old head and moves `head`: 2 changes. Deletion changes one pointer: `deleteByKey("the red gate")` walks with `prev` and `current` and sets the old well's next past the red gate; `deleteAtBeginning` moves `head` on one node; `deleteAtEnd` walks 4 steps to the second-to-last node, the fountain, and sets its next to null."""
-speech = """Now the textbook operations. [[slnc 400]] Search compares node after node: five comparisons to find the fountain. [[slnc 400]] Inserting the mill at position one walks to the oak tree, then changes two pointers. [[slnc 300]] Nothing shifts. [[slnc 500]] Inserting at the beginning also changes two pointers. [[slnc 400]] Deleting the red gate points the old well past it: one pointer. [[slnc 400]] Deleting at the beginning moves the head. [[slnc 300]] And deleting at the end walks to the node before the last."""
-console = [["search(\"the fountain\") = position 4: 5 comparisons", "amber"], ["get(3) = \"the bridge\": 3 steps from the head", "amber"], ["insertAtPosition(1, \"the mill\"): 2 pointers changed, 0 clues shifted", "ok"], ["insertAtBeginning(\"the start\"): 2 pointers changed", "ok"], ["deleteByKey(\"the red gate\"): 5 comparisons, 1 pointer changed", "ok"], ["deleteAtBeginning() removed \"the start\": 1 pointer changed", "ok"], ["deleteAtEnd() removed \"the chest\": 4 steps to reach the second-to-last node", "amber"], ["head -> the oak tree -> the mill -> the old well -> the bridge -> the fountain -> null", "muted"]]
-[[act.frame]]
-caption = "insertAtPosition(1): the mill points to the old well (1), then the oak tree points to the mill (2)"
-say = """Here is the insertion. [[slnc 300]] First, the new node, the mill, points to the old well. [[slnc 400]] Then the oak tree points to the mill. [[slnc 400]] Two pointers changed, and no clue moved."""
-picture = { type = "linked", nodes = ["oak tree", "the mill", "old well", "red gate"], marks = { "1" = "new" }, pointers = [[0, "prev"], [1, "newNode"]] }
-[[act.frame]]
-caption = "deleteByKey(\"the red gate\"): the old well's next now skips to the bridge"
-say = """And the deletion. [[slnc 300]] We walk with two pointers, prev and current. [[slnc 400]] When current reaches the red gate, prev, the old well, is pointed past it, to the bridge. [[slnc 400]] One pointer changed. [[slnc 300]] The red gate can no longer be reached."""
-picture = { type = "linked", nodes = ["old well", "red gate", "bridge"], marks = { "1" = "bad" }, pointers = [[0, "prev"], [1, "current"]] }
+[[story]]
+title = "Each clue points at the next"
+summary = "The nodes may lie anywhere in memory"
+detail = "In a real treasure hunt it is much easier. Each clue only says where the next one is. A linked list works in the same way. Each element is a node, which holds a value and a pointer to the next node. The last one points at nothing, which is called null. The list itself only remembers the first node, the head."
+console = [["head -> oak -> bridge -> barn -> null", "muted"], ["the list itself keeps only the first pointer, head, to oak", "muted"], ["count() = 3: 3 steps along the next pointers", "muted"]]
+[[story.frame]]
+caption = "The nodes may lie anywhere in memory"
+say = "In a real treasure hunt it is much easier. Each clue only says where the next one is. A linked list works in the same way. Each element is a node, which holds a value and a pointer to the next node. The last one points at nothing, which is called null. The list itself only remembers the first node, the head."
+picture = { type = "linked", nodes = ["oak", "bridge", "barn"], marks = {  }, pointers = [[0, "head"]] }
 
-# ---------------------------------------------------------------- act 4
-[[act]]
-title = "Two pointers in the wrong order"
-summary = "prev.next = newNode first: the mill points at itself and 4 of 7 clues become unreachable; deleting from an empty list is an underflow."
-detail = """Insertion's two pointer changes must happen in the right order. Done the other way round, `prev.next = newNode` comes first: the old well now points at the mill, and nothing points at the red gate any more. Then `newNode.next = prev.next` copies that same pointer into the mill, so the mill points at itself. Walking from the head now reaches the oak tree, the old well and the mill, and then goes round in a circle: only 3 of 7 clues are reachable, and the red gate, the bridge, the fountain and the chest are lost. Deleting from an empty list is refused as an underflow."""
-speech = """What happens if the two pointers are set in the wrong order? [[slnc 400]] First, the old well is pointed at the mill. [[slnc 300]] Now nothing points to the red gate. [[slnc 400]] Then the mill copies the old well's pointer, which points at the mill itself. [[slnc 500]] The mill points at itself. [[slnc 300]] Only three clues can be reached. [[slnc 300]] The other four are lost."""
-console = [["prev.next = newNode first, then newNode.next = prev.next", "amber"], ["\"the mill\" now points at itself", "bad"], ["3 of 7 clues reachable; the other 4 are lost", "bad"], ["an empty list, deleteAtBeginning(): underflow: the list is empty", "bad"]]
-[[act.frame]]
-caption = "The mill points at itself; the red gate, bridge, fountain and chest are unreachable"
-say = """Here is the broken list. [[slnc 300]] The oak tree, the old well, and the mill, which points back at itself. [[slnc 400]] The four clues after it, in red, still exist, but no pointer leads to them."""
-picture = { type = "linked", nodes = ["oak tree", "old well", "the mill", "red gate", "bridge"], marks = { "2" = "bad", "3" = "dim", "4" = "dim" }, loops = [[2, 2, "bad"]], cut = [2], pointers = [[0, "head"]] }
+[[story]]
+title = "Walking along the list"
+summary = "Count = 3"
+detail = "How many clues are there? The only way to know is to walk. Start at the head, follow the pointer to the next node, and count, until the pointer is null. There is no way to jump into the middle."
+console = [["count() = 3: 3 steps along the next pointers", "muted"]]
+[[story.frame]]
+caption = "Count = 3"
+say = "How many clues are there? The only way to know is to walk. Start at the head, follow the pointer to the next node, and count, until the pointer is null. There is no way to jump into the middle."
+picture = { type = "linked", nodes = ["oak", "bridge", "barn"], marks = { "2" = "hi" }, pointers = [[0, "1"], [1, "2"], [2, "3"]] }
 
-# ---------------------------------------------------------------- act 5
-[[act]]
-title = "Reversal, and the bill"
-summary = "reverse turns 6 next pointers around and moves head: 7 pointer changes, no data moved; get(999) takes 999 steps and insertAtEnd on 1,000 nodes takes 999."
-detail = """Reversal is the classic three-pointer loop: `next` saves the rest of the list, `current.next` is turned to point back at `prev`, and all three move on one node. Six next pointers are turned around, then `head` moves to the old last node: 7 pointer changes, and no clue is moved. The costs show at scale. Reaching position 999 of 1,000 follows 999 pointers, where an array takes one step, and `insertAtEnd` walks 999 steps when only `head` is kept. Each node also holds a next pointer and an object header, about 24 bytes, where an `int` in an array takes 4. Java's `java.util.LinkedList` is a linked list that links both ways."""
-speech = """Now reversal. [[slnc 400]] Three pointers walk the list: previous, current, and next. [[slnc 400]] Each node's next pointer is turned around to point backwards. [[slnc 400]] Seven pointer changes, and no clue moves. [[slnc 500]] And the bill. [[slnc 300]] Reaching position nine hundred and ninety nine takes nine hundred and ninety nine steps. [[slnc 300]] An array takes one."""
-console = [["reverse(): 7 pointer changes (6 next pointers turned around, then head), no data moved", "ok"], ["head -> the chest -> the fountain -> the bridge -> the red gate -> the old well -> the oak tree -> null", "muted"], ["get(999) of 1,000: 999 steps (an array: 1 step)", "bad"], ["insertAtEnd on 1,000 with only a head: 999 steps", "bad"], ["each node also holds a next pointer and an object header: about 24 bytes, against 4 per int in an array", "muted"]]
-[[act.frame]]
-caption = "Reversal half way: the old well already points back to the oak tree; current, the red gate, is next to turn"
-say = """Here is reversal half way. [[slnc 300]] The nodes behind current already point backwards. [[slnc 400]] Next holds on to the rest of the list, so nothing is lost when current's pointer is turned."""
-picture = { type = "linked", nodes = ["oak tree", "old well", "red gate", "bridge"], marks = { "0" = "ok", "1" = "ok" }, back = [0], cut = [1], pointers = [[1, "prev"], [2, "current"], [3, "next"]] }
+[[story]]
+title = "A new first clue"
+summary = "Two pointers, and nothing moves"
+detail = "Now the gate becomes the first clue. The gate points at the oak, and the head points at the gate. Two pointers are set, and nothing moves. It would be just as quick in a list of a million clues."
+console = [["insertAtBeginning(gate): 2 pointers set, 0 steps, nothing shifted", "muted"]]
+[[story.frame]]
+caption = "Two pointers, and nothing moves"
+say = "Now the gate becomes the first clue. The gate points at the oak, and the head points at the gate. Two pointers are set, and nothing moves. It would be just as quick in a list of a million clues."
+picture = { type = "linked", nodes = ["gate", "oak", "bridge", "barn"], marks = { "0" = "new" }, pointers = [[0, "head"]] }
+
+[[story]]
+title = "A clue in between"
+summary = "Walk there, then set two pointers"
+detail = "The well goes in between the oak and the bridge. First we walk to the oak. Then the well points at the bridge, and the oak points at the well. The change itself is quick again. What takes time is the walk to the right place."
+console = [["insertAtPosition(2, well): steps along 1, then 2 pointers set", "muted"]]
+[[story.frame]]
+caption = "Walk there, then set two pointers"
+say = "The well goes in between the oak and the bridge. First we walk to the oak. Then the well points at the bridge, and the oak points at the well. The change itself is quick again. What takes time is the walk to the right place."
+picture = { type = "linked", nodes = ["gate", "oak", "well", "bridge", "barn"], marks = { "2" = "new", "1" = "hi" }, pointers = [[0, "head"]] }
+
+[[story]]
+title = "Where is the barn?"
+summary = "Five nodes looked at"
+detail = "To find the barn, we start at the head and look at one node after another. It is the fifth. If a place is not in the list at all, we only know it after every node has been looked at."
+console = [["search(barn) = 4: 5 comparisons", "muted"], ["search(pond) = -1: 5 comparisons, every node", "muted"]]
+[[story.frame]]
+caption = "Five nodes looked at"
+say = "To find the barn, we start at the head and look at one node after another. It is the fifth. If a place is not in the list at all, we only know it after every node has been looked at."
+picture = { type = "linked", nodes = ["gate", "oak", "well", "bridge", "barn"], marks = { "0" = "dim", "1" = "dim", "2" = "dim", "3" = "dim", "4" = "ok" }, pointers = [[0, "head"]] }
+
+[[story]]
+title = "A clue is taken away"
+summary = "The well points past the bridge"
+detail = "The bridge is closed, so its clue must go. The well simply points past it, at the barn. The bridge is not on the route any more, and its memory is given back. To take the first clue away, the head moves on. The last one is harder: we must walk to the node before it, because a node does not know who points at it."
+console = [["deleteByKey(bridge): the well now points past it, 1 pointer changed", "muted"], ["deleteAtBeginning() = gate: 0 steps", "muted"], ["deleteAtEnd() = barn: 1 steps to reach the node before it", "muted"], ["[oak -> well -> null]", "muted"]]
+[[story.frame]]
+caption = "The well points past the bridge"
+say = "The bridge is closed, so its clue must go. The well simply points past it, at the barn. The bridge is not on the route any more, and its memory is given back. To take the first clue away, the head moves on. The last one is harder: we must walk to the node before it, because a node does not know who points at it."
+picture = { type = "linked", nodes = ["gate", "oak", "well", "barn"], marks = { "2" = "hi" }, pointers = [[0, "head"]] }
+
+[[story]]
+title = "The hunt in reverse"
+summary = "Every pointer is turned round"
+detail = "Next year the hunt runs the other way. No node moves. We walk along the list once, and turn each pointer round, so that it points at the node before. At the end, the old last node is the new head."
+console = [["every pointer turned round: [barn -> well -> oak -> null]", "muted"]]
+[[story.frame]]
+caption = "Every pointer is turned round"
+say = "Next year the hunt runs the other way. No node moves. We walk along the list once, and turn each pointer round, so that it points at the node before. At the end, the old last node is the new head."
+picture = { type = "linked", nodes = ["oak", "well", "barn"], marks = { "2" = "hi" }, pointers = [[2, "head"]], back = [0, 1], null_end = false }
+
+[[story]]
+title = "Fast at the front"
+summary = "O(1) at the front, O(n) at the end"
+detail = "What does it all cost? Adding or taking away at the front is one step, in the best, the average and the worst case. That is O of one. At the end, the whole list must be walked every time, which is O of n."
+console = [["insert or delete at the beginning: 1 step in the best, average and worst case", "muted"], ["insert or delete at the end: the whole walk, O(n), every time", "muted"]]
+[[story.frame]]
+caption = "O(1) at the front, O(n) at the end"
+say = "What does it all cost? Adding or taking away at the front is one step, in the best, the average and the worst case. That is O of one. At the end, the whole list must be walked every time, which is O of n."
+picture = { type = "group", items = [{ type = "array", index = false, cells = ["best 1", "average 1", "worst 1"], marks = { "0" = "ok", "1" = "ok", "2" = "ok" }, title = "at the front" }, { type = "array", index = false, cells = ["always the whole walk"], marks = { "0" = "hi" }, title = "at the end" }], vertical = true }
+
+[[story]]
+title = "Slow to search"
+summary = "O(n) to search"
+detail = "Searching among one thousand nodes takes one step at best, about five hundred on average, and a thousand at worst: O of n. For space, each element needs one more pointer. To sum up: a linked list is quick to change, and slow to look things up in. An array is the other way round."
+console = [["search among 1,000: best 1, average 500.5, worst 1,000 comparisons", "muted"], ["space: one node and one pointer for each element, O(n); a walk needs O(1) more", "muted"], ["already in Java: java.util.LinkedList, which links both ways", "muted"]]
+[[story.frame]]
+caption = "O(n) to search"
+say = "Searching among one thousand nodes takes one step at best, about five hundred on average, and a thousand at worst: O of n. For space, each element needs one more pointer. To sum up: a linked list is quick to change, and slow to look things up in. An array is the other way round."
+picture = { type = "array", index = false, cells = ["best 1", "average 500.5", "worst 1,000"], marks = { "0" = "ok", "1" = "hi", "2" = "bad" }, title = "nodes looked at, among 1,000" }
 
 [animation]
+made_by = "tools/animkit"
 subtitle = "A treasure hunt as a singly linked list: nodes and next pointers, insertion and deletion at the beginning, end and a position, deletion by key, search, the wrong pointer order, and reversal."
 
 [docs.problem]
@@ -320,7 +360,7 @@ objectives = [
   "Explain why the order of the two pointer changes in an insertion matters.",
   "Reverse a list with prev, current and next, and state every operation's complexity.",
 ]
-walkthrough = """Start with the treasure-hunt analogy and draw the nodes as boxes with arrows. Run the demo; in act two, ask why count needs a traversal. In act three, perform insertAtPosition on the board in both orders. In act four, show the self-loop. In act five, trace reverse with three fingers for prev, current and next. Finish with the comparison table and point to the doubly linked list."""
+walkthrough = """Start with the treasure-hunt analogy and draw the nodes as boxes with arrows. Run the demo and ask why count needs a traversal. Then perform insertAtPosition on the board in both orders. After that, show the self-loop. Next, trace reverse with three fingers for prev, current and next. Finish with the comparison table and point to the doubly linked list."""
 
 [docs.explained]
 sentence = """A singly linked list is a chain of nodes, each holding data and a next pointer, reached from a head pointer: insertion and deletion change one or two pointers and move no data, but reaching position i takes i steps."""
@@ -338,7 +378,7 @@ requirements = [
   "insertAtBeginning, insertAtEnd, insertAtPosition, deleteAtBeginning, deleteAtEnd, deleteAtPosition, deleteByKey, search, get, display, count, reverse.",
   "Steps, comparisons and pointer changes counted; underflow on deleting from an empty list.",
   "`insertAtPositionWrongOrder` reproduces the self-loop, and `reach` proves which nodes are unreachable.",
-  "The demo prints five acts whose numbers the tests assert.",
+  "The demo tells one connected story whose numbers the tests assert.",
 ]
 nongoals = ["A tail pointer (exercise two)", "Recursive versions (singly-linked-list-v2)", "Generic element types (singly-linked-list-v3)"]
 
@@ -348,7 +388,7 @@ kind = "flow"
 title = "Singly Linked List: the pieces"
 caption = "The demo calls the textbook operations; the list holds only `head`; every other node is reached by following next pointers."
 nodes = [
-  { id = "demo", label = "Demo", sub = "SinglyLinkedListDemo, five acts", col = 0, row = 0, colour = "client" },
+  { id = "demo", label = "Demo", sub = "SinglyLinkedListDemo, one story", col = 0, row = 0, colour = "client" },
   { id = "list", label = "SinglyLinkedList", sub = "head only", col = 1, row = 0, colour = "accent" },
   { id = "n1", label = "Node", sub = "data, next", col = 2, row = 0, colour = "green" },
   { id = "n2", label = "Node", sub = "data, next = null", col = 2, row = 1, colour = "green" },
@@ -423,9 +463,9 @@ body = ["node: data and a next pointer", "head: the first node, the only one sto
 narration = """The words a textbook uses. [[slnc 400]] A node holds its data, and a next pointer. [[slnc 400]] The head is the first node, and it is the only one the list stores. [[slnc 400]] Null is the next pointer of the last node, and marks the end. [[slnc 400]] And current and prev are the two pointers used to walk the list."""
 
 [[scene]]
-key = "acts"
-kind = "acts"
-title = "acts"
+key = "story"
+kind = "story"
+title = "story"
 narration = ""
 
 [[scene]]
@@ -454,4 +494,4 @@ key = "outro"
 kind = "outro"
 title = "Thanks for Watching"
 body = ["Full source, notes, pictures and an animated walkthrough", "are in the repository. Try the three exercises", "in docs/exercises.md."]
-narration = """That's the singly linked list. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] A linked list changes pointers instead of moving data, and pays for it with no way to jump to a position. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Add a tail pointer, and make insertion at the end order one. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]] Thanks for watching."""
+narration = """That's the singly linked list. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] A linked list changes pointers instead of moving data, and pays for it with no way to jump to a position. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Add a tail pointer, and make insertion at the end order one. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]]"""

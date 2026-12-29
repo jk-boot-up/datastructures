@@ -14,89 +14,155 @@ The generic recursive static array holds any type as bytes with an element size,
 
 Picture a queue of seven helpers, each standing by one box. You hand the first helper a card describing what you are looking for, and a rule for comparing a box with the card. If the helper's box does not match, the helper passes the card and the rule to the next helper, and waits. The boxes could hold anything; the rule is what knows how to compare them. When someone finds a match, or the queue runs out, the answer travels back to you.
 
-## The 5 acts
+## The story
 
-### Act 1: Recursion, for any element type
+### Two arrays that must agree
 
-The recursive linear search asks one question per call: does element i compare equal to the key? The demo traces it on the day names. The call for index 0 finds "Mon" is not "Thu", calls itself for index 1, and waits. "Tue", no; "Wed", no; "Thu", yes: that call returns index 3 without calling again, a base case. Running the real search with a comparison function that counts its calls confirms it: 4 comparisons, one per call, so 4 calls deep.
+![Two arrays, and only our memory keeps them together](images/story-1-1.png)
 
-![Four calls waiting; the top one found "Thu"](images/act-1-1.png)
-
-**Four calls waiting; the top one found "Thu"** Here is the call stack at the match. Three calls that did not match, waiting. And the fourth, which found Thursday.
+**Two arrays, and only our memory keeps them together** An array keeps many values side by side, in one block of memory. A weather station has a week of temperatures in one array, and the names of the days in another. That works, until somebody sorts one array and forgets the other. Then every day has the wrong temperature, and nothing warns us.
 
 What the demo printed:
 
 ```
-linear_search(0): Mon is not Thu -> linear_search(1)
-  ... Tue, no; Wed, no
-    linear_search(3): Thu equals Thu -> found, index 3   <- base case
-linear_search("Thu") = index 3: 4 comparisons, one call each, depth 4
+temperatures: [21, 23, 19, 25, 24, 22, 20]
+days, in a second array: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+sort or shorten one and forget the other, and every day has the wrong temperature
+one array type holds both: it is told only the size of an element, 4 bytes and 8 bytes
 ```
 
-### Act 2: The same recursion, three types
+### One array of whole readings
 
-The same recursive `traverse` runs on the three arrays, each with its own print function. It prints one element and calls itself for the rest, so it goes 7 calls deep for 7 elements whatever the element type: the recursion depends on the number of elements, not on what they are.
+![Day and temperature are one element](images/story-2-1.png)
 
-![Two of the three arrays, traversed by the same recursive function](images/act-2-1.png)
-
-**Two of the three arrays, traversed by the same recursive function** Here are two of the arrays. Numbers and names. Seven calls deep, in both.
+**Day and temperature are one element** It is better to keep the day and the temperature together, as one reading. For that, the array must be able to hold any type, not only numbers. The C language has no special feature for this. The structure works with pointers that may point at anything, and the program hands over small functions that know how to compare or print one element. The compiler cannot notice a wrong type, so here the programmer has to be careful. Everything else about the array stays the same.
 
 What the demo printed:
 
 ```
-ints:     [21, 23, 19, 25, 24, 22, 20]
-names:    [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
-readings: [Mon 21 C, Tue 23 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
-each traversal is 7 calls deep, whatever the element type
+[Mon 21 C, Tue 23 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+each reading is 12 bytes, so reading 3 starts at data + 3 x 12 = data + 36: 1 step
+void * is never checked: inserting an int here would compile, and store nonsense
 ```
 
-### Act 3: Comparison functions, recursively
+### The hottest day
 
-Recursive binary search compares the key with the middle element through the comparison function and calls itself on one half. On the sorted names [Fri, Mon, Sat, Sun, Thu, Tue, Wed] it compares with "Sun", then "Tue", then "Thu": 3 comparisons, one per call, so 3 calls deep. Recursive `find_max` goes all the way to the last element, its base case, and compares on the way back up: 6 comparisons. With `compare_reading` the answer is "Thu 25 C"; with `compare_name` the same function returns "Wed".
+![Six comparisons for seven days](images/story-3-1.png)
 
-![Recursive binary search: call 1 at Sun, call 2 at Tue, call 3 finds Thu](images/act-3-1.png)
-
-**Recursive binary search: call 1 at Sun, call 2 at Tue, call 3 finds Thu** Here are the three calls. Each looks at the middle of its range, and calls itself on one half.
+**Six comparisons for seven days** Which day was the hottest? Nobody knows in advance, so every reading is looked at once, and the hottest so far is remembered. That takes six comparisons for seven days, and the answer is Thursday. Only the way of comparing two readings belongs to the reading; the search is the same for every type.
 
 What the demo printed:
 
 ```
-sorted: [Fri, Mon, Sat, Sun, Thu, Tue, Wed]
-binary_search("Thu") = index 4: 3 comparisons, one call each, depth 3
-find_max(compare_reading) = Thu 25 C: 6 comparisons on the way back up, depth 6
-find_max(compare_name) = Wed: the same function, alphabetical order
+find_max: index 3, Thu 25 C, after 6 comparisons
+"hottest" is decided by compare_reading, which is handed to find_max; qsort works the same way
 ```
 
-### Act 4: Insertion, deletion and reversal, recursively
+### One after another
 
-`insert_at(2, Wed* 18 C)` calls `shift_right` from the last reading down to index 2: 5 shifts with `memcpy`, one call each, so 5 deep. `delete_at(0)` copies "Mon 21 C" out and calls `shift_left` from index 0: 7 shifts, 7 deep. `reverse` swaps the two ends byte by byte and calls itself on the middle: 3 swaps, 3 deep.
+![Linear search: five comparisons](images/story-4-1.png)
 
-![reverse: swap the ends, then reverse the middle; the centre stays](images/act-4-1.png)
-
-**reverse: swap the ends, then reverse the middle; the centre stays** Here is the reversed array. Three calls swapped three pairs. The middle reading stayed where it was.
+**Linear search: five comparisons** Now we look for a day with twenty four degrees. In a week that is in no special order, there is only one way: look at Monday, then Tuesday, and go on until it is found. Here it takes five comparisons. This is called linear search.
 
 What the demo printed:
 
 ```
-insert_at(2, Wed* 18 C): 5 shifts, depth 5
-delete_at(0) removed Mon 21 C: 7 shifts, depth 7
-reverse: 3 swaps, depth 3; [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Wed* 18 C, Tue 23 C]
+linear search: index 4 after 5 comparisons
 ```
 
-### Act 5: The limit of recursion
+### Half of it at a time
 
-Generics do not change the depth. Binary search on a million sorted ints makes 20 comparisons, 20 calls deep, and is always safe. Linear search on the same array needs one frame per element, and the call stack runs out long before a million: the operating system stops the program with `SIGSEGV`. C cannot catch that, so the demo runs the search in a child process and reports how the child ended. The loop version in `static-array-v3` searches the million with O(1) extra space. `void *` changes what is stored; recursion changes how much stack is used; neither changes the time.
+![Binary search: two comparisons](images/story-5-1.png)
 
-![Depth 20 fits on the call stack; depth 1,000,000 does not](images/act-5-1.png)
-
-**Depth 20 fits on the call stack; depth 1,000,000 does not** Here are the two depths. Twenty frames for binary search. A million frames for linear search, far beyond what the stack can hold.
+**Binary search: two comparisons** If the readings are sorted from cold to hot, there is a faster way. Begin in the middle. Twenty two is too cold, so everything to the left is too cold as well, and half of the array is ruled out at once. The middle of the rest is twenty four, and we have it, after two comparisons. This is binary search. For a million readings, it needs only about twenty.
 
 What the demo printed:
 
 ```
-binary_search on 1,000,000 ints: index 666666, 20 comparisons, depth 20
-linear_search on 1,000,000: the child process was killed by SIGSEGV: the call stack overflowed
-void * changes what is stored; recursion changes how much stack is used; neither changes the time
+binary search: index 5 after 2 comparisons, because each one halves what is left
+```
+
+### Making room
+
+![Five readings move to the right](images/story-6-1.png)
+
+**Five readings move to the right** A reading was forgotten, and it belongs at place number two. But the readings stand shoulder to shoulder. So the last one moves one place to the right, then the one before it, and so on, until the place is free. Five readings move, for one that is added.
+
+What the demo printed:
+
+```
+insert_at 2: 5 shifts, one call each: [Mon 21 C, Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+delete_at 0: 7 shifts, one call each: [Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+reverse: 3 swaps, from the ends inward: [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Wed 18 C, Tue 23 C]
+```
+
+### Closing a gap
+
+![Seven readings move to the left](images/story-7-1.png)
+
+**Seven readings move to the left** The first reading was wrong, and is taken out. An array has no holes, so all seven readings behind it move one place to the left. The nearer to the front we add or take out, the more has to move.
+
+What the demo printed:
+
+```
+insert_at 2: 5 shifts, one call each: [Mon 21 C, Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+delete_at 0: 7 shifts, one call each: [Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+reverse: 3 swaps, from the ends inward: [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Wed 18 C, Tue 23 C]
+```
+
+### No room left
+
+![The capacity never changes](images/story-8-1.png)
+
+**The capacity never changes** Three more days come in, and all ten places are taken. The next reading has nowhere to go. The size of this array was chosen at the beginning, and it never changes. That is why it is called a static array. The program must say no, and it must not write past the end.
+
+What the demo printed:
+
+```
+insert_at with 10 of 10 in use: overflow
+```
+
+### A million readings
+
+![Halving keeps the stack of calls small](images/story-9-1.png)
+
+**Halving keeps the stack of calls small** Every loop can be written as a function that calls itself. But is it wise? Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. Binary search is different. A million can be halved only about twenty times, so only twenty calls wait. Recursion is fine when the calls are few, and long arrays are walked with loops.
+
+What the demo printed:
+
+```
+binary search: at most 20 calls deep, because 1,000,000 can be halved only 20 times
+linear search: the call stack overflowed and the operating system stopped the process
+a loop does the same search with one variable, so long arrays are walked with loops
+```
+
+### Reading and searching
+
+![O(n) against O(log n)](images/story-10-1.png)
+
+**O(n) against O(log n)** Let us collect what everything costs. Reading or changing one place is one step, always. Linear search finds the first reading in one comparison, needs four on average, and seven at worst, one for each reading. So it grows with the array, and we write O of n. Binary search needs three at worst, and grows only with the logarithm, O of log n. But the array must be sorted.
+
+What the demo printed:
+
+```
+linear search: best 1, average 4.0, worst 7 comparisons
+binary search: best 1, average 2.4, worst 3 comparisons
+get and update: 1 step in every case
+```
+
+### Adding, taking out, and space
+
+![O(1) at the end, O(n) at the front](images/story-11-1.png)
+
+**O(1) at the end, O(n) at the front** Adding at the end moves nothing, and adding at the front moves everything. On average, half of the readings move, so both adding and taking out are O of n. As for space, each comparison or shift needs one waiting call, so walking along the array costs memory too. To sum up: an array reaches any place in one step, because its elements stand side by side. The price is that they have to move together, and that the block never grows.
+
+What the demo printed:
+
+```
+insert: best 0, average 3.5, worst 7 shifts
+delete: best 0, average 3.0, worst 6 shifts
+extra space: one call-stack frame for each comparison or shift
+already in C: qsort and bsearch take exactly this: a block, an element size and a compare function
 ```
 
 ## The operations in code

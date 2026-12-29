@@ -23,15 +23,15 @@ CHAPTERS
 00:00 Introduction
 00:41 The Everyday Idea
 01:09 The Words
-01:36 Act One — One array type, any element type
+01:36 One array type, any element type
 01:56 One array type, any element type
-02:06 Act Two — Full? Double it, copying bytes
+02:06 Full? Double it, copying bytes
 02:27 Full? Double it, copying bytes
-02:38 Act Three — The middle, and comparison functions
+02:38 The middle, and comparison functions
 03:06 The middle, and comparison functions
-03:16 Act Four — Deleting, and giving memory back
+03:16 Deleting, and giving memory back
 03:31 Deleting, and giving memory back
-03:38 Act Five — The bill
+03:38 The bill
 04:00 The bill
 04:10 Time and Space Complexity
 04:34 Compared With Related Structures
@@ -53,15 +53,15 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:41 The Everyday Idea
 01:09 The Words
-01:36 Act One — One array type, any element type
+01:36 One array type, any element type
 01:56 One array type, any element type
-02:06 Act Two — Full? Double it, copying bytes
+02:06 Full? Double it, copying bytes
 02:27 Full? Double it, copying bytes
-02:38 Act Three — The middle, and comparison functions
+02:38 The middle, and comparison functions
 03:06 The middle, and comparison functions
-03:16 Act Four — Deleting, and giving memory back
+03:16 Deleting, and giving memory back
 03:31 Deleting, and giving memory back
-03:38 Act Five — The bill
+03:38 The bill
 04:00 The bill
 04:10 Time and Space Complexity
 04:34 Compared With Related Structures

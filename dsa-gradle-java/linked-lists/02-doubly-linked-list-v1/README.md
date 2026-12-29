@@ -10,6 +10,17 @@ A **doubly linked list** is a linked list where every **node** has its **data** 
 
 > New to data structures? Read [Start here](../../START-HERE.md) first: it explains memory, references and counting steps in ten minutes.
 
+## The versions of this project
+
+The same structure is built more than once, and each version changes one idea. Take them in order.
+
+| Version | What is new in it |
+| --- | --- |
+| **`doubly-linked-list-v1`** (this one) | Start here: plain loops and one simple element type |
+| [`doubly-linked-list-v2`](../02-doubly-linked-list-v2/README.md) | The same operations, written recursively |
+| [`doubly-linked-list-v3`](../02-doubly-linked-list-v3/README.md) | The same structure with type parameters: any type of object |
+| [`doubly-linked-list-v4`](../02-doubly-linked-list-v4/README.md) | Generic and recursive: any type of object, operations written recursively |
+
 ## The everyday idea
 
 Think of a train. Every carriage is coupled to the one in front and the one behind. A guard in any carriage can step forwards or backwards one carriage at a time. To take a carriage out of the middle, you uncouple it from both neighbours and couple those neighbours to each other: two couplings, and the rest of the train does not move. To add one, there are four couplings to make, and forgetting one leaves a carriage that can be reached from one direction but not the other.
@@ -33,29 +44,33 @@ With one-way pointers, Previous is a problem: from "mountain", the only way back
 | **traverse** | To visit nodes one by one by following next (or prev) pointers. Each move is one step; the demo counts them. |
 | **pointer change** | Setting one head, tail, prev or next pointer to a different node. An insertion in the middle takes four; a deletion takes two. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:
+Run the demo and it follows the example from start to finish, printing the real numbers that the tests check:
 
 ```bash
 ./gradlew run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. A viewer with next pointers only | With next pointers only, Previous from mountain walks 3 steps from beach to reach forest; deleting the photo on screen has the same problem. |
-| 2. Pointers both ways, and both ends | Built with insertAtEnd through tail: 0 steps; displayed forward from head and backward from tail. |
-| 3. Insertion and deletion at both ends and in the middle | insertAtBeginning and insertAtEnd: 3 pointers, 0 steps; insertAtPosition(3): 2 steps, 4 pointers; deleteAtEnd: 0 steps, 2 pointers; deleteByKey: 3 comparisons, 2 pointers. |
-| 4. The pointer nobody set | An insertion that sets only 3 of its 4 pointers: forwards reaches 6 photos, backwards only 5; deleting the only photo sets both head and tail to null. |
-| 5. Reversal, and the bill | reverse() swaps prev and next in 5 nodes and swaps head and tail: 12 pointer changes, no data moved; every node carries one more pointer than a singly linked list. |
+| Only forwards | How do we go back? |
+| A pointer each way | Next and previous: one step each |
+| The bad photo goes | The two neighbours point at each other |
+| Taking the last one | One step at the end too |
+| Photos added anywhere | Four pointers for one photo in the middle |
+| Newest first | Every pair of pointers is swapped |
+| The last photo | Head and tail at the same time |
+| Fast at both ends | O(1) at both ends |
+| Slow to search | O(n) to search |
 
-Each act is drawn step by step in [the explained walkthrough](docs/doubly-linked-list-v1-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/doubly-linked-list-v1-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column counts the steps on the worked example, so every formula can be checked against a real number.
 
-| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |
 | --- | --- | --- | --- | --- |
 | Display forward / backward | Follow next from head, or prev from tail | O(n) / O(n) / O(n) | O(1) | 5 steps each way for 5 photos |
 | Count | Traverse and count the nodes | O(n) / O(n) / O(n) | O(1) | one step per node |
@@ -203,8 +218,9 @@ How a doubly linked list compares with the structures it is usually weighed agai
 
 ```
 src/main/java/com/jk/explore/doublylinkedlist/
+├── Costs.java                 Sums up costs the demo has measured, and prints numbers the same way on every machine
 ├── DoublyLinkedList.java      A doubly linked list: every node has a {@code prev} and a {@code next} pointer, and the list keeps pointers to both ends, {@code head} and {@code tail}
-├── DoublyLinkedListDemo.java  Tells the story of the doubly linked list in five acts, printing the real step counts
+├── DoublyLinkedListDemo.java  Follows someone looking through holiday photos: next, previous, and deleting the bad ones
 ├── Lines.java                 The demo's printed lines, kept in one {@code StringBuilder} so the tests can check them
 ├── Node.java                  A node of a doubly linked list: its data, a pointer to the previous node and a pointer to the next node, as {@code struct node { data; struct node prev, next; }} in a C textbook
 └── StepCounter.java           Counts what a doubly-linked-list operation costs: traversal steps (following one next or prev pointer), comparisons (checking one node's data against a key), and pointer changes (setting one head, tail, next or prev pointer)
@@ -216,7 +232,7 @@ src/main/java/com/jk/explore/doublylinkedlist/
 ./gradlew test
 ```
 
-17 tests in `DemoRunsTest`, `DoublyLinkedListTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
+18 tests in `DemoRunsTest`, `DoublyLinkedListTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
 
 ## Common mistakes
 
@@ -269,7 +285,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Doubly Linked List, explained](docs/doubly-linked-list-v1-explained.md) | every act, picture by picture |
+| [Doubly Linked List, explained](docs/doubly-linked-list-v1-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |
@@ -306,4 +322,4 @@ Walk two steps to cake, then four pointers.
 
 ## Where this sits
 
-Part of the [data structures course](../../index.md), in *specialised*.
+Part of the [data structures course](../../index.md), in *linked-lists*.

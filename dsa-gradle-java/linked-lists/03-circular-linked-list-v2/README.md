@@ -10,6 +10,17 @@ A **circular linked list** points its last node back to its first and keeps a si
 
 > New to data structures? Read [Start here](../../START-HERE.md) first: it explains memory, references and counting steps in ten minutes.
 
+## The versions of this project
+
+The same structure is built more than once, and each version changes one idea. Take them in order.
+
+| Version | What is new in it |
+| --- | --- |
+| [`circular-linked-list-v1`](../03-circular-linked-list-v1/README.md) | Start here: plain loops and one simple element type |
+| **`circular-linked-list-v2`** (this one) | The same operations, written recursively |
+| `circular-linked-list-v3` | The same structure with type parameters: any type of object |
+| `circular-linked-list-v4` | Generic and recursive: any type of object, operations written recursively |
+
 ## The everyday idea
 
 Picture the players round the table, and the dealer wants to know how many are playing. The dealer asks the player on the left, "how many from you round to me?", and waits. Each player asks the next and waits. The player just before the dealer, the last one, answers "one: just me", and does not ask further: that is the base case. If the players waited for someone with nobody to their left, the question would go round for ever.
@@ -32,29 +43,33 @@ Every recursion needs a base case the recursion is sure to reach. On a straight 
 | **Josephus formula** | J(1) = 0, J(n) = (J(n - 1) + k) mod n: the winner's position (from 0) when every k-th of n players leaves. |
 | **recursion depth** | One frame per node visited in the lap. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:
+Run the demo and it follows the example from start to finish, printing the real numbers that the tests check:
 
 ```bash
 ./gradlew run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. The base case is last, not null | count(Ann) = 1 + count(Ben), and so on until count(Dan) = 1, because Dan is last: count() = 4 at depth 4. |
-| 2. One lap, recursively | display() goes one lap, 4 calls deep; inserting at both ends needs no recursion: depth 0, 5 pointer changes. |
-| 3. Find recursively, link in O(1) | search("Dan"): 5 comparisons, depth 5; insertAtPosition(3): depth 2; deleteByKey("Cat"): 5 comparisons, depth 5; deleteAtEnd: the node before last at depth 4. |
-| 4. Counting out, by a recursive formula | J(1) = 0, J(n) = (J(n - 1) + k) mod n gives position 3, Dan, for 5 players and k = 3, depth 5; for 41 players, position 30, depth 41. |
-| 5. The limit of recursion | A million players joined with insertAtEnd (no recursion); a recursive count throws StackOverflowError. |
+| After the last player | A straight list ends, but the game goes on |
+| Joining the two ends | The last one points at the first |
+| Taking turns | Each turn moves one pointer |
+| Eve joins | One more chair at the end of the round |
+| Fay joins, and Ann leaves | Eve points past Ann |
+| Every third one is out | The fourth player wins |
+| Where does it stop? | One waiting call for each player |
+| What is quick | O(1) for a turn |
+| What is slow | O(n) to search |
 
-Each act is drawn step by step in [the explained walkthrough](docs/circular-linked-list-v2-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/circular-linked-list-v2-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column counts the steps on the worked example, so every formula can be checked against a real number.
 
-| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps, counted on the example |
 | --- | --- | --- | --- | --- | --- |
 | Display / count | This node, then the rest of the lap; stop at last | O(n) / O(n) / O(n) | O(n) | O(1) | depth 4 for 4 players |
 | Insert at beginning / end, delete at beginning | Through last and last.next; no recursion | O(1) / O(1) / O(1) | O(1) | O(1) | depth 0 |
@@ -184,10 +199,11 @@ The recursive circular list against the loop version and the recursive singly li
 
 ```
 src/main/java/com/jk/explore/circularlinkedlistrecursive/
+├── Costs.java                            Sums up costs the demo has measured, and prints numbers the same way on every machine
 ├── Lines.java                            The demo's printed lines, kept in one {@code StringBuilder} so the tests can check them
 ├── Node.java                             A node of a circular linked list: the data it holds and a pointer to the next node
 ├── RecursiveCircularLinkedList.java      A circular singly linked list whose walks are written recursively
-├── RecursiveCircularLinkedListDemo.java  Tells the story of the recursive circular linked list in five acts, printing the real counts and the real depth of every recursion
+├── RecursiveCircularLinkedListDemo.java  Follows a board game from the first turn to the last player left, round and round the table
 └── StepCounter.java                      Counts what a circular-linked-list operation costs: traversal steps (following one next pointer), comparisons (checking one node's data against a key), and pointer changes (setting one last or next pointer), and the deepest recursion reached: the most call-stack frames alive at once, which is the extra space a recursive operation uses
 ```
 
@@ -197,7 +213,7 @@ src/main/java/com/jk/explore/circularlinkedlistrecursive/
 ./gradlew test
 ```
 
-16 tests in `DemoRunsTest`, `RecursiveCircularLinkedListTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
+18 tests in `DemoRunsTest`, `RecursiveCircularLinkedListTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
 
 ## Common mistakes
 
@@ -247,7 +263,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Circular Linked List (Recursive), explained](docs/circular-linked-list-v2-explained.md) | every act, picture by picture |
+| [Circular Linked List (Recursive), explained](docs/circular-linked-list-v2-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |
@@ -284,4 +300,4 @@ Each call waits; Dan, the last node, answers 1.
 
 ## Where this sits
 
-Part of the [data structures course](../../index.md), in *specialised*.
+Part of the [data structures course](../../index.md), in *linked-lists*.

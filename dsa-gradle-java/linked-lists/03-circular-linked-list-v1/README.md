@@ -10,6 +10,17 @@ A **circular linked list** is a linked list whose last node points back at its f
 
 > New to data structures? Read [Start here](../../START-HERE.md) first: it explains memory, references and counting steps in ten minutes.
 
+## The versions of this project
+
+The same structure is built more than once, and each version changes one idea. Take them in order.
+
+| Version | What is new in it |
+| --- | --- |
+| **`circular-linked-list-v1`** (this one) | Start here: plain loops and one simple element type |
+| [`circular-linked-list-v2`](../03-circular-linked-list-v2/README.md) | The same operations, written recursively |
+| `circular-linked-list-v3` | The same structure with type parameters: any type of object |
+| `circular-linked-list-v4` | Generic and recursive: any type of object, operations written recursively |
+
 ## The everyday idea
 
 Picture friends sitting round a table playing a board game. When your turn ends, you pass the dice to your left. After the last person, the dice simply carry on to the first person again, because a circle has no last seat. A newcomer squeezes in between two players; someone who is out leaves their seat, and the person before them passes straight to the person after. Nobody ever has to say "we have reached the end, go back to the start".
@@ -32,29 +43,32 @@ In a straight list, the turn falls off the end after the last player: the next p
 | **do-while loop** | A loop that runs its body first and checks afterwards; the natural way to go once round a circular list and stop back at the first node. |
 | **counting out** | A game where every k-th player round the circle leaves; also known as the Josephus problem. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:
+Run the demo and it follows the example from start to finish, printing the real numbers that the tests check:
 
 ```bash
 ./gradlew run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. Players in a straight line | Four players in a straight list: after Dan the next pointer is null, and a special case sends the turn back to Ann. |
-| 2. Join the ends: last.next is the first node | Built with insertAtEnd: 0 steps, 12 pointer changes; the list keeps only last, Dan, and last.next is Ann. |
-| 3. Turns, insertion and deletion | 6 turns in 6 steps; insertAtBeginning and insertAtEnd in 0 steps; insertAtPosition(3) in 2 steps; deleteAtBeginning 1 pointer; deleteAtEnd 4 steps; deleteByKey 4 comparisons. |
-| 4. Waiting for null | A while (current != null) loop walks 1,000 steps and never stops by itself; a do-while stops back at the first node; one node points to itself, and deleting it sets last to null. |
-| 5. Counting out, and the bill | Five players, every third out: Cat, Ann, Eve, Ben; winner Dan, in 8 steps and 4 pointer changes. |
+| After the last player | A straight list ends, but the game goes on |
+| Joining the two ends | The last one points at the first |
+| Taking turns | Each turn moves one pointer |
+| Eve joins | One more chair at the end of the round |
+| Fay joins, and Ann leaves | Eve points past Ann |
+| Every third one is out | The winner is Dan |
+| What is quick | O(1) for a turn |
+| What is slow | O(n) to search |
 
-Each act is drawn step by step in [the explained walkthrough](docs/circular-linked-list-v1-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/circular-linked-list-v1-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column counts the steps on the worked example, so every formula can be checked against a real number.
 
-| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |
 | --- | --- | --- | --- | --- |
 | Display / count | do-while from last.next until back at last.next | O(n) / O(n) / O(n) | O(1) | 4 steps for 4 players |
 | Next turn | current = current.next, always, with no special case | O(1) / O(1) / O(1) | O(1) | 6 turns in 6 steps |
@@ -209,7 +223,8 @@ How a circular linked list compares with its neighbours (n nodes):
 ```
 src/main/java/com/jk/explore/circularlinkedlist/
 ├── CircularLinkedList.java      A circular singly linked list: the last node's next pointer points back to the first node, so the list has no end and no {@code null}
-├── CircularLinkedListDemo.java  Tells the story of the circular linked list in five acts, printing the real step counts
+├── CircularLinkedListDemo.java  Follows a board game from the first turn to the last player left, round and round the table
+├── Costs.java                   Sums up costs the demo has measured, and prints numbers the same way on every machine
 ├── Lines.java                   The demo's printed lines, kept in one {@code StringBuilder} so the tests can check them
 ├── Node.java                    A node of a circular linked list: the data it holds and a pointer to the next node
 └── StepCounter.java             Counts what a circular-linked-list operation costs: traversal steps (following one next pointer), comparisons (checking one node's data against a key), and pointer changes (setting one last or next pointer)
@@ -221,7 +236,7 @@ src/main/java/com/jk/explore/circularlinkedlist/
 ./gradlew test
 ```
 
-19 tests in `CircularLinkedListTest`, `DemoRunsTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
+20 tests in `CircularLinkedListTest`, `DemoRunsTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
 
 ## Common mistakes
 
@@ -274,7 +289,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Circular Linked List, explained](docs/circular-linked-list-v1-explained.md) | every act, picture by picture |
+| [Circular Linked List, explained](docs/circular-linked-list-v1-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |
@@ -311,4 +326,4 @@ Walk round to the node before last, then two pointer changes.
 
 ## Where this sits
 
-Part of the [data structures course](../../index.md), in *specialised*.
+Part of the [data structures course](../../index.md), in *linked-lists*.

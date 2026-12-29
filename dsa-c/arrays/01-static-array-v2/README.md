@@ -35,27 +35,33 @@ Many textbook algorithms are defined recursively: "the sum is the first element 
 | **stack overflow** | Too many frames for the call stack. C cannot catch it: the operating system stops the program with a signal, usually `SIGSEGV`. |
 | **tail recursion** | The recursive call is the last thing the function does. An optimising C compiler may then reuse the frame (tail-call elimination); at `-O0`, as these projects are compiled, it does not. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts; `make test` checks that it still prints exactly `tests/expected-output.txt`:
+Run the demo and it follows the example from start to finish; `make test` checks that it still prints exactly `tests/expected-output.txt`:
 
 ```bash
 make run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. Thinking recursively | sum(0) = 21 + sum(1), and so on down to the base case sum(7) = 0: the answer is 154, with 7 calls waiting at once. |
-| 2. The call stack | Traversal goes 7 calls deep, one frame per element; find_max finds index 3 (25 C) at depth 6, comparing on the way back up. |
-| 3. Searching recursively | Recursive linear search finds 24 at index 4 with 5 comparisons at depth 5; recursive binary search on the sorted week finds it with 3 comparisons at depth 3. |
-| 4. Insertion, deletion and reversal, recursively | insert_at(2, 18) shifts 5 elements at depth 5; delete_at(0) shifts 7 at depth 7; reverse swaps 3 pairs at depth 3. |
-| 5. The limit of recursion | On 1,000,000 elements, recursive binary search goes only 20 calls deep; recursive linear search overflows the stack, and the child process running it is stopped. |
+| A week in one array | Seven readings, ten places |
+| The total, one day at a time | Seven days, seven calls that wait |
+| The hottest day | Six comparisons for seven days |
+| One after another | Linear search: five comparisons |
+| Half of it at a time | Binary search: two comparisons |
+| Making room | Five readings move to the right |
+| Closing a gap | Seven readings move to the left |
+| No room left | The capacity never changes |
+| A million readings | Halving keeps the stack of calls small |
+| Reading and searching | O(n) against O(log n) |
+| Adding, taking out, and space | O(1) at the end, O(n) at the front |
 
-Each act is drawn step by step in [the explained walkthrough](docs/static-array-v2-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/static-array-v2-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what that costs in the worked example, as the demo prints it.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what that costs in the worked example.
 
 | Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | In the example |
 | --- | --- | --- | --- | --- | --- |
@@ -285,7 +291,11 @@ The recursive array against the same array written with loops (the `static-array
 
 ```
 src/
-├── demo.c          Tells the story of the recursive static array in five acts
+├── child.c         Runs work that may overflow the call stack, in a child process
+├── child.h         Runs work that may overflow the call stack, without losing the demo
+├── costs.c         Sums up costs the demo has measured
+├── costs.h         Sums up costs the demo has measured
+├── demo.c          Follows a weather station's week of temperatures: read, searched, corrected, and grown out of
 ├── static_array.c  The static array's operations, written recursively, each with a base case
 └── static_array.h  A static (fixed-capacity) array of integers whose operations are written recursively
 tests/
@@ -354,7 +364,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Static Array (Recursive), explained](docs/static-array-v2-explained.md) | every act, picture by picture |
+| [Static Array (Recursive), explained](docs/static-array-v2-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |

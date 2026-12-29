@@ -62,23 +62,23 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Picture a queue of seven helpers, each standing by one box. You hand the first helper a card, and a rule for comparing a box with the card. If the box does not match, the helper passes the card and the rule to the next helper, and waits. The boxes could hold anything. The rule is what knows how to compare them. When someone finds a match, or the queue runs out, the answer travels back to you.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. The element size is how many bytes one element takes. A comparison function returns negative, zero, or positive. The base case answers without calling again. The recursive case handles one element and calls itself on the rest. And the recursion depth, the number of frames at once, is the extra memory used.</p>
-<h2 id="4-act-one-recursion-for-any-element-type">4. Act One — Recursion, for any element type</h2>
+<h2 id="4-recursion-for-any-element-type">4. Recursion, for any element type</h2>
 <p>First, recursion for any element type. The recursive search asks one question. Is this element equal to the key? If not, search the rest, and wait. Monday, no. Tuesday, no. Wednesday, no. Thursday, yes. A base case. Four calls, four frames on the stack.</p>
 <h2 id="5-recursion-for-any-element-type">5. Recursion, for any element type</h2>
 <p>Here is the call stack at the match. Three calls that did not match, waiting. And the fourth, which found Thursday.</p>
-<h2 id="6-act-two-the-same-recursion-three-types">6. Act Two — The same recursion, three types</h2>
+<h2 id="6-the-same-recursion-three-types">6. The same recursion, three types</h2>
 <p>The same recursion works for every type. Traversal of the temperatures, the day names, and the readings. Each goes seven calls deep. The depth depends on how many elements there are, not on what they are.</p>
 <h2 id="7-the-same-recursion-three-types">7. The same recursion, three types</h2>
 <p>Here are two of the arrays. Numbers and names. Seven calls deep, in both.</p>
-<h2 id="8-act-three-comparison-functions-recursively">8. Act Three — Comparison functions, recursively</h2>
+<h2 id="8-comparison-functions-recursively">8. Comparison functions, recursively</h2>
 <p>Now comparison functions, recursively. Binary search on the sorted day names. Sunday, then Tuesday, then Thursday. Three calls deep. Find max goes down to the last element, and compares on the way back up. With the temperature comparison, Thursday wins. With the name comparison, Wednesday.</p>
 <h2 id="9-comparison-functions-recursively">9. Comparison functions, recursively</h2>
 <p>Here are the three calls. Each looks at the middle of its range, and calls itself on one half.</p>
-<h2 id="10-act-four-insertion-deletion-and-reversal-recursively">10. Act Four — Insertion, deletion and reversal, recursively</h2>
+<h2 id="10-insertion-deletion-and-reversal-recursively">10. Insertion, deletion and reversal, recursively</h2>
 <p>Insertion and deletion, recursively. Inserting at index two shifts five readings, five calls deep. Deleting index zero shifts seven, seven calls deep. And reverse swaps the ends, then reverses the middle: three swaps, three calls deep.</p>
 <h2 id="11-insertion-deletion-and-reversal-recursively">11. Insertion, deletion and reversal, recursively</h2>
 <p>Here is the reversed array. Three calls swapped three pairs. The middle reading stayed where it was.</p>
-<h2 id="12-act-five-the-limit-of-recursion">12. Act Five — The limit of recursion</h2>
+<h2 id="12-the-limit-of-recursion">12. The limit of recursion</h2>
 <p>And the limit. Binary search on a million integers is only twenty calls deep. Linear search needs one frame per element, and the call stack runs out. The operating system stops the program. So the demo ran it in a separate child process. Generics change what is stored. Recursion changes how much stack is used.</p>
 <h2 id="13-the-limit-of-recursion">13. The limit of recursion</h2>
 <p>Here are the two depths. Twenty frames for binary search. A million frames for linear search, far beyond what the stack can hold.</p>

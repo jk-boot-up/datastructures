@@ -1,0 +1,43 @@
+Been there already?
+  a crawler reads a web page, finds links to others there, reads those, and so on
+  it must not read a page twice, so for each link it asks: have I been there already?
+  a list of a billion addresses with 50 letters each would take 50 gigabytes
+
+A row of bits
+  so take only a row of bits, all of them off:  00000000 00000000 00000000
+  cats.org gets three places, 2, 22 and 6:  00100010 00000000 00000010
+  cake.org gets three places, 11, 3 and 13:  00110010 00010100 00000010
+  book.org gets three places, 4, 3 and 0:  10111010 00010100 00000010
+  the places come from the hash of the address, so they are always the same for the same address
+
+The answer is no
+  dogs.org has the places 1, 15 and 16, and the first one is off
+  so the crawler has been there: certainly not
+
+The answer is yes, probably
+  cake.org: all three are on, so the crawler has been there: probably
+  food.org has the places 22, 6 and 0, and they are on: probably
+  but it has never been there! cats.org and book.org have turned these bits on
+  so now and then a page is left out by mistake, but no page is ever read twice
+
+Nothing can be taken out
+  to forget book.org, its bits would have to go off, but cake.org needs one of them too
+
+How many bits
+  remember 1,000 addresses, and then ask for 10,000 others:
+    5 bits for each address and 3 places: 1026 wrong answers
+    10 bits and 7 places: 80 wrong answers
+    20 bits and 14 places: 0 wrong answers
+  with 10 bits each, a billion addresses take little more than one gigabyte
+
+Any element with a hash
+  a filter for pages: page 1 of cats.org? probably
+  page 2 of cats.org? certainly not
+
+Good days and bad days
+  1,000 addresses it has seen: best 7, average 7.0, worst 7 looks at a bit
+  1,000 new ones: best 1, average 2.0, worst 7 looks at a bit
+  add: always O(k) for k places; might_contain: best O(1), average and worst O(k)
+  it does not matter how many addresses there are, or how long the list would be
+  space: O(m) for m bits, and none for the elements
+  already in C: nothing

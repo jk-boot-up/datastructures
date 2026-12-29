@@ -20,9 +20,8 @@ ROOT = Path(__file__).resolve().parents[3]          # dsa-gradle-java/
 
 
 def load(pdir):
-    """ds.toml, with its story under "story" ([[act]] is the older spelling of [[story]])."""
+    """ds.toml, with its story under "story"."""
     d = tomllib.loads((Path(pdir) / "ds.toml").read_text())
-    d["story"] = d.pop("act", None) or d["story"]
     return d
 
 
@@ -121,12 +120,12 @@ def ops_table(d):
     """Time (best / average / worst) and auxiliary space of every operation in this project."""
     if any("recursive_space" in o for o in d["operation"]):
         rows = ["| Operation | What it does | Time: best / average / worst | Extra space (call stack) "
-                "| Same operation as a loop | Steps counted in the demo |", "| --- | --- | --- | --- | --- | --- |"]
+                "| Same operation as a loop | Steps, counted on the example |", "| --- | --- | --- | --- | --- | --- |"]
         for o in d["operation"]:
             rows.append("| %s | %s | %s | %s | %s | %s |" % (
                 o["name"], o["does"], o.get("time", ""), o["recursive_space"], o.get("space", "O(1)"), o["counted"]))
         return rows
-    rows = ["| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |",
+    rows = ["| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |",
             "| --- | --- | --- | --- | --- |"]
     for o in d["operation"]:
         rows.append("| %s | %s | %s | %s | %s |" % (
@@ -236,7 +235,7 @@ def readme(d, pdir):
     p, r = d["project"], d["readme"]
     slug, title = p["slug"], p["title"]
     n_tests, test_classes = test_count(pdir)
-    acts = d["story"]
+    story = d["story"]
     diag = {x["name"]: x for x in d.get("diagram", [])}
     up = rel_root(pdir)
     out = ["# %s" % title, "",
@@ -257,12 +256,12 @@ def readme(d, pdir):
             "Run the demo and it follows the example from start to finish, printing the real numbers that the tests check:", "",
             "```bash", "./gradlew run", "```", "",
             "| What happens | What it shows |", "| --- | --- |"]
-    out += ["| %s | %s |" % (a["title"], a["summary"]) for a in acts]
+    out += ["| %s | %s |" % (a["title"], a["summary"]) for a in story]
     out += ["", "The whole story is drawn step by step in [the explained walkthrough](docs/%s-explained.md) "
             "and in [the animation](docs/animation.html)." % slug, "",
             "## The operations, and what they cost", "",
             "Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by "
-            "counting steps); the last column is what the demo actually counted, so every formula can be checked "
+            "counting steps); the last column counts the steps on the worked example, so every formula can be checked "
             "against a real number.", ""]
     out += ops_table(d)
     out += ["", "Extra space is the memory an operation needs besides the structure itself. A loop needs a "
@@ -329,7 +328,9 @@ def explained(d, pdir=None):
            "## The everyday idea", "", para(d["readme"]["analogy"]),
            "## The story", ""]
     for i, a in enumerate(d["story"], 1):
-        out += ["### %s" % a["title"], "", para(a["detail"])]
+        out += ["### %s" % a["title"], ""]
+        if a["detail"] not in [f["say"] for f in a.get("frame", [])]:       # not the same words twice
+            out.append(para(a["detail"]))
         for j, f in enumerate(a.get("frame", []), 1):
             out += ["![%s](images/story-%d-%d.png)" % (f.get("caption", ""), i, j), "",
                     "**%s** %s" % (f.get("caption", "").strip(), spoken(f["say"])), ""]
@@ -368,11 +369,11 @@ def prerequisites(d, pdir):
 
 
 def session(d):
-    p, x, acts = d["project"], d["docs"]["session"], d["story"]
-    per = max(4, 38 // max(1, len(acts)))
+    p, x, story = d["project"], d["docs"]["session"], d["story"]
+    per = max(4, 38 // max(1, len(story)))
     rows = ["| 0:00 | The everyday idea and the picture | 10 min |"]
     t = 10
-    for a in acts:
+    for a in story:
         rows.append("| %d:%02d | %s | %d min |" % (t // 60, t % 60, a["title"], per))
         t += per
     rows.append("| %d:%02d | Try it yourself | %d min |" % (t // 60, t % 60, max(10, 60 - t)))
@@ -457,7 +458,7 @@ def _story_scenes(d):
     """The story as one run of slides: per part, its pictures, each with its own narration.
 
     A part with a `speech` opens on a slide of what the demo printed. Nothing is numbered: the
-    video is one connected explanation, so no slide says which act, demo or part it is.
+    video is one connected explanation, so no slide says which part it is.
     """
     out = []
     for i, a in enumerate(d["story"], 1):
@@ -474,7 +475,7 @@ def scenes(d, pdir):
     p = d["project"]
     out = []
     for s in d["scene"]:
-        if s["kind"] in ("story", "acts"):
+        if s["kind"] == "story":
             out += _story_scenes(d)
         elif s["kind"] == "structure":
             out.append(dict(s, svg=structure.svg(s["picture"])))
@@ -532,7 +533,7 @@ def all_docs(pdir):
     (docs / "spec.md").write_text(spec(d, pdir))
     (docs / ("%s-explained.md" % slug)).write_text(explained(d, pdir))
     n_diag = diagram_docs(d, pdir)
-    n_steps = animation(d, pdir)
+    n_steps = 0 if d["animation"].get("made_by") else animation(d, pdir)     # tools/animkit makes its own pages
     n_scenes = scenes(d, pdir)
     video_readme(d, pdir)
     return "README + 7 docs, %d pictures, %d diagrams, %d animation steps, %d scenes" % (

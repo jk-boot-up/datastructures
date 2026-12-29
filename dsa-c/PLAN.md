@@ -22,7 +22,7 @@ the repository: every implementation is written fresh.
 | `src/demo.c` | The demo: a `main` that tells one connected story with `printf`, ending with the best, average and worst case |
 | `tests/` | The tests, on a hand-written harness (`tests/check.h`): the operations and the edge cases (empty, one element, full, duplicates); and `expected-output.txt`, the demo's exact output, which `make test` compares with what the demo prints |
 | `Makefile` | `make run` and `make test`, with `cc -std=c17 -Wall -Wextra -Wpedantic -Werror -O0 -g` |
-| `ds.toml` | Everything that is not C: the story, the acts, the diagrams, the video scenes |
+| `ds.toml` | Everything that is not C: the story, the diagrams, the video scenes |
 | `README.md` + `README.html` | Technologies and versions, how to build and run, the operations and their costs, the key functions quoted from the source, the diagrams, and learning material |
 | `docs/` | The explained walkthrough, problem statement, prerequisites, a one-hour session plan, architecture, type, data-flow and sequence diagrams (PNG, never Mermaid), `animation.html`, `thumbnail.png` and `youtube.md` |
 | `video/` | `scenes.py` (narration and slides) and `videokit.toml`; the rendered video, audio and subtitles are not committed |
@@ -30,7 +30,7 @@ the repository: every implementation is written fresh.
 ### What every story covers
 
 One connected real-world story, never numbered demos or acts, and no version numbers in anything printed or
-spoken. The array projects built before this rule still use five acts until they are rebuilt. The story covers:
+spoken. The story covers:
 
 1. **The problem**: the example without this data structure, and what goes wrong (too slow, too much memory, wrong answer).
 2. **The structure**: how it is laid out in memory, drawn and printed.
@@ -242,7 +242,7 @@ generics. The same structures have siblings as in the Java course.
 ## 7. Library versions
 
 None are planned. C has no standard collections, and pulling in a third-party container
-library would work against the point of the course; each project's act five says what the C
+library would work against the point of the course; the end of each story says what the C
 standard library does offer.
 
 ## 8. How the work proceeds

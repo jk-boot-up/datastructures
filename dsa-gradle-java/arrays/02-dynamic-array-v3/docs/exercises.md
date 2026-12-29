@@ -4,7 +4,7 @@ Try each one before opening its answer. They start easy and get harder.
 
 ## 1. Easy
 
-Write `boolean contains(T key)` using the methods the class already has. What does `contains(new Song("Echoes", 201))` return after the demo's act three, and why?
+Write `boolean contains(T key)` using the methods the class already has. What does `contains(new Song("Echoes", 201))` return in the demo, and why?
 
 ## 2. Medium
 

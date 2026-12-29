@@ -149,3 +149,27 @@ def rows(cells, marks=None, title=None, ways=2, **more):
 
     p = dict(type="tree", tree=node(0), marks={str(k): m for k, m in (marks or {}).items()}, **more)
     return dict(p, title=title) if title else p
+
+
+def family(shape, marks=None, title=None, **more):
+    """Trees with any number of ways down, from "3(4(10) 7) | 5(8)", where "|" begins the next tree."""
+    toks = re.findall(r"[()|]|[^\s()|]+", shape)
+
+    def node():
+        me = [toks.pop(0)]
+        if toks and toks[0] == "(":
+            toks.pop(0)
+            while toks[0] != ")":
+                me.append(node())
+            toks.pop(0)
+        return me
+
+    trees = []
+    while toks:
+        t = node()
+        names = set(re.findall(r"[^\s()|\[\]',]+", str(t)))
+        trees.append(dict(type="tree", tree=t, marks={k: m for k, m in (marks or {}).items() if k in names}, **more))
+        if toks:
+            assert toks.pop(0) == "|", shape
+    p = trees[0] if len(trees) == 1 else side(*trees)
+    return dict(p, title=title) if title else p

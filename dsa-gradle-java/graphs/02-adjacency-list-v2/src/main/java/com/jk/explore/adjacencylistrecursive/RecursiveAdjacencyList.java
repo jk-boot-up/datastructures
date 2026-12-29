@@ -1,0 +1,182 @@
+package com.jk.explore.adjacencylistrecursive;
+
+/**
+ * A graph that keeps, for each vertex, a linked list of the edges that begin there.
+ *
+ * <p>The vertices are numbered from 0 in the order they come in. The edges have a direction: an edge from a to b
+ * says nothing about the way from b to a. Only edges that exist take up space.
+ */
+public final class RecursiveAdjacencyList {
+
+    private String[] vertices;
+    private Edge[] first;                   // the first edge of each vertex
+    private int size;
+    private int edges;
+    private final StepCounter steps = new StepCounter();
+
+    public RecursiveAdjacencyList() {
+        vertices = new String[4];
+        first = new Edge[4];
+    }
+
+    public int size() {
+        return size;
+    }
+
+    public int edges() {
+        return edges;
+    }
+
+    public StepCounter steps() {
+        return steps;
+    }
+
+    /** Adds a vertex without edges. Average O(1), worst O(n) when the arrays have to grow. @return its number */
+    public int addVertex(String vertex) {
+        if (size == vertices.length) {
+            String[] moreVertices = new String[2 * size];
+            Edge[] moreFirst = new Edge[2 * size];
+            for (int i = 0; i < size; i++) {
+                moreVertices[i] = vertices[i];
+                moreFirst[i] = first[i];
+            }
+            vertices = moreVertices;
+            first = moreFirst;
+        }
+        vertices[size] = vertex;
+        return size++;
+    }
+
+    public String vertex(int number) {
+        check(number);
+        return vertices[number];
+    }
+
+    /** The first edge that begins at a vertex, or null; the others follow behind it. */
+    public Edge firstEdge(int vertex) {
+        check(vertex);
+        return first[vertex];
+    }
+
+    /** Adds an edge at the end of a list. O(d) for d edges that begin there. @return false if it was there already */
+    public boolean addEdge(int from, int to) {
+        check(from);
+        check(to);
+        Edge last = null;
+        for (Edge e = first[from]; e != null; e = e.next) {
+            if (look(e).to == to) {
+                return false;
+            }
+            last = e;
+        }
+        if (last == null) {
+            first[from] = new Edge(to);
+        } else {
+            last.next = new Edge(to);
+        }
+        edges++;
+        return true;
+    }
+
+    /** Best O(1), average and worst O(d) for d edges that begin there. */
+    public boolean hasEdge(int from, int to) {
+        check(from);
+        check(to);
+        for (Edge e = first[from]; e != null; e = e.next) {
+            if (look(e).to == to) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** O(d) for d edges that begin there. @return false if there was no such edge */
+    public boolean removeEdge(int from, int to) {
+        check(from);
+        check(to);
+        Edge before = null;
+        for (Edge e = first[from]; e != null; e = e.next) {
+            if (look(e).to == to) {
+                if (before == null) {
+                    first[from] = e.next;
+                } else {
+                    before.next = e.next;
+                }
+                edges--;
+                return true;
+            }
+            before = e;
+        }
+        return false;
+    }
+
+    /**
+     * All vertices that can be reached from one, in the order of a depth-first search: always on to a new vertex, and
+     * back only when there is none. Each vertex and each edge is met once, so O(n + e) for n vertices and e edges.
+     */
+    public int[] reachableFrom(int start) {
+        check(start);
+        boolean[] seen = new boolean[size];
+        int[] order = new int[size];
+        return firstOf(order, visit(start, seen, order, 0));
+    }
+
+    /** Visits a vertex and then each new one that an edge leads to. @return how many have been visited by now */
+    private int visit(int vertex, boolean[] seen, int[] order, int visited) {
+        steps.enter();
+        seen[vertex] = true;
+        order[visited++] = vertex;
+        for (Edge e = first[vertex]; e != null; e = e.next) {
+            if (!seen[look(e).to]) {
+                visited = visit(e.to, seen, order, visited);
+            }
+        }
+        steps.exit();
+        return visited;
+    }
+
+    /**
+     * The fewest edges from a vertex to each other one, or -1 where no way leads: a breadth-first search, which looks
+     * at all vertices one edge away, then two, then three. The queue is an array, since each vertex enters it only once.
+     * O(n + e).
+     */
+    public int[] distancesFrom(int start) {
+        check(start);
+        int[] distance = new int[size];
+        for (int i = 0; i < size; i++) {
+            distance[i] = -1;
+        }
+        int[] queue = new int[size];
+        int in = 0;
+        distance[start] = 0;
+        queue[in++] = start;
+        for (int out = 0; out < in; out++) {
+            for (Edge e = first[queue[out]]; e != null; e = e.next) {
+                if (distance[look(e).to] == -1) {
+                    distance[e.to] = distance[queue[out]] + 1;
+                    queue[in++] = e.to;
+                }
+            }
+        }
+        return distance;
+    }
+
+    private Edge look(Edge e) {
+        steps.look();
+        return e;
+    }
+
+    private void check(int number) {
+        if (number < 0 || number >= size) {
+            throw new IndexOutOfBoundsException("vertex " + number + " of " + size);
+        }
+    }
+
+    private static int[] firstOf(int[] numbers, int n) {
+        int[] copy = new int[n];
+        for (int i = 0; i < n; i++) {
+            copy[i] = numbers[i];
+        }
+        return copy;
+    }
+}

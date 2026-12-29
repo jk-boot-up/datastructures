@@ -12,16 +12,22 @@
 | Start | Topic | Time |
 | --- | --- | --- |
 | 0:00 | The everyday idea and the picture | 10 min |
-| 0:10 | Act 1: Seven separate variables | 7 min |
-| 0:17 | Act 2: One array: int arr[10], n = 7 | 7 min |
-| 0:24 | Act 3: Access, update, search | 7 min |
-| 0:31 | Act 4: Insertion, deletion, overflow | 7 min |
-| 0:38 | Act 5: The bill | 7 min |
-| 0:45 | Try it yourself | 15 min |
+| 0:10 | Seven separate variables | 4 min |
+| 0:14 | One block of memory | 4 min |
+| 0:18 | Straight to Thursday | 4 min |
+| 0:22 | The hottest day | 4 min |
+| 0:26 | One after another | 4 min |
+| 0:30 | Half of it at a time | 4 min |
+| 0:34 | Making room | 4 min |
+| 0:38 | Closing a gap | 4 min |
+| 0:42 | No room left | 4 min |
+| 0:46 | Reading and searching | 4 min |
+| 0:50 | Adding, taking out, and space | 4 min |
+| 0:54 | Try it yourself | 10 min |
 
 ## Walkthrough
 
-Start with the lockers analogy and draw ten boxes with indexes. Run the demo; in act two, compute the address of arr[3] on the board. In act three, trace linear search and then binary search on the sorted week, counting comparisons. In act four, perform insert_at(2, 18) on paper, shifting from the end, and ask what goes wrong when shifting from the front. Finish with the complexity table and the comparison table, and point to the static-array-v2 project for the same operations written recursively.
+Start with the lockers analogy and draw ten boxes with indexes. Run the demo and compute the address of arr[3] on the board. Then trace linear search and then binary search on the sorted week, counting comparisons. After that, perform insert_at(2, 18) on paper, shifting from the end, and ask what goes wrong when shifting from the front. Finish with the complexity table and the comparison table, and point to the static-array-v2 project for the same operations written recursively.
 
 ## Exercises
 

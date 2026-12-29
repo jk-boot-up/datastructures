@@ -1,0 +1,38 @@
+A word is missing in a novel
+  in one long row of letters, a new word on the first page pushes all letters of the novel on
+  in a novel of 100,000 letters, that is 100,000 moves for one word
+
+A text in pieces
+  The fox ran home at night.
+  the fox is old, so cut the text at place 4, and put the new word between the two pieces:
+  The |old |fox ran home at night.
+  no letter has moved; a tree joins the 3 pieces, and each joint knows how many letters are below it
+
+Finding a letter
+  what is at place 8? below the top there are 8 letters on the left, places 0 to 7
+  so go to the right, and there it is the first one: f, after 1 step
+  and place 5 is on the left, then on the right: l, after 2 steps
+
+Deleting a word
+  the word home goes, from place 16 up to 21
+  The |old |fox ran |at night.
+  its piece is cut in two, and the word is just left out
+  each piece is a window on a text that was typed once, and that is still there as it was:
+  The fox ran home at night.
+
+Never leaning to one side
+  eight more words, each put in at the end
+  The old fox ran at night. He slept until the sun came up again.
+  when one side of a joint has more than about two thirds of the pieces, they are hung anew, in halves
+  12 pieces, and at most 6 steps to each of them
+
+Good days and bad days
+  a novel of 100,000 letters in one piece: a letter is found after 0 steps
+  1,000 times, a few words are put in, somewhere: now there are 111000 letters in 1996 pieces
+  letters all over the novel are found after: best 9, average 11.4, worst 15 steps
+  call stack: one call for each step and one for the piece, 16 deep at most, so it cannot overflow
+  at: best O(1), average and worst O(log p) for p pieces, and in a plain text it is always O(1)
+  insert: O(log p) on average, however long the text is, and O(p) when all pieces are hung anew
+  erase: the same for each piece that is touched
+  space: O(n + p), the letters that were typed, and two nodes for each piece
+  already in C++: nothing

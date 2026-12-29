@@ -62,23 +62,23 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of a line of finders, each holding a card. The cards could be places, numbers, or photographs. You ask the first finder whether their card matches yours. If not, they ask the next finder, and wait. Each finder only needs to know how to compare two cards. That is a generic, recursive list.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. A node of T holds data of type T, and the rest of the list. Equals compares contents. The base case is the empty list, or the match. A changing method returns the new first node. And the depth is one frame per node visited.</p>
-<h2 id="4-act-one-recursion-over-node-t-with-equals">4. Act One — Recursion over Node&lt;T&gt;, with equals</h2>
+<h2 id="4-recursion-over-node-t-with-equals">4. Recursion over Node&lt;T&gt;, with equals</h2>
 <p>First, a recursive search on any type. The key is a new clue: the red gate, sixty metres. The oak tree: not equal, search the rest. The old well: not equal, search the rest. The red gate: equal. Equals compared the place and the distance. Three calls deep.</p>
 <h2 id="5-recursion-over-node-t-with-equals">5. Recursion over Node&lt;T&gt;, with equals</h2>
 <p>Here is the call stack. Two calls that did not match, waiting. And the third, which found the red gate.</p>
-<h2 id="6-act-two-the-same-recursion-any-type">6. Act Two — The same recursion, any type</h2>
+<h2 id="6-the-same-recursion-any-type">6. The same recursion, any type</h2>
 <p>The same recursion, for any type. Counting six distances goes six calls deep. So does counting six place names. And display reverse prints the distances from last to first, because each call prints after the rest.</p>
 <h2 id="7-the-same-recursion-any-type">7. The same recursion, any type</h2>
 <p>Here are the distances. The last node's call prints first, twenty, and the head's call prints last, forty.</p>
-<h2 id="8-act-three-insertion-recursively">8. Act Three — Insertion, recursively</h2>
+<h2 id="8-insertion-recursively">8. Insertion, recursively</h2>
 <p>Insertion, recursively. Insert at end goes six calls deep, to the empty list after the chest. That empty list is replaced by the new node, the island. Insert at position one goes one call deep, and changes two pointers.</p>
 <h2 id="9-insertion-recursively">9. Insertion, recursively</h2>
 <p>Here is the end of the list. The chest's next was null. The base case returned the island, and the chest stored it.</p>
-<h2 id="10-act-four-deletion-and-reversal-recursively">10. Act Four — Deletion and reversal, recursively</h2>
+<h2 id="10-deletion-and-reversal-recursively">10. Deletion and reversal, recursively</h2>
 <p>Deletion and reversal. Delete by key compares with equals, four calls deep. The matching call returns the node after it, and the red gate is skipped. Delete at end goes six deep. And reverse, on the place names, goes five deep.</p>
 <h2 id="11-deletion-and-reversal-recursively">11. Deletion and reversal, recursively</h2>
 <p>Here is the deletion. The old well now points to the bridge, and the red gate is gone.</p>
-<h2 id="12-act-five-the-limit-of-recursion">12. Act Five — The limit of recursion</h2>
+<h2 id="12-the-limit-of-recursion">12. The limit of recursion</h2>
 <p>And the limit. A million nodes. Counting them recursively needs a million frames. The stack overflows. Generics change what a node refers to. Recursion changes how much stack a walk needs.</p>
 <h2 id="13-the-limit-of-recursion">13. The limit of recursion</h2>
 <p>One count call per node. Far too many.</p>

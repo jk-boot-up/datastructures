@@ -62,23 +62,23 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of a list of warehouse addresses, being copied onto a longer sheet by a line of helpers. The first helper copies line zero, then asks the next helper to copy the rest, and waits. Each helper copies one address, and waits. The furniture never moves, only the addresses. When no lines are left, everyone can go home. A million lines would need a million helpers in the corridor.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. T is the element type. Each place holds a reference, and a resize copies the reference, not the object. Equals compares contents. The base case is when nothing is left. And the recursion depth is the number of frames at once.</p>
-<h2 id="4-act-one-a-recursive-copy-of-references">4. Act One — A recursive copy of references</h2>
+<h2 id="4-a-recursive-copy-of-references">4. A recursive copy of references</h2>
 <p>First, a recursive copy of references. The playlist is full with four songs. To append a fifth, it resizes. Copy zero copies the reference to Blue Sky, and calls copy one. And so on, until copy four finds nothing left, the base case. Four frames deep. The songs themselves never move.</p>
 <h2 id="5-a-recursive-copy-of-references">5. A recursive copy of references</h2>
 <p>Here is the call stack. Four copy calls, each holding one reference. On top, the base case.</p>
-<h2 id="6-act-two-growing-and-any-type">6. Act Two — Growing, and any type</h2>
+<h2 id="6-growing-and-any-type">6. Growing, and any type</h2>
 <p>Growing. Nine songs take two resizes, and twelve references copied. The deepest copy is eight frames. And the same class holds play counts, as integers. Traversing five of them goes five calls deep.</p>
 <h2 id="7-growing-and-any-type">7. Growing, and any type</h2>
 <p>Here is the playlist, nine songs in sixteen places.</p>
-<h2 id="8-act-three-the-middle-and-equals-recursively">8. Act Three — The middle, and equals, recursively</h2>
+<h2 id="8-the-middle-and-equals-recursively">8. The middle, and equals, recursively</h2>
 <p>Now the middle. Inserting an intro shifts nine songs, nine calls deep. Deleting at index five shifts four, four calls deep. Then a recursive search for a new song called Echoes. Each call asks equals. The seventh call matches, at index six, seven frames deep.</p>
 <h2 id="9-the-middle-and-equals-recursively">9. The middle, and equals, recursively</h2>
 <p>Here is the search. Six calls, six songs that are not equal. The seventh call finds Echoes.</p>
-<h2 id="10-act-four-shrinking-recursively">10. Act Four — Shrinking, recursively</h2>
+<h2 id="10-shrinking-recursively">10. Shrinking, recursively</h2>
 <p>Shrinking uses the same recursion. Deleting the last song sets its place to null. Then shrink to fit copies eight references, eight calls deep, into exactly eight places.</p>
 <h2 id="11-shrinking-recursively">11. Shrinking, recursively</h2>
 <p>Here is the result. Eight songs, eight places, no spare room.</p>
-<h2 id="12-act-five-the-limit-of-recursion">12. Act Five — The limit of recursion</h2>
+<h2 id="12-the-limit-of-recursion">12. The limit of recursion</h2>
 <p>And the limit. A million appends. Long before the end, a resize must copy more references than the call stack can hold frames for. A stack overflow error, from inside an ordinary append. Generics change what is stored. Recursion changes how much stack is used.</p>
 <h2 id="13-the-limit-of-recursion">13. The limit of recursion</h2>
 <p>One frame per reference. For a large resize, far too many.</p>

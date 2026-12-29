@@ -12,16 +12,22 @@
 | Start | Topic | Time |
 | --- | --- | --- |
 | 0:00 | The everyday idea and the picture | 10 min |
-| 0:10 | Act 1: Recursion, for any element type | 7 min |
-| 0:17 | Act 2: The same recursion, three types | 7 min |
-| 0:24 | Act 3: Comparison functions, recursively | 7 min |
-| 0:31 | Act 4: Insertion, deletion and reversal, recursively | 7 min |
-| 0:38 | Act 5: The limit of recursion | 7 min |
-| 0:45 | Try it yourself | 15 min |
+| 0:10 | Two arrays that must agree | 4 min |
+| 0:14 | One array of whole readings | 4 min |
+| 0:18 | The hottest day | 4 min |
+| 0:22 | One after another | 4 min |
+| 0:26 | Half of it at a time | 4 min |
+| 0:30 | Making room | 4 min |
+| 0:34 | Closing a gap | 4 min |
+| 0:38 | No room left | 4 min |
+| 0:42 | A million readings | 4 min |
+| 0:46 | Reading and searching | 4 min |
+| 0:50 | Adding, taking out, and space | 4 min |
+| 0:54 | Try it yourself | 10 min |
 
 ## Walkthrough
 
-Start with the queue-of-helpers analogy. Trace the recursive search for "Thu" on the board. Run the demo; in act two, point out that the depth is 7 for every type. In act three, pass the two comparison functions to find_max. In act five, show the child process stopped by SIGSEGV. Finish with the four-column table.
+Start with the queue-of-helpers analogy. Trace the recursive search for "Thu" on the board. Run the demo and point out that the depth is 7 for every type. Then pass the two comparison functions to find_max. After that, show the child process stopped by SIGSEGV. Finish with the four-column table.
 
 ## Exercises
 

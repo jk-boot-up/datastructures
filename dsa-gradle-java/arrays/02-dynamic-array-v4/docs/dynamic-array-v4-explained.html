@@ -63,46 +63,71 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p><em>A recursive resize copies references: copy(0) ... copy(3), then the base case copy(4)</em></p>
 <h2 id="the-everyday-idea">The everyday idea</h2>
 <p>Picture a warehouse list of addresses being copied onto a sheet twice as long by a line of helpers. The first helper copies line 0 and asks the next helper to copy the rest, then waits. Each helper copies one address and waits for the others. The furniture never moves; only addresses are copied. When a helper finds no lines left, everyone can go home. A list of a million lines would need a million helpers waiting in the corridor at once.</p>
-<h2 id="the-5-acts">The 5 acts</h2>
-<h3 id="act-1-a-recursive-copy-of-references">Act 1: A recursive copy of references</h3>
-<p>With four songs the playlist is full. Appending "Paper Moon" resizes it to eight places, and the copy is recursive: <code>copy(0)</code> copies the reference to Blue Sky and calls <code>copy(1)</code>, and so on, until <code>copy(4)</code> finds nothing left. Four frames at the deepest point. Because references are copied, the Song objects are untouched: index 0 of the new array holds the very same Blue Sky object.</p>
-<p><img alt="Four copy calls waiting, each having copied one reference" src="images/act-1-1.png"></p>
-<p><strong>Four copy calls waiting, each having copied one reference</strong> Here is the call stack. Four copy calls, each holding one reference. On top, the base case.</p>
+<h2 id="the-story">The story</h2>
+<h3 id="how-long-should-it-be">How long should it be?</h3>
+<p><img alt="Too short, or far too long" src="images/story-1-1.png"></p>
+<p><strong>Too short, or far too long</strong> A music player keeps a playlist in an array. But an array has a fixed length, and nobody knows how many songs will be added. With four places, the fifth song has nowhere to go. With ten thousand places, nearly all of them stay empty. We want an array that grows when it has to.</p>
 <p>What the demo printed:</p>
-<pre><code>GenericRecursiveDynamicArray&lt;Song&gt;: capacity 4, size 4, full
-copy(0): newArr[0] = reference to Blue Sky, then copy(1)
-  ... Rain Dance, Night Drive, Sunrise
-    copy(4): no references left   &lt;- base case
-append(Paper Moon (2:56)): 4 references copied at depth 4; index 0 is still the same Song: true</code></pre>
-<h3 id="act-2-growing-and-any-type">Act 2: Growing, and any type</h3>
-<p>Four more songs fill the array; the ninth resizes it again to 16, copying 8 references 8 frames deep. Twelve references copied since the first resize: the same count as every dynamic array here. The same class also holds play counts as <code>Integer</code>: traversing five of them goes five calls deep.</p>
-<p><img alt="Nine songs in sixteen places, after two recursive resizes" src="images/act-2-1.png"></p>
-<p><strong>Nine songs in sixteen places, after two recursive resizes</strong> Here is the playlist, nine songs in sixteen places.</p>
+<pre><code>a plain array of 4 songs is full after 4, and the fifth has nowhere to go
+room for 10,000 songs would nearly always be empty</code></pre>
+<h3 id="size-and-capacity">Size and capacity</h3>
+<p><img alt="Four songs, and the array is full" src="images/story-2-1.png"></p>
+<p><strong>Four songs, and the array is full</strong> A dynamic array has a plain array inside, and remembers two numbers. The size is how many songs there are. The capacity is how many would fit. The new playlist has a capacity of four. The first four each song with its length go straight into the next free place, one step for each.</p>
 <p>What the demo printed:</p>
-<pre><code>9 songs: 2 resizes, capacity 16, 12 references copied since the first resize, deepest copy 8
-GenericRecursiveDynamicArray&lt;Integer&gt;: [10, 20, 30, 40, 50], depth 5</code></pre>
-<h3 id="act-3-the-middle-and-equals-recursively">Act 3: The middle, and equals, recursively</h3>
-<p>Inserting an intro at the front calls <code>shiftRight</code> nine times, nine frames deep; deleting "Paper Moon" at index 5 calls <code>shiftLeft</code> four times. Then a recursive linear search looks for a separately made <code>Song(&quot;Echoes&quot;, 201)</code>: each call asks <code>equals</code> and, if not equal, calls itself on the rest. The seventh call, at index 6, matches: 7 <code>equals</code> calls, 7 frames.</p>
-<p><img alt="Recursive search: calls 1 to 6 say not equal, call 7 finds Echoes" src="images/act-3-1.png"></p>
-<p><strong>Recursive search: calls 1 to 6 say not equal, call 7 finds Echoes</strong> Here is the search. Six calls, six songs that are not equal. The seventh call finds Echoes.</p>
+<pre><code>a new playlist: size 0, capacity 4
+four songs: [Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Harbour (3:19)]
+size 4, capacity 4: full</code></pre>
+<h3 id="twice-the-room">Twice the room</h3>
+<p><img alt="Four songs copied, one written" src="images/story-3-1.png"></p>
+<p><strong>Four songs copied, one written</strong> Now comes the fifth song, and there is no room. So a new array is made, twice as long, with eight places. The four songs are copied over one by one, the fifth is written behind them, and the old array is given back. That was five steps instead of one.</p>
 <p>What the demo printed:</p>
-<pre><code>insertAt(0, Intro (0:42)): 9 shifts, depth 9
-deleteAt(5) removed Paper Moon (2:56): 4 shifts, depth 4
-linearSearch(new Song(&quot;Echoes&quot;, 201)) = index 6: 7 equals calls, depth 7</code></pre>
-<h3 id="act-4-shrinking-recursively">Act 4: Shrinking, recursively</h3>
-<p><code>deleteAtEnd</code> removes "Last Train" and sets its place to <code>null</code>, so no reference to it remains. <code>shrinkToFit</code> then resizes to exactly 8 places with the same recursive copy: 8 references, 8 frames.</p>
-<p><img alt="After shrinkToFit: eight songs in exactly eight places" src="images/act-4-1.png"></p>
-<p><strong>After shrinkToFit: eight songs in exactly eight places</strong> Here is the result. Eight songs, eight places, no spare room.</p>
+<pre><code>append(Lanterns): a new array of 8, 4 songs copied, 1 written; the copying is one call per song</code></pre>
+<h3 id="why-twice-as-long">Why twice as long?</h3>
+<p><img alt="Room for two more" src="images/story-4-1.png"></p>
+<p><strong>Room for two more</strong> The next song is easy again: there is room, and nothing is copied. Why twice as long, and not just one place longer? With one more place, every single song would mean copying the whole list again. By doubling, each copy buys as many free places as there were songs. The longer the list, the rarer the copying.</p>
 <p>What the demo printed:</p>
-<pre><code>deleteAtEnd() removed Last Train (3:52) and set its place to null
-shrinkToFit(): capacity 8, 8 references copied at depth 8</code></pre>
-<h3 id="act-5-the-limit-of-recursion">Act 5: The limit of recursion</h3>
-<p>Appending a million Integers works until a resize must copy more references than the call stack has frames for. Then the recursive copy throws <code>StackOverflowError</code> from inside an <code>append</code>. Generics changed what is stored; recursion changed how much stack a resize needs. The loop version, <code>dynamic-array-v3</code>, and Java's <code>ArrayList</code> finish.</p>
-<p><img alt="One frame per reference copied: a large resize runs out of call stack" src="images/act-5-1.png"></p>
-<p><strong>One frame per reference copied: a large resize runs out of call stack</strong> One frame per reference. For a large resize, far too many.</p>
+<pre><code>append(Fireflies): 0 copied, 1 written, because there is room again</code></pre>
+<h3 id="moving-a-song-to-the-front">Moving a song to the front</h3>
+<p><img alt="Five songs move to make room" src="images/story-5-1.png"></p>
+<p><strong>Five songs move to make room</strong> Everything else works as in any array. To find Harbour, we look at one song after another, four in all. To move it to the front, it is taken out, and two songs close the gap. Then five songs make room at the front. Reading a song by its number is still one single step.</p>
 <p>What the demo printed:</p>
-<pre><code>1,000,000 appends: StackOverflowError inside a resize, long before the end
-generics change what is stored; recursion changes how much stack a resize needs</code></pre>
+<pre><code>linearSearch(Harbour) = 3: 4 comparisons, depth 4
+deleteAt(3) = Harbour (3:19): 2 shifts left
+insertAt(0): 5 shifts right
+[Harbour (3:19), Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Lanterns (3:21), Fireflies (3:08)]</code></pre>
+<h3 id="giving-room-back">Giving room back</h3>
+<p><img alt="A quarter full: half as long" src="images/story-6-1.png"></p>
+<p><strong>A quarter full: half as long</strong> When songs are taken off, the array should not stay long for ever. When only a quarter of it is used, it is made half as long. Why not already at one half? Because then one song more and one song less could mean copying every time. And from an empty playlist, nothing can be taken: the program says so.</p>
+<p>What the demo printed:</p>
+<pre><code>down to 2 songs in 8 places: only a quarter full, so the array halves to 4
+deleteAtEnd() on an empty playlist: underflow: the array is empty</code></pre>
+<h3 id="songs-numbers-anything">Songs, numbers, anything</h3>
+<p><img alt="Written once, used for any type" src="images/story-7-1.png"></p>
+<p><strong>Written once, used for any type</strong> The array does not care what it holds. Here it keeps whole songs, and in the next moment plain numbers, the lengths in seconds. The growing and the copying are the same. In Java, the type is written in angle brackets, and the compiler refuses to put anything else in.</p>
+<p>What the demo printed:</p>
+<pre><code>GenericRecursiveDynamicArray&lt;Integer&gt; for lengths in seconds: [180, 215]
+appending a String to it does not compile; inside is an Object[], because Java cannot create new T[n]
+search finds an equal Song, not only the same object, because it calls equals</code></pre>
+<h3 id="one-call-for-each-song">One call for each song</h3>
+<p><img alt="One waiting call for each song" src="images/story-8-1.png"></p>
+<p><strong>One waiting call for each song</strong> Here the copying is written without a loop: copy one song, and then let the function call itself for the rest. For a playlist that is fine. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. A loop needs only one variable, so long lists are copied with loops.</p>
+<p>What the demo printed:</p>
+<pre><code>copying one song per call works for a playlist, but not for a million songs: StackOverflowError
+each waiting call keeps a frame, so copying n songs needs O(n) of call stack; a loop needs none</code></pre>
+<h3 id="adding-a-song">Adding a song</h3>
+<p><img alt="O(1), spread over many songs" src="images/story-9-1.png"></p>
+<p><strong>O(1), spread over many songs</strong> What does it cost to add a song? The demo adds one thousand and twenty five. Nearly always it is one step. At worst it is one thousand and twenty five, when everything is copied. But that is so rare that the average is only three steps. So adding at the end is called O of one, amortised: a single one may be slow, but spread over all of them, each one is cheap.</p>
+<p>What the demo printed:</p>
+<pre><code>append, 1,025 times: best 1, average 3.0, worst 1,025 copies and writes
+the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised</code></pre>
+<h3 id="searching-and-space">Searching, and space</h3>
+<p><img alt="Space O(n), at most about twice the songs" src="images/story-10-1.png"></p>
+<p><strong>Space O(n), at most about twice the songs</strong> Searching looks at one song at best, at half of them on average, and at all of them at worst: O of n. Adding or taking out at the front moves every song, and at the end none. For space, the array may have twice as many places as songs, just after it has grown. The copying function also needs one waiting call for each song. To sum up: a dynamic array is an ordinary array that moves to a longer one before it is too late. Every programming language has one, and it is the list that you will use most.</p>
+<p>What the demo printed:</p>
+<pre><code>search: best 1, average 513.0, worst 1,025 comparisons
+insert or delete at the beginning: every song shifts, O(n); at the end: none
+space: O(n), with 1,025 songs in 2,048 places just after doubling: the most waste there is while growing
+already in Java: java.util.ArrayList</code></pre>
 <h2 id="the-operations-in-code">The operations in code</h2>
 <h3 id="resize-with-a-recursive-copy-of-references">Resize with a recursive copy of references</h3>
 <pre><code>/** Allocates a new array and copies the references into it recursively. O(n) time and stack. */
@@ -172,7 +197,7 @@ private void shiftLeft(int i) {
 }</code></pre>
 <p><code>shiftLeft</code> moves one reference and recurses on <code>i + 1</code>. Afterwards the freed place is set to <code>null</code>, so the deleted object can be garbage-collected.</p>
 <h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
-<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space (call stack)</th><th>Same operation as a loop</th><th>Steps counted in the demo</th></tr></thead><tbody><tr><td>Traverse</td><td>Visit arr[i], then traverse from i + 1</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 5 for 5 play counts</td></tr><tr><td>Access <code>get(i)</code> / update</td><td>One address calculation (not recursive)</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>O(1)</td><td>1 step</td></tr><tr><td>Insert at end <code>append(x)</code></td><td>Write arr[size]; recursive resize first when full</td><td>O(1) / O(1) amortised / O(n) when it resizes</td><td>O(1), or O(n) during a resize</td><td>O(1), plus the new array</td><td>4 references at depth 4; 12 over 9 appends</td></tr><tr><td>Insert <code>insertAt(pos, x)</code></td><td>shiftRight from the last element down to pos</td><td>O(1) at the end / O(n) / O(n) at the front</td><td>O(n - pos)</td><td>O(1)</td><td>9 shifts at depth 9</td></tr><tr><td>Delete <code>deleteAt(pos)</code></td><td>shiftLeft from pos, clear the freed place</td><td>O(1) at the end / O(n) / O(n) at the front</td><td>O(n - pos)</td><td>O(1)</td><td>4 shifts at depth 4</td></tr><tr><td>Delete at end <code>deleteAtEnd()</code></td><td>Clear arr[size-1]; recursive halving when a quarter full</td><td>O(1) / O(1) amortised / O(n) when it shrinks</td><td>O(1), or O(n) during a shrink</td><td>O(1)</td><td>0 shifts</td></tr><tr><td>Linear search</td><td>arr[i].equals(key)? If not, search from i + 1</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>7 equals calls at depth 7</td></tr><tr><td>Shrink to fit</td><td>Recursive copy into exactly size places</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1), plus the new array</td><td>8 references at depth 8</td></tr></tbody></table>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space (call stack)</th><th>Same operation as a loop</th><th>Steps, counted on the example</th></tr></thead><tbody><tr><td>Traverse</td><td>Visit arr[i], then traverse from i + 1</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 5 for 5 play counts</td></tr><tr><td>Access <code>get(i)</code> / update</td><td>One address calculation (not recursive)</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>O(1)</td><td>1 step</td></tr><tr><td>Insert at end <code>append(x)</code></td><td>Write arr[size]; recursive resize first when full</td><td>O(1) / O(1) amortised / O(n) when it resizes</td><td>O(1), or O(n) during a resize</td><td>O(1), plus the new array</td><td>4 references at depth 4; 12 over 9 appends</td></tr><tr><td>Insert <code>insertAt(pos, x)</code></td><td>shiftRight from the last element down to pos</td><td>O(1) at the end / O(n) / O(n) at the front</td><td>O(n - pos)</td><td>O(1)</td><td>9 shifts at depth 9</td></tr><tr><td>Delete <code>deleteAt(pos)</code></td><td>shiftLeft from pos, clear the freed place</td><td>O(1) at the end / O(n) / O(n) at the front</td><td>O(n - pos)</td><td>O(1)</td><td>4 shifts at depth 4</td></tr><tr><td>Delete at end <code>deleteAtEnd()</code></td><td>Clear arr[size-1]; recursive halving when a quarter full</td><td>O(1) / O(1) amortised / O(n) when it shrinks</td><td>O(1), or O(n) during a shrink</td><td>O(1)</td><td>0 shifts</td></tr><tr><td>Linear search</td><td>arr[i].equals(key)? If not, search from i + 1</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>7 equals calls at depth 7</td></tr><tr><td>Shrink to fit</td><td>Recursive copy into exactly size places</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1), plus the new array</td><td>8 references at depth 8</td></tr></tbody></table>
 <h2 id="compared-with-related-structures">Compared with related structures</h2>
 <p>The four dynamic-array projects side by side (n elements):</p>
 <table><thead><tr><th>Property</th><th>Generic, recursive (this)</th><th>Generic, loops</th><th>String, recursive</th><th>String, loops</th></tr></thead><tbody><tr><td>Element types</td><td>any T</td><td>any T</td><td>String</td><td>String</td></tr><tr><td>Append</td><td>O(1) amortised; resize O(n) stack</td><td>O(1) amortised</td><td>O(1) amortised; resize O(n) stack</td><td>O(1) amortised</td></tr><tr><td>Insert / delete at front</td><td>O(n), O(n) stack</td><td>O(n), O(1) extra</td><td>O(n), O(n) stack</td><td>O(n), O(1) extra</td></tr><tr><td>Linear search</td><td>equals, O(n) stack</td><td>equals, O(1) extra</td><td>equals, O(n) stack</td><td>equals, O(1) extra</td></tr><tr><td>A million appends</td><td>StackOverflowError</td><td>fine</td><td>StackOverflowError</td><td>fine</td></tr></tbody></table>

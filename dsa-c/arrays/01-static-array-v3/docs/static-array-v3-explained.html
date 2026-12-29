@@ -63,53 +63,73 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p><em>A GenericArray of Readings: 12 bytes each, element i at data + i x 12</em></p>
 <h2 id="the-everyday-idea">The everyday idea</h2>
 <p>Picture a row of identical lockers where the caretaker is told only one thing: every box stored here is 12 centimetres wide. The caretaker can find locker 3 at once, 3 x 12 centimetres from the start, and can move boxes along, without ever knowing what is inside them. To answer "is this the box of the fountain?" the caretaker needs someone who knows the contents: a helper you hand over, who compares two boxes. Hand over the wrong helper, or a box of the wrong size, and the caretaker cannot tell.</p>
-<h2 id="the-5-acts">The 5 acts</h2>
-<h3 id="act-1-one-array-type-any-element-type">Act 1: One array type, any element type</h3>
-<p>One <code>GenericArray</code> type and one set of functions are used three times: for the temperatures as <code>int</code>s, for the day names as <code>char *</code>, and for <code>Reading</code> structs of our own. Traversal prints all three, each through its own print function. There is a catch that Java's generics do not have: <code>insert_at(&amp;temps, 0, &amp;DAYS[0])</code> would compile without a warning, because every pointer converts to <code>void *</code>. The array would then store the first 4 bytes of a pointer as if they were a temperature.</p>
-<p><img alt="Three arrays, one set of functions: ints and day names" src="images/act-1-1.png"></p>
-<p><strong>Three arrays, one set of functions: ints and day names</strong> Here are two of the arrays. The same functions, the same loops. Only the element size and the helper functions differ.</p>
+<h2 id="the-story">The story</h2>
+<h3 id="two-arrays-that-must-agree">Two arrays that must agree</h3>
+<p><img alt="Two arrays, and only our memory keeps them together" src="images/story-1-1.png"></p>
+<p><strong>Two arrays, and only our memory keeps them together</strong> An array keeps many values side by side, in one block of memory. A weather station has a week of temperatures in one array, and the names of the days in another. That works, until somebody sorts one array and forgets the other. Then every day has the wrong temperature, and nothing warns us.</p>
 <p>What the demo printed:</p>
-<pre><code>ints:     [21, 23, 19, 25, 24, 22, 20]
-names:    [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
-readings: [Mon 21 C, Tue 23 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
-the same functions for all three; insert_at(&amp;temps, 0, &amp;DAYS[0]) would compile too: void * is never checked</code></pre>
-<h3 id="act-2-inside-bytes-and-an-element-size">Act 2: Inside: bytes and an element size</h3>
-<p>The array knows only the element size: 4 bytes for an <code>int</code>, 8 for a <code>char *</code> on a 64-bit machine, 12 for a <code>Reading</code>. Element 3 of the readings is at <code>data + 3 x 12 = data + 36</code>: the address calculation that <code>arr[3]</code> does automatically, done here by hand. Copying an array copies bytes. For the names, those bytes are pointers, so after <code>copy_with_capacity</code> both arrays point at the very same text: 7 elements copied, and no string was duplicated.</p>
-<p><img alt="Element 3 starts at byte 36: 3 elements of 12 bytes from the start" src="images/act-2-1.png"></p>
-<p><strong>Element 3 starts at byte 36: 3 elements of 12 bytes from the start</strong> Here are the readings. Each takes twelve bytes. Element three starts at byte thirty six: one calculation, as for any array.</p>
+<pre><code>temperatures: [21, 23, 19, 25, 24, 22, 20]
+days, in a second array: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+sort or shorten one and forget the other, and every day has the wrong temperature
+one array type holds both: it is told only the size of an element, 4 bytes and 8 bytes</code></pre>
+<h3 id="one-array-of-whole-readings">One array of whole readings</h3>
+<p><img alt="Day and temperature are one element" src="images/story-2-1.png"></p>
+<p><strong>Day and temperature are one element</strong> It is better to keep the day and the temperature together, as one reading. For that, the array must be able to hold any type, not only numbers. The C language has no special feature for this. The structure works with pointers that may point at anything, and the program hands over small functions that know how to compare or print one element. The compiler cannot notice a wrong type, so here the programmer has to be careful. Everything else about the array stays the same.</p>
 <p>What the demo printed:</p>
-<pre><code>elem_size: int 4, char * 8, Reading 12 bytes
-element 3 of the readings is at data + 3 x 12 = data + 36
-copy_with_capacity(31): 7 elements copied; the names are pointers, so both arrays point at the same text: yes</code></pre>
-<h3 id="act-3-searching-with-comparison-functions">Act 3: Searching with comparison functions</h3>
-<p>Every search is given a comparison function. <code>linear_search(&amp;temps, &amp;key, compare_int)</code> finds 24 at index 4 after 5 comparisons. For the names, the key is "Fri" typed by the user: the same letters, stored somewhere else. <code>compare_name</code> uses <code>strcmp</code>, which compares the characters, and finds it at index 4. Comparing the two pointers with <code>==</code> says false, because they are different addresses. Binary search needs an order, which the comparison function also gives: 3 comparisons for 24 among the sorted temperatures, and 3 for "Thu" among the sorted names.</p>
-<p><img alt="Binary search on the sorted names: Sun (go right), Tue (go left), Thu" src="images/act-3-1.png"></p>
-<p><strong>Binary search on the sorted names: Sun (go right), Tue (go left), Thu</strong> Binary search on the sorted names. Sunday, then Tuesday, then Thursday. Three calls to the comparison function.</p>
+<pre><code>[Mon 21 C, Tue 23 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+each reading is 12 bytes, so reading 3 starts at data + 3 x 12 = data + 36: 1 step
+void * is never checked: inserting an int here would compile, and store nonsense</code></pre>
+<h3 id="the-hottest-day">The hottest day</h3>
+<p><img alt="Six comparisons for seven days" src="images/story-3-1.png"></p>
+<p><strong>Six comparisons for seven days</strong> Which day was the hottest? Nobody knows in advance, so every reading is looked at once, and the hottest so far is remembered. That takes six comparisons for seven days, and the answer is Thursday. Only the way of comparing two readings belongs to the reading; the search is the same for every type.</p>
 <p>What the demo printed:</p>
-<pre><code>linear_search(24, compare_int) = index 4: 5 comparisons
-linear_search(&quot;Fri&quot; typed by the user, compare_name) = index 4: strcmp compares the text
-the stored &quot;Fri&quot; == the typed &quot;Fri&quot; is false: == compares addresses
-binary_search(24) = index 4, 3 comparisons
-binary_search(&quot;Thu&quot;) = index 4, 3 comparisons</code></pre>
-<h3 id="act-4-insertion-deletion-overflow">Act 4: Insertion, deletion, overflow</h3>
-<p>Insertion and deletion are the loops of the int version, moving whole elements with <code>memcpy</code>. A corrected reading, "Wed* 18 C", goes in at index 2: five shifts of 12 bytes each. Deleting index 0 copies "Mon 21 C" out to the caller and shifts the seven later readings left. Three more readings fill the array to 10 of 10, and the next insertion is refused as an overflow.</p>
-<p><img alt="insert_at(2): the readings from index 2 on each shifted 12 bytes right" src="images/act-4-1.png"></p>
-<p><strong>insert_at(2): the readings from index 2 on each shifted 12 bytes right</strong> Here is the array after the insertion. The new reading, in purple, at index two. Five readings, in amber, each moved one place right.</p>
+<pre><code>find_max: index 3, Thu 25 C, after 6 comparisons
+&quot;hottest&quot; is decided by compare_reading, which is handed to find_max; qsort works the same way</code></pre>
+<h3 id="one-after-another">One after another</h3>
+<p><img alt="Linear search: five comparisons" src="images/story-4-1.png"></p>
+<p><strong>Linear search: five comparisons</strong> Now we look for a day with twenty four degrees. In a week that is in no special order, there is only one way: look at Monday, then Tuesday, and go on until it is found. Here it takes five comparisons. This is called linear search.</p>
 <p>What the demo printed:</p>
-<pre><code>insert_at(2, Wed* 18 C): 5 shifts of 12 bytes each, n = 8
-delete_at(0) removed Mon 21 C: 7 shifts
-[Tue 23 C, Wed* 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
-n = 10, insert_at(0, Thu 30 C): overflow: the array is full</code></pre>
-<h3 id="act-5-one-algorithm-many-orders">Act 5: One algorithm, many orders</h3>
-<p><code>find_max</code> is written once. Given <code>compare_reading</code>, which compares temperatures, it returns "Thu 25 C" after 6 comparisons. Given <code>compare_name</code>, which compares text, the same function returns "Wed". <code>reverse</code> swaps whole elements byte by byte, 3 swaps of 12 bytes. There is no <code>sum</code>, because adding needs numbers and a <code>void *</code> element can be anything. The C standard library's <code>qsort</code> and <code>bsearch</code> take exactly what this array keeps: the block, the count, the element size and a comparison function.</p>
-<p><img alt="find_max with compare_reading: Thu 25 C is the largest" src="images/act-5-1.png"></p>
-<p><strong>find_max with compare_reading: Thu 25 C is the largest</strong> Here is find max with the temperature comparison. Thursday, at twenty five degrees.</p>
+<pre><code>linear search: index 4 after 5 comparisons</code></pre>
+<h3 id="half-of-it-at-a-time">Half of it at a time</h3>
+<p><img alt="Binary search: two comparisons" src="images/story-5-1.png"></p>
+<p><strong>Binary search: two comparisons</strong> If the readings are sorted from cold to hot, there is a faster way. Begin in the middle. Twenty two is too cold, so everything to the left is too cold as well, and half of the array is ruled out at once. The middle of the rest is twenty four, and we have it, after two comparisons. This is binary search. For a million readings, it needs only about twenty.</p>
 <p>What the demo printed:</p>
-<pre><code>readings, find_max(compare_reading): Thu 25 C, 6 comparisons
-day names, find_max(compare_name): Wed
-reverse: 3 swaps of 12 bytes; [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Tue 23 C, Mon 21 C]
-no sum(): adding needs numbers, and a void * element can be anything
-already in C: qsort and bsearch take exactly this: a void * block, an element size and a compare function</code></pre>
+<pre><code>binary search: index 5 after 2 comparisons, because each one halves what is left</code></pre>
+<h3 id="making-room">Making room</h3>
+<p><img alt="Five readings move to the right" src="images/story-6-1.png"></p>
+<p><strong>Five readings move to the right</strong> A reading was forgotten, and it belongs at place number two. But the readings stand shoulder to shoulder. So the last one moves one place to the right, then the one before it, and so on, until the place is free. Five readings move, for one that is added.</p>
+<p>What the demo printed:</p>
+<pre><code>insert_at 2: 5 shifts: [Mon 21 C, Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+delete_at 0: 7 shifts: [Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+reverse: 3 swaps, from the ends inward: [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Wed 18 C, Tue 23 C]</code></pre>
+<h3 id="closing-a-gap">Closing a gap</h3>
+<p><img alt="Seven readings move to the left" src="images/story-7-1.png"></p>
+<p><strong>Seven readings move to the left</strong> The first reading was wrong, and is taken out. An array has no holes, so all seven readings behind it move one place to the left. The nearer to the front we add or take out, the more has to move.</p>
+<p>What the demo printed:</p>
+<pre><code>insert_at 2: 5 shifts: [Mon 21 C, Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+delete_at 0: 7 shifts: [Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+reverse: 3 swaps, from the ends inward: [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Wed 18 C, Tue 23 C]</code></pre>
+<h3 id="no-room-left">No room left</h3>
+<p><img alt="The capacity never changes" src="images/story-8-1.png"></p>
+<p><strong>The capacity never changes</strong> Three more days come in, and all ten places are taken. The next reading has nowhere to go. The size of this array was chosen at the beginning, and it never changes. That is why it is called a static array. The program must say no, and it must not write past the end.</p>
+<p>What the demo printed:</p>
+<pre><code>insert_at with 10 of 10 in use: overflow
+a month needs a new array of 31, and 10 copies</code></pre>
+<h3 id="reading-and-searching">Reading and searching</h3>
+<p><img alt="O(n) against O(log n)" src="images/story-9-1.png"></p>
+<p><strong>O(n) against O(log n)</strong> Let us collect what everything costs. Reading or changing one place is one step, always. Linear search finds the first reading in one comparison, needs four on average, and seven at worst, one for each reading. So it grows with the array, and we write O of n. Binary search needs three at worst, and grows only with the logarithm, O of log n. But the array must be sorted.</p>
+<p>What the demo printed:</p>
+<pre><code>linear search: best 1, average 4.0, worst 7 comparisons
+binary search: best 1, average 2.4, worst 3 comparisons
+get and update: 1 step in every case</code></pre>
+<h3 id="adding-taking-out-and-space">Adding, taking out, and space</h3>
+<p><img alt="O(1) at the end, O(n) at the front" src="images/story-10-1.png"></p>
+<p><strong>O(1) at the end, O(n) at the front</strong> Adding at the end moves nothing, and adding at the front moves everything. On average, half of the readings move, so both adding and taking out are O of n. As for space, the array itself is all it needs, and the work on it takes only a few variables more. To sum up: an array reaches any place in one step, because its elements stand side by side. The price is that they have to move together, and that the block never grows.</p>
+<p>What the demo printed:</p>
+<pre><code>insert: best 0, average 3.5, worst 7 shifts
+delete: best 0, average 3.0, worst 6 shifts
+extra space: O(1); the array itself is O(capacity)
+already in C: qsort and bsearch take exactly this: a block, an element size and a compare function</code></pre>
 <h2 id="the-operations-in-code">The operations in code</h2>
 <h3 id="the-address-of-element-i">The address of element i</h3>
 <pre><code>/** The address of element i: the start of the block plus i elements of elem_size bytes. O(1). */

@@ -63,51 +63,73 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p><em>count(oak tree) waits for count(old well) ... down to count(null) = 0</em></p>
 <h2 id="the-everyday-idea">The everyday idea</h2>
 <p>Picture the treasure hunt run by a team of finders, one per clue. You ask the first finder how many clues are left. They do not walk the trail; they say "one, plus however many the next finder counts", and wait. The next finder says the same, and waits. The finder after the last clue finds nothing and says "zero": that is the base case. Then the answers come back up the line, each finder adding one. While the question travels down, every finder asked is standing there waiting: that is the call stack.</p>
-<h2 id="the-5-acts">The 5 acts</h2>
-<h3 id="act-1-a-list-is-a-node-followed-by-a-smaller-list">Act 1: A list is a node followed by a smaller list</h3>
-<p>The recursive view of a list: either it is empty, <code>null</code>, or it is a node followed by a smaller list, <code>node.next</code>. Counting follows directly: the empty list has 0 nodes, and any other list has 1 plus the count of the rest. The demo traces it: <code>count(the oak tree) = 1 + count(rest)</code>, <code>count(the old well) = 1 + count(rest)</code>, and so on to <code>count(null) = 0</code>, the base case. Then the additions happen on the way back up, and the answer is 6. At the deepest point six calls were waiting on the call stack.</p>
-<p><img alt="Six count calls waiting on the stack, and the base case count(null) on top" src="images/act-1-1.png"></p>
-<p><strong>Six count calls waiting on the stack, and the base case count(null) on top</strong> Here is the call stack. One frame per clue, each waiting for the count of the rest. On top, the empty list answers zero, and the answers flow back down.</p>
+<h2 id="the-story">The story</h2>
+<h3 id="a-treasure-hunt">A treasure hunt</h3>
+<p><img alt="In an array, every clue moves" src="images/story-1-1.png"></p>
+<p><strong>In an array, every clue moves</strong> Somebody prepares a treasure hunt. The clues are hidden at the oak, at the bridge and in the barn. The route is written down in an array, and then a new first clue is wanted. All three clues have to move one place. With a thousand clues, all one thousand would move, for a single new one.</p>
 <p>What the demo printed:</p>
-<pre><code>count(the oak tree) = 1 + count(rest)
-  count(the old well) = 1 + count(rest) ... count(the chest)
-    count(null) = 0   &lt;- base case: the empty list
-count() = 6, with 6 calls waiting at once</code></pre>
-<h3 id="act-2-forwards-and-backwards">Act 2: Forwards and backwards</h3>
-<p><code>display</code> appends this node's data and then displays the rest, so the clues come out from the oak tree to the chest. <code>displayReverse</code> does the same two things in the other order: it displays the rest first, and appends this node's data when that call returns, so the chest is printed first and the oak tree last. Both go six calls deep. With a loop, printing a singly linked list backwards needs a stack of your own; here the call stack does it.</p>
-<p><img alt="displayReverse: the deepest call, the chest, prints first; each call prints as it returns" src="images/act-2-1.png"></p>
-<p><strong>displayReverse: the deepest call, the chest, prints first; each call prints as it returns</strong> Here is the order of printing. The calls go down from the oak tree to the chest. The printing happens on the way back, so the chest is first.</p>
+<pre><code>the clues are at the oak, the bridge and the barn, in that order
+in an array, a new first clue shifts all 3; in a route of 1,000 clues, all 1,000</code></pre>
+<h3 id="each-clue-points-at-the-next">Each clue points at the next</h3>
+<p><img alt="The nodes may lie anywhere in memory" src="images/story-2-1.png"></p>
+<p><strong>The nodes may lie anywhere in memory</strong> In a real treasure hunt it is much easier. Each clue only says where the next one is. A linked list works in the same way. Each element is a node, which holds a value and a pointer to the next node. The last one points at nothing, which is called null. The list itself only remembers the first node, the head.</p>
 <p>What the demo printed:</p>
-<pre><code>display():        head -&gt; the oak tree -&gt; ... -&gt; the chest -&gt; null   depth 6
-displayReverse(): the chest &lt;- the fountain &lt;- the bridge &lt;- the red gate &lt;- the old well &lt;- the oak tree &lt;- (head)   depth 6
-printing after the recursive call instead of before it reverses the order</code></pre>
-<h3 id="act-3-search-and-insertion-recursively">Act 3: Search and insertion, recursively</h3>
-<p><code>search</code> compares this node with the key and, if it does not match, searches the rest with position + 1: the fountain is found at position 4 after 5 comparisons, 5 calls deep. <code>get(3)</code> calls itself three times. <code>insertAtEnd</code> uses the textbook pattern for changing a list: each call stores the result of the recursive call in <code>node.next</code> and returns itself, and the base case, the empty list after the chest, returns the new node, "the island". <code>insertAtPosition(1, &quot;the mill&quot;)</code> recurses once, and at position 0 of the rest returns a new node pointing to the old well: 2 pointer changes.</p>
-<p><img alt="insertAtEnd: the empty list after the chest is replaced by the new node" src="images/act-3-1.png"></p>
-<p><strong>insertAtEnd: the empty list after the chest is replaced by the new node</strong> Here is the insertion at the end. The recursion reached the empty list after the chest. The base case returned the new node, the island, and the chest stored it as its next.</p>
+<pre><code>head -&gt; oak -&gt; bridge -&gt; barn -&gt; null
+the list itself keeps only the first pointer, head, to oak
+count() = 3: 3 steps, depth 3: one node, plus the count of the rest</code></pre>
+<h3 id="walking-along-the-list">Walking along the list</h3>
+<p><img alt="Count = 3" src="images/story-3-1.png"></p>
+<p><strong>Count = 3</strong> How many clues are there? This is written with a function that calls itself. The number of clues from here is one, plus the number of clues from the next node on. When there is no next node, the answer is zero, and the waiting calls add up their ones.</p>
 <p>What the demo printed:</p>
-<pre><code>search(&quot;the fountain&quot;) = position 4: 5 comparisons, depth 5
-get(3) = &quot;the bridge&quot;: depth 3
-insertAtEnd(&quot;the island&quot;): depth 6; the base case, the empty list at the end, becomes the new node
-insertAtPosition(1, &quot;the mill&quot;): depth 1, 2 pointers changed
-head -&gt; the oak tree -&gt; the mill -&gt; the old well -&gt; ... -&gt; the chest -&gt; the island -&gt; null</code></pre>
-<h3 id="act-4-deletion-and-reversal-recursively">Act 4: Deletion and reversal, recursively</h3>
-<p><code>deleteByKey</code> needs no <code>prev</code> pointer. Each call compares its node with the key; the call holding "the red gate" returns <code>node.next</code>, the bridge, instead of itself, and the call before it, the old well, stores that as its next: the red gate is skipped. 4 comparisons, depth 4. <code>deleteAtEnd</code> recurses to the last node, "the island", whose call returns <code>null</code>, so the chest's next becomes null: depth 6. <code>reverse</code> reverses the rest first, then hangs this node on its end with <code>node.next.next = node; node.next = null</code>; on 6 nodes it goes 5 deep, and the old last node, the chest, comes back as the new head.</p>
-<p><img alt="reverse: the rest is already reversed; now bridge.next.next = bridge and bridge.next = null" src="images/act-4-1.png"></p>
-<p><strong>reverse: the rest is already reversed; now bridge.next.next = bridge and bridge.next = null</strong> Here is one step of reverse. The rest of the list, from the fountain on, is already reversed. The fountain is pointed back at the bridge, and the bridge's next becomes null.</p>
+<pre><code>count() = 3: 3 steps, depth 3: one node, plus the count of the rest</code></pre>
+<h3 id="a-new-first-clue">A new first clue</h3>
+<p><img alt="Two pointers, and nothing moves" src="images/story-4-1.png"></p>
+<p><strong>Two pointers, and nothing moves</strong> Now the gate becomes the first clue. The gate points at the oak, and the head points at the gate. Two pointers are set, and nothing moves. It would be just as quick in a list of a million clues.</p>
 <p>What the demo printed:</p>
-<pre><code>deleteByKey(&quot;the red gate&quot;): 4 comparisons, depth 4; that call returns node.next instead of itself
-deleteAtEnd() removed &quot;the island&quot;: depth 6
-reverse(): depth 5; reverse the rest, then hang this node on its end
-head -&gt; the chest -&gt; the fountain -&gt; the bridge -&gt; the old well -&gt; the mill -&gt; the oak tree -&gt; null</code></pre>
-<h3 id="act-5-the-limit-of-recursion">Act 5: The limit of recursion</h3>
-<p>Building a million-node list with <code>insertAtBeginning</code> is fine: each insertion is two pointer changes with no recursion. Counting it recursively is not: one frame per node, and the call stack runs out long before a million, so Java throws <code>StackOverflowError</code>. The loop in <code>singly-linked-list-v1</code> counts the same list with O(1) extra space. On lists, recursion depth equals the length; on balanced trees, later in the course, it is only the height, which is why recursion is the natural tool there.</p>
-<p><img alt="One frame per node: a million-node recursion overflows the stack" src="images/act-5-1.png"></p>
-<p><strong>One frame per node: a million-node recursion overflows the stack</strong> One count call per node, all waiting. A million is far too many.</p>
+<pre><code>insertAtBeginning(gate): 2 pointers set, 0 steps, nothing shifted</code></pre>
+<h3 id="a-clue-in-between">A clue in between</h3>
+<p><img alt="Walk there, then set two pointers" src="images/story-5-1.png"></p>
+<p><strong>Walk there, then set two pointers</strong> The well goes in between the oak and the bridge. First we walk to the oak. Then the well points at the bridge, and the oak points at the well. The change itself is quick again. What takes time is the walk to the right place.</p>
 <p>What the demo printed:</p>
-<pre><code>1,000,000 nodes, built with insertAtBeginning: no recursion, O(1) each
-count(): StackOverflowError, one frame per node
-the loop in the singly-linked-list-v1 project counts them in O(1) extra space</code></pre>
+<pre><code>insertAtPosition(2, well): steps along 2, then 2 pointers set</code></pre>
+<h3 id="where-is-the-barn">Where is the barn?</h3>
+<p><img alt="Five nodes looked at" src="images/story-6-1.png"></p>
+<p><strong>Five nodes looked at</strong> To find the barn, we start at the head and look at one node after another. It is the fifth. If a place is not in the list at all, we only know it after every node has been looked at.</p>
+<p>What the demo printed:</p>
+<pre><code>search(barn) = 4: 5 comparisons, depth 5
+search(pond) = -1: 5 comparisons, every node</code></pre>
+<h3 id="a-clue-is-taken-away">A clue is taken away</h3>
+<p><img alt="The well points past the bridge" src="images/story-7-1.png"></p>
+<p><strong>The well points past the bridge</strong> The bridge is closed, so its clue must go. The well simply points past it, at the barn. The bridge is not on the route any more, and its memory is given back. To take the first clue away, the head moves on. The last one is harder: we must walk to the node before it, because a node does not know who points at it.</p>
+<p>What the demo printed:</p>
+<pre><code>deleteByKey(bridge): the well now points past it, 1 pointer changed
+deleteAtBeginning() = gate: 0 steps
+deleteAtEnd() = barn: 2 steps to reach the node before it
+[oak -&gt; well -&gt; null]</code></pre>
+<h3 id="the-hunt-in-reverse">The hunt in reverse</h3>
+<p><img alt="Every pointer is turned round" src="images/story-8-1.png"></p>
+<p><strong>Every pointer is turned round</strong> Next year the hunt runs the other way. No node moves. We walk along the list once, and turn each pointer round, so that it points at the node before. At the end, the old last node is the new head.</p>
+<p>What the demo printed:</p>
+<pre><code>every pointer turned round: [barn -&gt; well -&gt; oak -&gt; null]</code></pre>
+<h3 id="how-deep-the-calls-go">How deep the calls go</h3>
+<p><img alt="One waiting call for each node" src="images/story-9-1.png"></p>
+<p><strong>One waiting call for each node</strong> A function that calls itself for each node is short and easy to read. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. A loop needs one pointer, however long the list is. So real programs walk long lists with loops.</p>
+<p>What the demo printed:</p>
+<pre><code>counting a list of 1,000,000: StackOverflowError, one waiting call for each node
+a loop needs one pointer for any length, so long lists are walked with loops</code></pre>
+<h3 id="fast-at-the-front">Fast at the front</h3>
+<p><img alt="O(1) at the front, O(n) at the end" src="images/story-10-1.png"></p>
+<p><strong>O(1) at the front, O(n) at the end</strong> What does it all cost? Adding or taking away at the front is one step, in the best, the average and the worst case. That is O of one. At the end, the whole list must be walked every time, which is O of n.</p>
+<p>What the demo printed:</p>
+<pre><code>insert or delete at the beginning: 1 step in the best, average and worst case
+insert or delete at the end: the whole walk, O(n), every time</code></pre>
+<h3 id="slow-to-search">Slow to search</h3>
+<p><img alt="O(n) to search" src="images/story-11-1.png"></p>
+<p><strong>O(n) to search</strong> Searching among one thousand nodes takes one step at best, about five hundred on average, and a thousand at worst: O of n. For space, each element needs one more pointer. The functions that call themselves also need one waiting call for each node. To sum up: a linked list is quick to change, and slow to look things up in. An array is the other way round.</p>
+<p>What the demo printed:</p>
+<pre><code>search among 1,000: best 1, average 500.5, worst 1,000 comparisons
+space: one node and one pointer for each element, O(n); and O(n) of call stack for each walk
+already in Java: java.util.LinkedList, which links both ways</code></pre>
 <h2 id="the-operations-in-code">The operations in code</h2>
 <h3 id="count">Count</h3>
 <pre><code>/** Count: 0 for the empty list, otherwise 1 + the count of the rest. O(n) time and stack. */
@@ -222,7 +244,7 @@ private Node reverse(Node node) {
 }</code></pre>
 <p>Reverse the rest first; its last node is <code>node.next</code>, still reachable from <code>node</code>. Then <code>node.next.next = node</code> hangs this node after it, and <code>node.next = null</code> makes it the end. The old last node, the base case, is returned all the way up as the new head.</p>
 <h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
-<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space (call stack)</th><th>Same operation as a loop</th><th>Steps counted in the demo</th></tr></thead><tbody><tr><td>Display / display in reverse</td><td>This node, then the rest (or the rest, then this node)</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1); in reverse, O(n) for a stack</td><td>depth 6 for 6 clues</td></tr><tr><td>Count</td><td>0 for null, otherwise 1 + count(node.next)</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>6, depth 6</td></tr><tr><td>Insert at beginning / delete at beginning</td><td>Change head: no recursion needed</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>O(1)</td><td>2 and 1 pointer changes</td></tr><tr><td>Insert at end</td><td>null becomes the new node; otherwise node.next = insertAtEnd(node.next)</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 6</td></tr><tr><td>Insert at position</td><td>pos 0: new node in front; otherwise insert at pos - 1 of the rest</td><td>O(1) at 0 / O(n) / O(n)</td><td>O(pos)</td><td>O(1)</td><td>depth 1 for position 1</td></tr><tr><td>Delete at end</td><td>The last node is replaced by null</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 6 on 7 nodes</td></tr><tr><td>Delete by key</td><td>If this node matches, return node.next; otherwise delete from the rest</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>4 comparisons, depth 4</td></tr><tr><td>Search / get</td><td>Match here, or search the rest with pos + 1</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>5 comparisons, depth 5; get(3) depth 3</td></tr><tr><td>Reverse</td><td>Reverse the rest, then node.next.next = node; node.next = null</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 5 on 6 nodes</td></tr></tbody></table>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space (call stack)</th><th>Same operation as a loop</th><th>Steps, counted on the example</th></tr></thead><tbody><tr><td>Display / display in reverse</td><td>This node, then the rest (or the rest, then this node)</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1); in reverse, O(n) for a stack</td><td>depth 6 for 6 clues</td></tr><tr><td>Count</td><td>0 for null, otherwise 1 + count(node.next)</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>6, depth 6</td></tr><tr><td>Insert at beginning / delete at beginning</td><td>Change head: no recursion needed</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>O(1)</td><td>2 and 1 pointer changes</td></tr><tr><td>Insert at end</td><td>null becomes the new node; otherwise node.next = insertAtEnd(node.next)</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 6</td></tr><tr><td>Insert at position</td><td>pos 0: new node in front; otherwise insert at pos - 1 of the rest</td><td>O(1) at 0 / O(n) / O(n)</td><td>O(pos)</td><td>O(1)</td><td>depth 1 for position 1</td></tr><tr><td>Delete at end</td><td>The last node is replaced by null</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 6 on 7 nodes</td></tr><tr><td>Delete by key</td><td>If this node matches, return node.next; otherwise delete from the rest</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>4 comparisons, depth 4</td></tr><tr><td>Search / get</td><td>Match here, or search the rest with pos + 1</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>5 comparisons, depth 5; get(3) depth 3</td></tr><tr><td>Reverse</td><td>Reverse the rest, then node.next.next = node; node.next = null</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 5 on 6 nodes</td></tr></tbody></table>
 <h2 id="compared-with-related-structures">Compared with related structures</h2>
 <p>The recursive singly linked list against the loop version and its neighbours (n nodes):</p>
 <table><thead><tr><th>Operation</th><th>Recursive singly list</th><th>Singly list (loops)</th><th>Recursive static array</th></tr></thead><tbody><tr><td>Insert / delete at the beginning</td><td>O(1), no recursion</td><td>O(1)</td><td>O(n) shifts, O(n) stack</td></tr><tr><td>Insert / delete at the end</td><td>O(n) time and stack</td><td>O(n) time, O(1) space</td><td>O(1) at the end</td></tr><tr><td>Search, count, display</td><td>O(n) time and stack</td><td>O(n) time, O(1) space</td><td>O(n) time and stack</td></tr><tr><td>Display in reverse</td><td>O(n) time and stack, natural</td><td>O(n) and an explicit stack</td><td>O(n) time and stack</td></tr><tr><td>Delete by key</td><td>no prev pointer needed</td><td>needs prev</td><td>shifts</td></tr><tr><td>A million elements</td><td>StackOverflowError</td><td>fine</td><td>StackOverflowError</td></tr></tbody></table>

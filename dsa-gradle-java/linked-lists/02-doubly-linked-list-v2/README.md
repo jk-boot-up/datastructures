@@ -10,6 +10,17 @@ A **doubly linked list** gives every node a **prev** and a **next** pointer and 
 
 > New to data structures? Read [Start here](../../START-HERE.md) first: it explains memory, references and counting steps in ten minutes.
 
+## The versions of this project
+
+The same structure is built more than once, and each version changes one idea. Take them in order.
+
+| Version | What is new in it |
+| --- | --- |
+| [`doubly-linked-list-v1`](../02-doubly-linked-list-v1/README.md) | Start here: plain loops and one simple element type |
+| **`doubly-linked-list-v2`** (this one) | The same operations, written recursively |
+| [`doubly-linked-list-v3`](../02-doubly-linked-list-v3/README.md) | The same structure with type parameters: any type of object |
+| [`doubly-linked-list-v4`](../02-doubly-linked-list-v4/README.md) | Generic and recursive: any type of object, operations written recursively |
+
 ## The everyday idea
 
 Picture a guard on a train asked how many carriages are behind them. They do not walk the train; they ask the guard in the next carriage back and wait, and so on to the last carriage, where the answer is "none behind me". The answers come back up, each guard adding one. The same could be done towards the front. Taking a carriage out, once the right one is found, is still just uncoupling two neighbours.
@@ -31,29 +42,34 @@ A doubly linked list shows that recursion is about the walk, not the structure: 
 | **find, then link** | The recursive part finds a node; the pointer changes are then O(1), with no recursion. |
 | **recursion depth** | The most frames on the call stack at once: one per node walked. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:
+Run the demo and it follows the example from start to finish, printing the real numbers that the tests check:
 
 ```bash
 ./gradlew run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. The same recursion in both directions | displayBackward starts at the tail and recurses on prev, 5 calls deep; displayForward does the same on next from the head. |
-| 2. Both ends need no recursion | Inserting at both ends and deleting at the end: depth 0, through head and tail; count() recurses 6 deep. |
-| 3. Find recursively, link in O(1) | search("forest") is 5 comparisons at depth 5; insertAtPosition(3) finds the node before at depth 2 and sets 4 pointers; deleteByKey("cake") finds it at depth 3 and changes 2. |
-| 4. Reversal, recursively | reverse swaps each node's prev and next and recurses on the old next: depth 5, 12 pointer changes with head and tail. |
-| 5. The limit of recursion | A million photos inserted at the end with no recursion; counting them recursively throws StackOverflowError. |
+| Only forwards | How do we go back? |
+| A pointer each way | Next and previous: one step each |
+| The bad photo goes | The two neighbours point at each other |
+| Taking the last one | One step at the end too |
+| Photos added anywhere | Four pointers for one photo in the middle |
+| Newest first | Every pair of pointers is swapped |
+| The last photo | Head and tail at the same time |
+| How deep the calls go | One waiting call for each photo |
+| Fast at both ends | O(1) at both ends |
+| Slow to search | O(n) to search |
 
-Each act is drawn step by step in [the explained walkthrough](docs/doubly-linked-list-v2-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/doubly-linked-list-v2-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column counts the steps on the worked example, so every formula can be checked against a real number.
 
-| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps, counted on the example |
 | --- | --- | --- | --- | --- | --- |
 | Display forward / backward | This node, then recurse on next (or prev, from the tail) | O(n) / O(n) / O(n) | O(n) | O(1) | depth 5 each way for 5 photos |
 | Count | 0 for null, otherwise 1 + count(node.next) | O(n) / O(n) / O(n) | O(n) | O(1) | 6, depth 6 |
@@ -168,10 +184,11 @@ The recursive doubly linked list against the loop version and the recursive sing
 
 ```
 src/main/java/com/jk/explore/doublylinkedlistrecursive/
+├── Costs.java                          Sums up costs the demo has measured, and prints numbers the same way on every machine
 ├── Lines.java                          The demo's printed lines, kept in one {@code StringBuilder} so the tests can check them
 ├── Node.java                           A node of a doubly linked list: its data, a pointer to the previous node and a pointer to the next node, as {@code struct node { data; struct node prev, next; }} in a C textbook
 ├── RecursiveDoublyLinkedList.java      A doubly linked list whose walks are written recursively
-├── RecursiveDoublyLinkedListDemo.java  Tells the story of the recursive doubly linked list in five acts, printing the real counts and the real depth of every recursion
+├── RecursiveDoublyLinkedListDemo.java  Follows someone looking through holiday photos: next, previous, and deleting the bad ones
 └── StepCounter.java                    Counts what a doubly-linked-list operation costs: traversal steps (following one next or prev pointer), comparisons (checking one node's data against a key), and pointer changes (setting one head, tail, next or prev pointer), and the deepest recursion reached: the most call-stack frames alive at once, which is the extra space a recursive operation uses
 ```
 
@@ -181,7 +198,7 @@ src/main/java/com/jk/explore/doublylinkedlistrecursive/
 ./gradlew test
 ```
 
-15 tests in `DemoRunsTest`, `RecursiveDoublyLinkedListTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
+17 tests in `DemoRunsTest`, `RecursiveDoublyLinkedListTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
 
 ## Common mistakes
 
@@ -230,7 +247,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Doubly Linked List (Recursive), explained](docs/doubly-linked-list-v2-explained.md) | every act, picture by picture |
+| [Doubly Linked List (Recursive), explained](docs/doubly-linked-list-v2-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |
@@ -267,4 +284,4 @@ Three find calls, then two pointer changes.
 
 ## Where this sits
 
-Part of the [data structures course](../../index.md), in *specialised*.
+Part of the [data structures course](../../index.md), in *linked-lists*.

@@ -171,7 +171,7 @@ Two things you get for free:
 2. **No casting.** `String s = names.get(0);` just works — see the test
    [`retrievedElementsAreTyped`](src/test/java/org/jk/dsa/learning/SinglyLinkedListTest.java#L219).
 
-Demo 3 in [`Main.demoCustomType()`](src/main/java/org/jk/dsa/learning/Main.java#L70)
+The demo in [`Main.demoCustomType()`](src/main/java/org/jk/dsa/learning/Main.java#L70)
 puts a `Student` class into the very same list to prove the point. `Student` is
 written with **Lombok** — see [section 7.7](#77-lombok-annotation-processing) —
 while the `Point` and `Book` types in the tests show the two alternatives, a

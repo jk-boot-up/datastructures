@@ -62,23 +62,23 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of the treasure trail again. Each signpost holds a slip saying where this stop's prize is kept, and points to the next signpost. The trail does not care whether the prizes are coins, books, or maps. The signposts work the same for all of them. That is a generic linked list.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. T is the element type, filled in at each use. A node of T holds data of type T, and a next pointer. The data is a reference: the node points at the object. And equals compares contents, not references.</p>
-<h2 id="4-act-one-one-class-any-element-type">4. Act One — One class, any element type</h2>
+<h2 id="4-one-class-any-element-type">4. One class, any element type</h2>
 <p>First, one class for any type. The same linked list holds the place names, as strings. It holds the distances, as integers. And it holds clues, a type of our own. The compiler checks each one. Putting a word into the list of distances does not compile.</p>
 <h2 id="5-one-class-any-element-type">5. One class, any element type</h2>
 <p>Here are two of the lists. Distances, and place names. The same nodes, the same next pointers, different data.</p>
-<h2 id="6-act-two-node-t-data-is-a-reference">6. Act Two — Node&lt;T&gt;: data is a reference</h2>
+<h2 id="6-node-t-data-is-a-reference">6. Node&lt;T&gt;: data is a reference</h2>
 <p>What does a node hold? Two references. One to the clue, which lives elsewhere in memory. And one to the next node. The node does not contain a copy of the clue. It points at it. Counting is still six steps along the next pointers.</p>
 <h2 id="7-node-t-data-is-a-reference">7. Node&lt;T&gt;: data is a reference</h2>
 <p>Here is one node. Its data arrow goes to the clue. Its next arrow goes to the next node.</p>
-<h2 id="8-act-three-search-and-deletion-with-equals">8. Act Three — Search and deletion with equals</h2>
+<h2 id="8-search-and-deletion-with-equals">8. Search and deletion with equals</h2>
 <p>Now search. We make a new clue: the fountain, fifty metres. Search compares with equals, and a record's equals compares its fields. So it is found, at position four. But it is a different object: double equals would have missed it. Insertion and deletion change pointers exactly as before.</p>
 <h2 id="9-search-and-deletion-with-equals">9. Search and deletion with equals</h2>
 <p>Here is the search. Four clues that are not equal. The fifth, the fountain at fifty metres, is equal. Five comparisons.</p>
-<h2 id="10-act-four-deleting-at-both-ends">10. Act Four — Deleting at both ends</h2>
+<h2 id="10-deleting-at-both-ends">10. Deleting at both ends</h2>
 <p>Deleting at both ends. Deleting at the beginning moves the head: one pointer. Deleting at the end walks to the node before the last: three steps. Nothing refers to the removed nodes now, so Java can free them. And deleting from an empty list is an underflow.</p>
 <h2 id="11-deleting-at-both-ends">11. Deleting at both ends</h2>
 <p>Here is the list now. The mill is at the head, and the fountain's next is null.</p>
-<h2 id="12-act-five-the-same-algorithm-for-every-type">12. Act Five — The same algorithm for every type</h2>
+<h2 id="12-the-same-algorithm-for-every-type">12. The same algorithm for every type</h2>
 <p>One algorithm for every type. Reverse turns every next pointer around. On the distances, seven pointer changes. On the place names, the very same seven. Generics change the type of the data. They do not change the algorithm, or its cost.</p>
 <h2 id="13-the-same-algorithm-for-every-type">13. The same algorithm for every type</h2>
 <p>Here are the reversed distances. The last became the first, and no number moved.</p>

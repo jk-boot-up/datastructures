@@ -60,9 +60,9 @@ def png(picture, out_path, width=1400):
 
 
 def frames(d):
-    """Every (act number, frame number, act, frame) in order."""
+    """Every (part number, frame number, part, frame) of the story, in order."""
     out = []
-    for i, a in enumerate(d["act"], 1):
+    for i, a in enumerate(d["story"], 1):
         for j, f in enumerate(a.get("frame", []), 1):
             out.append((i, j, a, f))
     return out
@@ -71,11 +71,12 @@ def frames(d):
 def pictures(d, pdir):
     img = pdir / "docs" / "images"
     img.mkdir(parents=True, exist_ok=True)
-    for old in img.glob("act-*.png"):
-        old.unlink()
+    for pattern in ("act-*.png", "story-*.png"):
+        for old in img.glob(pattern):
+            old.unlink()
     png(d["hero"]["picture"], img / "structure.png")
     for i, j, a, f in frames(d):
-        png(f["picture"], img / ("act-%d-%d.png" % (i, j)), width=1100)
+        png(f["picture"], img / ("story-%d-%d.png" % (i, j)), width=1100)
     return 1 + len(frames(d))
 
 
@@ -201,7 +202,7 @@ def readme(d, pdir):
     p, r = d["project"], d["readme"]
     slug, title = p["slug"], p["title"]
     n_tests, test_classes = test_count(pdir)
-    acts = d["act"]
+    story = d["story"]
     diag = {x["name"]: x for x in d.get("diagram", [])}
     up = rel_root(pdir)
     out = ["# %s" % title, "",
@@ -217,17 +218,17 @@ def readme(d, pdir):
            "## New words", "",
            "| Word | What it means here |", "| --- | --- |"]
     out += ["| **%s** | %s |" % (w["term"], w["meaning"]) for w in d["word"]]
-    out += ["", "## What you will see, act by act", "",
-            "Run the demo and it tells the story in %d acts; `make test` checks that it still prints exactly "
-            "`tests/expected-output.txt`:" % len(acts), "",
+    out += ["", "## The story the demo tells", "",
+            "Run the demo and it follows the example from start to finish; `make test` checks that it still prints "
+            "exactly `tests/expected-output.txt`:", "",
             "```bash", "make run", "```", "",
-            "| Act | What it shows |", "| --- | --- |"]
-    out += ["| %d. %s | %s |" % (i, a["title"], a["summary"]) for i, a in enumerate(acts, 1)]
-    out += ["", "Each act is drawn step by step in [the explained walkthrough](docs/%s-explained.md) "
+            "| What happens | What it shows |", "| --- | --- |"]
+    out += ["| %s | %s |" % (a["title"], a["summary"]) for a in story]
+    out += ["", "The whole story is drawn step by step in [the explained walkthrough](docs/%s-explained.md) "
             "and in [the animation](docs/animation.html)." % slug, "",
             "## The operations, and what they cost", "",
             "Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by "
-            "counting steps); the last column is what that costs in the worked example, as the demo prints it.", ""]
+            "counting steps); the last column is what that costs in the worked example.", ""]
     out += ops_table(d)
     out += ["", "Extra space is the memory an operation needs besides the structure itself. A loop needs a "
             "fixed amount, O(1); a recursive operation needs one call-stack frame for every call still "
@@ -263,7 +264,7 @@ def readme(d, pdir):
             "| [Start here](%sSTART-HERE.md) | the ideas every project relies on |" % up,
             "| [Problem statement](docs/problem-statement.md) | the situation and what the project must show |",
             "| [Prerequisites](docs/prerequisites.md) | what you need to know first |",
-            "| [%s, explained](docs/%s-explained.md) | every act, picture by picture |" % (title, slug),
+            "| [%s, explained](docs/%s-explained.md) | the whole story, picture by picture |" % (title, slug),
             "| [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |",
             "| [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |",
             "| [Exercises and answers](docs/exercises.md) | practice, easy to harder |",
@@ -292,11 +293,13 @@ def explained(d, pdir=None):
            "## The picture", "", "![%s](images/structure.png)" % d["hero"]["caption"], "",
            "*%s*" % d["hero"]["caption"].strip(), "",
            "## The everyday idea", "", para(d["readme"]["analogy"]),
-           "## The %d acts" % len(d["act"]), ""]
-    for i, a in enumerate(d["act"], 1):
-        out += ["### Act %d: %s" % (i, a["title"]), "", para(a["detail"])]
+           "## The story", ""]
+    for i, a in enumerate(d["story"], 1):
+        out += ["### %s" % a["title"], ""]
+        if a["detail"] not in [f["say"] for f in a.get("frame", [])]:       # not the same words twice
+            out.append(para(a["detail"]))
         for j, f in enumerate(a.get("frame", []), 1):
-            out += ["![%s](images/act-%d-%d.png)" % (f.get("caption", ""), i, j), "",
+            out += ["![%s](images/story-%d-%d.png)" % (f.get("caption", ""), i, j), "",
                     "**%s** %s" % (f.get("caption", "").strip(), spoken(f["say"])), ""]
         if a.get("console"):
             out += ["What the demo printed:", "", "```"] + [c[0] for c in a["console"]] + ["```", ""]
@@ -332,14 +335,14 @@ def prerequisites(d, pdir):
 
 
 def session(d):
-    p, x, acts = d["project"], d["docs"]["session"], d["act"]
-    per = max(5, 35 // max(1, len(acts)))
+    p, x, story = d["project"], d["docs"]["session"], d["story"]
+    per = max(4, 38 // max(1, len(story)))
     rows = ["| 0:00 | The everyday idea and the picture | 10 min |"]
     t = 10
-    for i, a in enumerate(acts, 1):
-        rows.append("| 0:%02d | Act %d: %s | %d min |" % (t, i, a["title"], per))
+    for a in story:
+        rows.append("| %d:%02d | %s | %d min |" % (t // 60, t % 60, a["title"], per))
         t += per
-    rows.append("| 0:%02d | Try it yourself | %d min |" % (t, max(10, 60 - t)))
+    rows.append("| %d:%02d | Try it yourself | %d min |" % (t // 60, t % 60, max(10, 60 - t)))
     return "\n".join(["# Session Guide — %s" % p["title"], "", "## By the end you can", "", ul(x["objectives"]), "",
                       "## Timetable", "", "| Start | Topic | Time |", "| --- | --- | --- |", *rows, "",
                       "## Walkthrough", "", para(x["walkthrough"]),
@@ -404,8 +407,7 @@ def animation(d, pdir):
     p = d["project"]
     steps = []
     for i, j, a, f in frames(d):
-        n = len(a.get("frame", []))
-        steps.append(dict(label="Act %d — %s%s" % (i, a["title"], " (%d of %d)" % (j, n) if n > 1 else ""),
+        steps.append(dict(label=f.get("title", a["title"]),
                           narration=spoken(f["say"]), caption=f.get("caption", ""),
                           svg=structure.svg(f["picture"]), console=[list(c) for c in a.get("console", [])]))
     html = ((Path(__file__).with_name("anim_template.html")).read_text()
@@ -418,18 +420,19 @@ def animation(d, pdir):
 
 # -------------------------------------------------------------- scenes ----
 
-ORDINAL = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"]
+def _story_scenes(d):
+    """The story as one run of slides: per part, its pictures, each with its own narration.
 
-
-def _act_scenes(d):
-    """Per act: its console slide (the act's speech), then one picture slide per frame."""
+    A part with a `speech` opens on a slide of what the demo printed. Nothing is numbered: the
+    video is one connected explanation, so no slide says which part it is.
+    """
     out = []
-    for i, a in enumerate(d["act"], 1):
-        lines = ["%s. %s." % (ORDINAL[i - 1].upper(), a["title"])] + ["  " + c[0] for c in a.get("console", [])]
-        out.append(dict(key="act-%d" % i, kind="console", title="Act %s — %s" % (ORDINAL[i - 1], a["title"]),
-                        body="\n".join(lines), narration=a["speech"]))
+    for i, a in enumerate(d["story"], 1):
+        if a.get("speech"):
+            out.append(dict(key="story-%d" % i, kind="console", title=a["title"],
+                            body="\n".join(c[0] for c in a.get("console", [])), narration=a["speech"]))
         for j, f in enumerate(a.get("frame", []), 1):
-            out.append(dict(key="act-%d-%d" % (i, j), kind="structure", title=a["title"],
+            out.append(dict(key="story-%d-%d" % (i, j), kind="structure", title=f.get("title", a["title"]),
                             svg=structure.svg(f["picture"]), caption=f.get("caption", ""), narration=f["say"]))
     return out
 
@@ -438,8 +441,8 @@ def scenes(d, pdir):
     p = d["project"]
     out = []
     for s in d["scene"]:
-        if s["kind"] == "acts":
-            out += _act_scenes(d)
+        if s["kind"] == "story":
+            out += _story_scenes(d)
         elif s["kind"] == "structure":
             out.append(dict(s, svg=structure.svg(s["picture"])))
         else:
@@ -496,7 +499,7 @@ def all_docs(pdir):
     (docs / "spec.md").write_text(spec(d, pdir))
     (docs / ("%s-explained.md" % slug)).write_text(explained(d, pdir))
     n_diag = diagram_docs(d, pdir)
-    n_steps = animation(d, pdir)
+    n_steps = 0 if d["animation"].get("made_by") else animation(d, pdir)     # tools/animkit makes its own pages
     n_scenes = scenes(d, pdir)
     video_readme(d, pdir)
     return "README + 7 docs, %d pictures, %d diagrams, %d animation steps, %d scenes" % (

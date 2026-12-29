@@ -10,6 +10,17 @@ This project combines the two variations of the **singly linked list**. Like `si
 
 > New to data structures? Read [Start here](../../START-HERE.md) first: it explains memory, references and counting steps in ten minutes.
 
+## The versions of this project
+
+The same structure is built more than once, and each version changes one idea. Take them in order.
+
+| Version | What is new in it |
+| --- | --- |
+| [`singly-linked-list-v1`](../01-singly-linked-list-v1/README.md) | Start here: plain loops and one simple element type |
+| [`singly-linked-list-v2`](../01-singly-linked-list-v2/README.md) | The same operations, written recursively |
+| [`singly-linked-list-v3`](../01-singly-linked-list-v3/README.md) | The same structure with type parameters: any type of object |
+| **`singly-linked-list-v4`** (this one) | Generic and recursive: any type of object, operations written recursively |
+
 ## The everyday idea
 
 Picture the line of finders from the recursive list, one per clue, but now each holds a card that could be anything: a place, a number, a photograph. You hand the first finder a card and ask where the matching one is. They compare their card with yours; if it does not match, they pass the question to the next finder and wait. Each finder only needs to know how to compare two cards of that kind.
@@ -32,29 +43,36 @@ Generic recursive code over nodes is the form of almost every tree algorithm lat
 | **returning the new first node** | A changing operation returns the first node of the list it was given; the caller stores it in `node.next` or `head`. |
 | **recursion depth** | The most frames on the call stack at once: one per node visited. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:
+Run the demo and it follows the example from start to finish, printing the real numbers that the tests check:
 
 ```bash
 ./gradlew run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. Recursion over Node<T>, with equals | A recursive search for a separately made Clue("the red gate", 60): not equal at the oak tree and the old well, equal at the red gate: position 2, 3 equals calls, depth 3. |
-| 2. The same recursion, any type | count() on six Integers and six Strings goes 6 deep each; displayReverse prints the distances from the last to the first. |
-| 3. Insertion, recursively | insertAtEnd goes 6 deep and replaces the empty list at the end with the new node; insertAtPosition(1) goes 1 deep and changes 2 pointers. |
-| 4. Deletion and reversal, recursively | deleteByKey finds the red gate with 4 equals calls at depth 4 and returns node.next in its place; deleteAtEnd is 6 deep; reversing six Strings is 5 deep. |
-| 5. The limit of recursion | Counting a million nodes recursively throws StackOverflowError. |
+| A treasure hunt | In an array, every clue moves |
+| Each clue points at the next | The nodes may lie anywhere in memory |
+| Walking along the list | Count = 3 |
+| A new first clue | Two pointers, and nothing moves |
+| A clue in between | Walk there, then set two pointers |
+| Where is the barn? | Five nodes looked at |
+| A clue is taken away | The well points past the bridge |
+| The hunt in reverse | Every pointer is turned round |
+| How deep the calls go | One waiting call for each node |
+| One list, any type | The same list, now with numbers |
+| Fast at the front | O(1) at the front, O(n) at the end |
+| Slow to search | O(n) to search |
 
-Each act is drawn step by step in [the explained walkthrough](docs/singly-linked-list-v4-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/singly-linked-list-v4-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column counts the steps on the worked example, so every formula can be checked against a real number.
 
-| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps, counted on the example |
 | --- | --- | --- | --- | --- | --- |
 | Display / display in reverse / count | This node and the rest, recursively | O(n) / O(n) / O(n) | O(n) | O(1) | depth 6 for 6 nodes |
 | Insert / delete at beginning | Change head; no recursion | O(1) / O(1) / O(1) | O(1) | O(1) | 2 and 1 pointer changes |
@@ -167,8 +185,9 @@ The four singly-linked-list projects side by side (n nodes):
 ```
 src/main/java/com/jk/explore/singlylinkedlistgenericrecursive/
 ├── Clue.java                                  One clue of the treasure hunt: a type of our own, to show that the generic list holds any type
+├── Costs.java                                 Sums up costs the demo has measured, and prints numbers the same way on every machine
 ├── GenericRecursiveSinglyLinkedList.java      A generic singly linked list, holding data of any type {@code T}, whose operations are written recursively
-├── GenericRecursiveSinglyLinkedListDemo.java  Tells the story of the generic, recursive singly linked list in five acts, printing the real counts and the real depth of every recursion
+├── GenericRecursiveSinglyLinkedListDemo.java  Follows a treasure hunt: each clue says where the next one is, and the organiser changes the route
 ├── Lines.java                                 The demo's printed lines, kept in one {@code StringBuilder} so the tests can check them
 ├── Node.java                                  A node of a generic singly linked list: the data it holds, of any type {@code T}, and a pointer to the next node
 └── StepCounter.java                           Counts what a linked-list operation costs: traversal steps (following one next pointer), comparisons (checking one node's data against a key), and pointer changes (setting one pointer)
@@ -180,7 +199,7 @@ src/main/java/com/jk/explore/singlylinkedlistgenericrecursive/
 ./gradlew test
 ```
 
-20 tests in `DemoRunsTest`, `GenericRecursiveSinglyLinkedListTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
+24 tests in `DemoRunsTest`, `GenericRecursiveSinglyLinkedListTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
 
 ## Common mistakes
 
@@ -229,7 +248,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Singly Linked List (Generic, Recursive), explained](docs/singly-linked-list-v4-explained.md) | every act, picture by picture |
+| [Singly Linked List (Generic, Recursive), explained](docs/singly-linked-list-v4-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |
@@ -266,4 +285,4 @@ Three calls; the third matches with equals.
 
 ## Where this sits
 
-Part of the [data structures course](../../index.md), in *specialised*.
+Part of the [data structures course](../../index.md), in *linked-lists*.

@@ -1,4 +1,4 @@
-/** The week kept in seven separate variables: act one's "before", with nothing to loop over. */
+/** The week kept in seven separate variables: how it was before the array, with nothing to loop over. */
 #ifndef WEEK_H
 #define WEEK_H
 

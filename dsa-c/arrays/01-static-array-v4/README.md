@@ -33,27 +33,33 @@ The generic version answers "how do I write the structure once for every type in
 | **call stack and frame** | C keeps one frame, holding a call's parameters and local variables, for every call that has not returned. |
 | **recursion depth** | The most frames on the stack at once: the extra space of a recursive operation. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts; `make test` checks that it still prints exactly `tests/expected-output.txt`:
+Run the demo and it follows the example from start to finish; `make test` checks that it still prints exactly `tests/expected-output.txt`:
 
 ```bash
 make run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. Recursion, for any element type | A recursive linear search for "Thu": Mon, Tue and Wed are not it, each passing the rest to the next call; Thu is found at index 3, 4 comparisons, depth 4. |
-| 2. The same recursion, three types | The same recursive traverse prints ints, day names and readings, 7 calls deep for each. |
-| 3. Comparison functions, recursively | Recursive binary search finds "Thu" in the sorted names with 3 comparisons, 3 calls deep; recursive find_max gives Thu 25 C for readings (6 comparisons) and Wed for names. |
-| 4. Insertion, deletion and reversal, recursively | insert_at(2) shifts 5 readings at depth 5; delete_at(0) shifts 7 at depth 7; reverse swaps 3 at depth 3. |
-| 5. The limit of recursion | On 1,000,000 ints, recursive binary search makes 20 comparisons, 20 calls deep; recursive linear search overflows the call stack, and the child process running it is stopped by SIGSEGV. |
+| Two arrays that must agree | Two arrays, and only our memory keeps them together |
+| One array of whole readings | Day and temperature are one element |
+| The hottest day | Six comparisons for seven days |
+| One after another | Linear search: five comparisons |
+| Half of it at a time | Binary search: two comparisons |
+| Making room | Five readings move to the right |
+| Closing a gap | Seven readings move to the left |
+| No room left | The capacity never changes |
+| A million readings | Halving keeps the stack of calls small |
+| Reading and searching | O(n) against O(log n) |
+| Adding, taking out, and space | O(1) at the end, O(n) at the front |
 
-Each act is drawn step by step in [the explained walkthrough](docs/static-array-v4-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/static-array-v4-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what that costs in the worked example, as the demo prints it.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what that costs in the worked example.
 
 | Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | In the example |
 | --- | --- | --- | --- | --- | --- |
@@ -185,7 +191,11 @@ The four static-array projects side by side (n elements):
 
 ```
 src/
-├── demo.c           Tells the story of the generic, recursive static array in five acts
+├── child.c          Runs work that may overflow the call stack, in a child process
+├── child.h          Runs work that may overflow the call stack, without losing the demo
+├── costs.c          Sums up costs the demo has measured
+├── costs.h          Sums up costs the demo has measured
+├── demo.c           Follows a weather station's week of temperatures: read, searched, corrected, and grown out of
 ├── elements.c       Comparison and print functions: the only code that knows what the elements really are
 ├── elements.h       The element types of the demo, and the comparison and print functions for each
 ├── generic_array.c  The generic array's operations, written recursively: each handles one element or one half
@@ -255,7 +265,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Static Array (Generic, Recursive), explained](docs/static-array-v4-explained.md) | every act, picture by picture |
+| [Static Array (Generic, Recursive), explained](docs/static-array-v4-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |

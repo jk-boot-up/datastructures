@@ -14,88 +14,126 @@ The recursive dynamic array grows and shrinks like any dynamic array, but copies
 
 Picture a family moving house, carrying one box at a time down a line of helpers. The first helper carries box 0 and then asks the next helper to carry the rest, and waits there until the whole move is finished. The second helper carries box 1, asks the next, and waits too. The last helper finds no boxes left and says "done", and only then can everyone go home. With four boxes, four helpers wait at once. With a million boxes, you would need a million helpers standing in the corridor at the same time, and the corridor is not that long: that is a stack overflow.
 
-## The 5 acts
+## The story
 
-### Act 1: A recursive copy
+### How long should it be?
 
-With four songs the playlist is full, so appending "Paper Moon" first resizes it to eight places. The copy is recursive: `copy(0)` copies Blue Sky into the new array and calls `copy(1)`, which copies Rain Dance and calls `copy(2)`, and so on. `copy(4)` finds no elements left and returns: that is the base case. Then the four waiting calls return one by one, the new array replaces the old, and the song is written. Four copies, with four frames on the call stack at the deepest point.
+![Too short, or far too long](images/story-1-1.png)
 
-![Four copy calls waiting on the stack, and the base case on top](images/act-1-1.png)
-
-**Four copy calls waiting on the stack, and the base case on top** Here is the call stack at the deepest point. Four copy calls, each waiting. On top, copy four, the base case. When it returns, the others return one by one.
+**Too short, or far too long** A music player keeps a playlist in an array. But an array has a fixed length, and nobody knows how many songs will be added. With four places, the fifth song has nowhere to go. With ten thousand places, nearly all of them stay empty. We want an array that grows when it has to.
 
 What the demo printed:
 
 ```
-capacity 4, size 4: full
-copy(0): newArr[0] = Blue Sky, then copy(1)
-  ... Rain Dance, Night Drive, Sunrise
-    copy(4): no elements left   <- base case
-4 copies at depth 4, then 1 write; capacity 8
+a plain array of 4 songs is full after 4, and the fifth has nowhere to go
+room for 10,000 songs would nearly always be empty
 ```
 
-### Act 2: Growing
+### Size and capacity
 
-The next three songs fill the spare places with one write each. The ninth song finds the array full again, and the resize to 16 copies 8 songs, 8 frames deep. Nine appends, two resizes, twelve copies: exactly the same counts as the loop version, because recursion does not change the time. Traversing the nine songs recursively goes 9 calls deep.
+![Four songs, and the array is full](images/story-2-1.png)
 
-![After the second resize: 9 songs in 16 places](images/act-2-1.png)
-
-**After the second resize: 9 songs in 16 places** Here is the playlist now. Nine songs in sixteen places. The second resize copied eight songs, with eight calls waiting at once.
+**Four songs, and the array is full** A dynamic array has a plain array inside, and remembers two numbers. The size is how many songs there are. The capacity is how many would fit. The new playlist has a capacity of four. The first four songs go straight into the next free place, one step for each.
 
 What the demo printed:
 
 ```
-append("Last Train"): capacity 16, 8 copies at depth 8
-9 songs appended, 2 resizes, 12 copies in total
-traverse: [Blue Sky, ... Last Train], depth 9
+a new playlist: size 0, capacity 4
+four songs: [Sunrise, Rainfall, Midnight, Harbour]
+size 4, capacity 4: full
 ```
 
-### Act 3: The middle, recursively
+### Twice the room
 
-Inserting "Intro" at the front calls `shiftRight` from the last song down to index 0: 9 shifts, 9 frames. Deleting index 5, "Paper Moon", calls `shiftLeft` from index 5: 4 shifts, 4 frames, and the freed place is cleared. A recursive linear search for "Firefly" asks `equals` at indexes 0 to 7 and finds it at index 7: 8 comparisons, 8 frames. In every case the depth equals the number of elements visited.
+![Four songs copied, one written](images/story-3-1.png)
 
-![insertAt(0, "Intro"): shiftRight moved all 9 songs, one call each](images/act-3-1.png)
-
-**insertAt(0, "Intro"): shiftRight moved all 9 songs, one call each** Here is the insertion. Intro, in purple, at index zero. The nine songs after it, in amber, each moved by one call of shift right.
+**Four songs copied, one written** Now comes the fifth song, and there is no room. So a new array is made, twice as long, with eight places. The four songs are copied over one by one, the fifth is written behind them, and the old array is given back. That was five steps instead of one.
 
 What the demo printed:
 
 ```
-insertAt(0, "Intro"): 9 shifts, depth 9
-deleteAt(5) removed "Paper Moon": 4 shifts, depth 4
-linearSearch("Firefly") = index 7: 8 comparisons, depth 8
+append(Lanterns): a new array of 8, 4 songs copied, 1 written; the copying is one call per song
 ```
 
-### Act 4: Shrinking, recursively
+### Why twice as long?
 
-With 9 songs in 16 places, `shrinkToFit` resizes to exactly 9 places: a recursive copy of 9 songs, 9 frames deep. Shrinking also happens by itself: an array of 17 songs has 32 places, and deleting from the end down to 8 songs, a quarter of 32, halves the capacity to 16 with a recursive copy of 8 songs.
+![Room for two more](images/story-4-1.png)
 
-![shrinkToFit: 16 places become 9, copied recursively](images/act-4-1.png)
-
-**shrinkToFit: 16 places become 9, copied recursively** Here is the shrink. The old array had sixteen places. The new one has exactly nine, and every song was copied by its own call.
+**Room for two more** The next song is easy again: there is room, and nothing is copied. Why twice as long, and not just one place longer? With one more place, every single song would mean copying the whole list again. By doubling, each copy buys as many free places as there were songs. The longer the list, the rarer the copying.
 
 What the demo printed:
 
 ```
-capacity 16, size 9
-shrinkToFit(): capacity 9, 9 copies at depth 9
-17 songs in 32 places, deleteAtEnd down to 8: capacity 16 (1 resize, 8 copies at depth 8)
+append(Fireflies): 0 copied, 1 written, because there is room again
 ```
 
-### Act 5: The limit of recursion
+### Moving a song to the front
 
-Appending a million songs works until a resize has to copy more elements than the call stack has room for frames. Then the recursive copy throws `StackOverflowError`, from inside an `append`, an operation that looks O(1) to its caller. The `dynamic-array-v1` project copies with a loop in O(1) extra space and finishes. This is the lesson of the project: recursion is fine when the depth is small, but a linear recursion hidden inside a routine operation becomes a crash as soon as the data grows.
+![Five songs move to make room](images/story-5-1.png)
 
-![A large resize needs one frame per element: the call stack runs out](images/act-5-1.png)
-
-**A large resize needs one frame per element: the call stack runs out** Here is the problem. One copy call per element, all waiting. For a big resize, that is more frames than the call stack can hold.
+**Five songs move to make room** Everything else works as in any array. To find Harbour, we look at one song after another, four in all. To move it to the front, it is taken out, and two songs close the gap. Then five songs make room at the front. Reading a song by its number is still one single step.
 
 What the demo printed:
 
 ```
-1,000,000 appends: StackOverflowError inside a resize, long before the end
-a recursive copy needs one frame per element, so a large resize overflows the call stack
-the dynamic-array-v1 project copies with a loop, in O(1) extra space, and finishes
+linearSearch(Harbour) = 3: 4 comparisons, depth 4
+deleteAt(3) = Harbour: 2 shifts left
+insertAt(0): 5 shifts right
+[Harbour, Sunrise, Rainfall, Midnight, Lanterns, Fireflies]
+```
+
+### Giving room back
+
+![A quarter full: half as long](images/story-6-1.png)
+
+**A quarter full: half as long** When songs are taken off, the array should not stay long for ever. When only a quarter of it is used, it is made half as long. Why not already at one half? Because then one song more and one song less could mean copying every time. And from an empty playlist, nothing can be taken: the program says so.
+
+What the demo printed:
+
+```
+down to 2 songs in 8 places: only a quarter full, so the array halves to 4
+deleteAtEnd() on an empty playlist: underflow: the array is empty
+```
+
+### One call for each song
+
+![One waiting call for each song](images/story-7-1.png)
+
+**One waiting call for each song** Here the copying is written without a loop: copy one song, and then let the function call itself for the rest. For a playlist that is fine. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. A loop needs only one variable, so long lists are copied with loops.
+
+What the demo printed:
+
+```
+copying one song per call works for a playlist, but not for a million songs: StackOverflowError
+each waiting call keeps a frame, so copying n songs needs O(n) of call stack; a loop needs none
+```
+
+### Adding a song
+
+![O(1), spread over many songs](images/story-8-1.png)
+
+**O(1), spread over many songs** What does it cost to add a song? The demo adds one thousand and twenty five. Nearly always it is one step. At worst it is one thousand and twenty five, when everything is copied. But that is so rare that the average is only three steps. So adding at the end is called O of one, amortised: a single one may be slow, but spread over all of them, each one is cheap.
+
+What the demo printed:
+
+```
+append, 1,025 times: best 1, average 3.0, worst 1,025 copies and writes
+the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised
+```
+
+### Searching, and space
+
+![Space O(n), at most about twice the songs](images/story-9-1.png)
+
+**Space O(n), at most about twice the songs** Searching looks at one song at best, at half of them on average, and at all of them at worst: O of n. Adding or taking out at the front moves every song, and at the end none. For space, the array may have twice as many places as songs, just after it has grown. The copying function also needs one waiting call for each song. To sum up: a dynamic array is an ordinary array that moves to a longer one before it is too late. Every programming language has one, and it is the list that you will use most.
+
+What the demo printed:
+
+```
+search: best 1, average 513.0, worst 1,025 comparisons
+insert or delete at the beginning: every song shifts, O(n); at the end: none
+space: O(n), with 1,025 songs in 2,048 places just after doubling: the most waste there is while growing
+already in Java: java.util.ArrayList
 ```
 
 ## The operations in code
@@ -201,7 +239,7 @@ Two base cases: no elements left (-1) and a match (i). Otherwise the rest of the
 
 ## The operations, and what they cost
 
-| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps, counted on the example |
 | --- | --- | --- | --- | --- | --- |
 | Traverse | Visit arr[i], then traverse from i + 1 | O(n) / O(n) / O(n) | O(n) | O(1) | depth 9 for 9 songs |
 | Access `get(i)` / update | One address calculation (not recursive) | O(1) / O(1) / O(1) | O(1) | O(1) | 1 step |

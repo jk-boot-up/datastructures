@@ -10,6 +10,17 @@ A **dynamic array** keeps a static array inside, with a **size** (elements in us
 
 > New to data structures? Read [Start here](../../START-HERE.md) first: it explains memory, references and counting steps in ten minutes.
 
+## The versions of this project
+
+The same structure is built more than once, and each version changes one idea. Take them in order.
+
+| Version | What is new in it |
+| --- | --- |
+| [`dynamic-array-v1`](../02-dynamic-array-v1/README.md) | Start here: plain loops and one simple element type |
+| **`dynamic-array-v2`** (this one) | The same operations, written recursively |
+| [`dynamic-array-v3`](../02-dynamic-array-v3/README.md) | The same structure with type parameters: any type of object |
+| [`dynamic-array-v4`](../02-dynamic-array-v4/README.md) | Generic and recursive: any type of object, operations written recursively |
+
 ## The everyday idea
 
 Picture a family moving house, carrying one box at a time down a line of helpers. The first helper carries box 0 and then asks the next helper to carry the rest, and waits there until the whole move is finished. The second helper carries box 1, asks the next, and waits too. The last helper finds no boxes left and says "done", and only then can everyone go home. With four boxes, four helpers wait at once. With a million boxes, you would need a million helpers standing in the corridor at the same time, and the corridor is not that long: that is a stack overflow.
@@ -33,29 +44,33 @@ Writing the loops of a dynamic array as recursions shows two things. First, how 
 | **recursion depth** | The most frames at once: 4 for a resize of 4 elements, n for a resize of n. |
 | **amortised O(1)** | The average time per append, counting the rare resize: unchanged by writing the copy recursively. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:
+Run the demo and it follows the example from start to finish, printing the real numbers that the tests check:
 
 ```bash
 ./gradlew run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. A recursive copy | The fifth song needs a resize to 8: copy(0) copies Blue Sky and calls copy(1), down to the base case copy(4); 4 copies at depth 4. |
-| 2. Growing | The ninth song resizes to 16 with 8 copies at depth 8; 9 appends make 2 resizes and 12 copies; traversal is 9 calls deep. |
-| 3. The middle, recursively | insertAt(0, "Intro") shifts 9 songs at depth 9; deleteAt(5) shifts 4 at depth 4; linearSearch("Firefly") finds index 7 at depth 8. |
-| 4. Shrinking, recursively | shrinkToFit copies 9 songs at depth 9 into exactly 9 places; deleting 17 songs down to 8 halves 32 places to 16 with 8 copies at depth 8. |
-| 5. The limit of recursion | Appending 1,000,000 songs throws StackOverflowError inside a resize, long before the end; the loop version finishes. |
+| How long should it be? | Too short, or far too long |
+| Size and capacity | Four songs, and the array is full |
+| Twice the room | Four songs copied, one written |
+| Why twice as long? | Room for two more |
+| Moving a song to the front | Five songs move to make room |
+| Giving room back | A quarter full: half as long |
+| One call for each song | One waiting call for each song |
+| Adding a song | O(1), spread over many songs |
+| Searching, and space | Space O(n), at most about twice the songs |
 
-Each act is drawn step by step in [the explained walkthrough](docs/dynamic-array-v2-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/dynamic-array-v2-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column counts the steps on the worked example, so every formula can be checked against a real number.
 
-| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps, counted on the example |
 | --- | --- | --- | --- | --- | --- |
 | Traverse | Visit arr[i], then traverse from i + 1 | O(n) / O(n) / O(n) | O(n) | O(1) | depth 9 for 9 songs |
 | Access `get(i)` / update | One address calculation (not recursive) | O(1) / O(1) / O(1) | O(1) | O(1) | 1 step |
@@ -186,9 +201,10 @@ The recursive dynamic array against the loop version and the related structures 
 
 ```
 src/main/java/com/jk/explore/dynamicarrayrecursive/
+├── Costs.java                      Sums up costs the demo has measured, and prints numbers the same way on every machine
 ├── Lines.java                      The demo's printed lines, kept in one {@code StringBuilder} so the tests can check them
 ├── RecursiveDynamicArray.java      A dynamic array (a resizable array) of strings whose operations are written recursively
-├── RecursiveDynamicArrayDemo.java  Tells the story of the recursive dynamic array in five acts, printing the real counts and the real depth of every recursion
+├── RecursiveDynamicArrayDemo.java  Follows a music playlist from its first song to a long one: it grows, is searched, reordered and shortened
 └── StepCounter.java                Counts what an array operation costs, so the demo prints real numbers instead of claims: element reads and writes, comparisons, shifts (moving an element to the next position), swaps, copies into a new array, and the deepest recursion reached (the most call-stack frames alive at once, which is the extra space a recursive version uses)
 ```
 
@@ -198,7 +214,7 @@ src/main/java/com/jk/explore/dynamicarrayrecursive/
 ./gradlew test
 ```
 
-21 tests in `DemoRunsTest`, `RecursiveDynamicArrayTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
+23 tests in `DemoRunsTest`, `RecursiveDynamicArrayTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
 
 ## Common mistakes
 
@@ -249,7 +265,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Dynamic Array (Recursive), explained](docs/dynamic-array-v2-explained.md) | every act, picture by picture |
+| [Dynamic Array (Recursive), explained](docs/dynamic-array-v2-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |
@@ -286,4 +302,4 @@ The append triggers a resize, whose copy goes four calls deep.
 
 ## Where this sits
 
-Part of the [data structures course](../../index.md), in *specialised*.
+Part of the [data structures course](../../index.md), in *arrays*.

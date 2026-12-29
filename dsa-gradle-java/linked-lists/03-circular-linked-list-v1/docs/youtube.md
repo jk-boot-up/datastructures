@@ -23,15 +23,15 @@ CHAPTERS
 00:00 Introduction
 00:47 The Everyday Idea
 01:16 The Words
-01:37 Act One — Players in a straight line
+01:37 Players in a straight line
 01:56 Players in a straight line
-02:05 Act Two — Join the ends: last.next is the first node
+02:05 Join the ends: last.next is the first node
 02:27 Join the ends: last.next is the first node
-02:34 Act Three — Turns, insertion and deletion
+02:34 Turns, insertion and deletion
 03:03 Turns, insertion and deletion
-03:16 Act Four — Waiting for null
+03:16 Waiting for null
 03:37 Waiting for null
-03:43 Act Five — Counting out, and the bill
+03:43 Counting out, and the bill
 04:09 Counting out, and the bill
 04:19 Time and Space Complexity
 04:46 Compared With Related Structures
@@ -53,15 +53,15 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:47 The Everyday Idea
 01:16 The Words
-01:37 Act One — Players in a straight line
+01:37 Players in a straight line
 01:56 Players in a straight line
-02:05 Act Two — Join the ends: last.next is the first node
+02:05 Join the ends: last.next is the first node
 02:27 Join the ends: last.next is the first node
-02:34 Act Three — Turns, insertion and deletion
+02:34 Turns, insertion and deletion
 03:03 Turns, insertion and deletion
-03:16 Act Four — Waiting for null
+03:16 Waiting for null
 03:37 Waiting for null
-03:43 Act Five — Counting out, and the bill
+03:43 Counting out, and the bill
 04:09 Counting out, and the bill
 04:19 Time and Space Complexity
 04:46 Compared With Related Structures

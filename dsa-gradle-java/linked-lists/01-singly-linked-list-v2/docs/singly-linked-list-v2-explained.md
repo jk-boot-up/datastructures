@@ -14,90 +14,149 @@ A recursive singly linked list treats a list as empty or a node followed by a sm
 
 Picture the treasure hunt run by a team of finders, one per clue. You ask the first finder how many clues are left. They do not walk the trail; they say "one, plus however many the next finder counts", and wait. The next finder says the same, and waits. The finder after the last clue finds nothing and says "zero": that is the base case. Then the answers come back up the line, each finder adding one. While the question travels down, every finder asked is standing there waiting: that is the call stack.
 
-## The 5 acts
+## The story
 
-### Act 1: A list is a node followed by a smaller list
+### A treasure hunt
 
-The recursive view of a list: either it is empty, `null`, or it is a node followed by a smaller list, `node.next`. Counting follows directly: the empty list has 0 nodes, and any other list has 1 plus the count of the rest. The demo traces it: `count(the oak tree) = 1 + count(rest)`, `count(the old well) = 1 + count(rest)`, and so on to `count(null) = 0`, the base case. Then the additions happen on the way back up, and the answer is 6. At the deepest point six calls were waiting on the call stack.
+![In an array, every clue moves](images/story-1-1.png)
 
-![Six count calls waiting on the stack, and the base case count(null) on top](images/act-1-1.png)
-
-**Six count calls waiting on the stack, and the base case count(null) on top** Here is the call stack. One frame per clue, each waiting for the count of the rest. On top, the empty list answers zero, and the answers flow back down.
+**In an array, every clue moves** Somebody prepares a treasure hunt. The clues are hidden at the oak, at the bridge and in the barn. The route is written down in an array, and then a new first clue is wanted. All three clues have to move one place. With a thousand clues, all one thousand would move, for a single new one.
 
 What the demo printed:
 
 ```
-count(the oak tree) = 1 + count(rest)
-  count(the old well) = 1 + count(rest) ... count(the chest)
-    count(null) = 0   <- base case: the empty list
-count() = 6, with 6 calls waiting at once
+the clues are at the oak, the bridge and the barn, in that order
+in an array, a new first clue shifts all 3; in a route of 1,000 clues, all 1,000
 ```
 
-### Act 2: Forwards and backwards
+### Each clue points at the next
 
-`display` appends this node's data and then displays the rest, so the clues come out from the oak tree to the chest. `displayReverse` does the same two things in the other order: it displays the rest first, and appends this node's data when that call returns, so the chest is printed first and the oak tree last. Both go six calls deep. With a loop, printing a singly linked list backwards needs a stack of your own; here the call stack does it.
+![The nodes may lie anywhere in memory](images/story-2-1.png)
 
-![displayReverse: the deepest call, the chest, prints first; each call prints as it returns](images/act-2-1.png)
-
-**displayReverse: the deepest call, the chest, prints first; each call prints as it returns** Here is the order of printing. The calls go down from the oak tree to the chest. The printing happens on the way back, so the chest is first.
+**The nodes may lie anywhere in memory** In a real treasure hunt it is much easier. Each clue only says where the next one is. A linked list works in the same way. Each element is a node, which holds a value and a pointer to the next node. The last one points at nothing, which is called null. The list itself only remembers the first node, the head.
 
 What the demo printed:
 
 ```
-display():        head -> the oak tree -> ... -> the chest -> null   depth 6
-displayReverse(): the chest <- the fountain <- the bridge <- the red gate <- the old well <- the oak tree <- (head)   depth 6
-printing after the recursive call instead of before it reverses the order
+head -> oak -> bridge -> barn -> null
+the list itself keeps only the first pointer, head, to oak
+count() = 3: 3 steps, depth 3: one node, plus the count of the rest
 ```
 
-### Act 3: Search and insertion, recursively
+### Walking along the list
 
-`search` compares this node with the key and, if it does not match, searches the rest with position + 1: the fountain is found at position 4 after 5 comparisons, 5 calls deep. `get(3)` calls itself three times. `insertAtEnd` uses the textbook pattern for changing a list: each call stores the result of the recursive call in `node.next` and returns itself, and the base case, the empty list after the chest, returns the new node, "the island". `insertAtPosition(1, "the mill")` recurses once, and at position 0 of the rest returns a new node pointing to the old well: 2 pointer changes.
+![Count = 3](images/story-3-1.png)
 
-![insertAtEnd: the empty list after the chest is replaced by the new node](images/act-3-1.png)
-
-**insertAtEnd: the empty list after the chest is replaced by the new node** Here is the insertion at the end. The recursion reached the empty list after the chest. The base case returned the new node, the island, and the chest stored it as its next.
+**Count = 3** How many clues are there? This is written with a function that calls itself. The number of clues from here is one, plus the number of clues from the next node on. When there is no next node, the answer is zero, and the waiting calls add up their ones.
 
 What the demo printed:
 
 ```
-search("the fountain") = position 4: 5 comparisons, depth 5
-get(3) = "the bridge": depth 3
-insertAtEnd("the island"): depth 6; the base case, the empty list at the end, becomes the new node
-insertAtPosition(1, "the mill"): depth 1, 2 pointers changed
-head -> the oak tree -> the mill -> the old well -> ... -> the chest -> the island -> null
+count() = 3: 3 steps, depth 3: one node, plus the count of the rest
 ```
 
-### Act 4: Deletion and reversal, recursively
+### A new first clue
 
-`deleteByKey` needs no `prev` pointer. Each call compares its node with the key; the call holding "the red gate" returns `node.next`, the bridge, instead of itself, and the call before it, the old well, stores that as its next: the red gate is skipped. 4 comparisons, depth 4. `deleteAtEnd` recurses to the last node, "the island", whose call returns `null`, so the chest's next becomes null: depth 6. `reverse` reverses the rest first, then hangs this node on its end with `node.next.next = node; node.next = null`; on 6 nodes it goes 5 deep, and the old last node, the chest, comes back as the new head.
+![Two pointers, and nothing moves](images/story-4-1.png)
 
-![reverse: the rest is already reversed; now bridge.next.next = bridge and bridge.next = null](images/act-4-1.png)
-
-**reverse: the rest is already reversed; now bridge.next.next = bridge and bridge.next = null** Here is one step of reverse. The rest of the list, from the fountain on, is already reversed. The fountain is pointed back at the bridge, and the bridge's next becomes null.
+**Two pointers, and nothing moves** Now the gate becomes the first clue. The gate points at the oak, and the head points at the gate. Two pointers are set, and nothing moves. It would be just as quick in a list of a million clues.
 
 What the demo printed:
 
 ```
-deleteByKey("the red gate"): 4 comparisons, depth 4; that call returns node.next instead of itself
-deleteAtEnd() removed "the island": depth 6
-reverse(): depth 5; reverse the rest, then hang this node on its end
-head -> the chest -> the fountain -> the bridge -> the old well -> the mill -> the oak tree -> null
+insertAtBeginning(gate): 2 pointers set, 0 steps, nothing shifted
 ```
 
-### Act 5: The limit of recursion
+### A clue in between
 
-Building a million-node list with `insertAtBeginning` is fine: each insertion is two pointer changes with no recursion. Counting it recursively is not: one frame per node, and the call stack runs out long before a million, so Java throws `StackOverflowError`. The loop in `singly-linked-list-v1` counts the same list with O(1) extra space. On lists, recursion depth equals the length; on balanced trees, later in the course, it is only the height, which is why recursion is the natural tool there.
+![Walk there, then set two pointers](images/story-5-1.png)
 
-![One frame per node: a million-node recursion overflows the stack](images/act-5-1.png)
-
-**One frame per node: a million-node recursion overflows the stack** One count call per node, all waiting. A million is far too many.
+**Walk there, then set two pointers** The well goes in between the oak and the bridge. First we walk to the oak. Then the well points at the bridge, and the oak points at the well. The change itself is quick again. What takes time is the walk to the right place.
 
 What the demo printed:
 
 ```
-1,000,000 nodes, built with insertAtBeginning: no recursion, O(1) each
-count(): StackOverflowError, one frame per node
-the loop in the singly-linked-list-v1 project counts them in O(1) extra space
+insertAtPosition(2, well): steps along 2, then 2 pointers set
+```
+
+### Where is the barn?
+
+![Five nodes looked at](images/story-6-1.png)
+
+**Five nodes looked at** To find the barn, we start at the head and look at one node after another. It is the fifth. If a place is not in the list at all, we only know it after every node has been looked at.
+
+What the demo printed:
+
+```
+search(barn) = 4: 5 comparisons, depth 5
+search(pond) = -1: 5 comparisons, every node
+```
+
+### A clue is taken away
+
+![The well points past the bridge](images/story-7-1.png)
+
+**The well points past the bridge** The bridge is closed, so its clue must go. The well simply points past it, at the barn. The bridge is not on the route any more, and its memory is given back. To take the first clue away, the head moves on. The last one is harder: we must walk to the node before it, because a node does not know who points at it.
+
+What the demo printed:
+
+```
+deleteByKey(bridge): the well now points past it, 1 pointer changed
+deleteAtBeginning() = gate: 0 steps
+deleteAtEnd() = barn: 2 steps to reach the node before it
+[oak -> well -> null]
+```
+
+### The hunt in reverse
+
+![Every pointer is turned round](images/story-8-1.png)
+
+**Every pointer is turned round** Next year the hunt runs the other way. No node moves. We walk along the list once, and turn each pointer round, so that it points at the node before. At the end, the old last node is the new head.
+
+What the demo printed:
+
+```
+every pointer turned round: [barn -> well -> oak -> null]
+```
+
+### How deep the calls go
+
+![One waiting call for each node](images/story-9-1.png)
+
+**One waiting call for each node** A function that calls itself for each node is short and easy to read. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. A loop needs one pointer, however long the list is. So real programs walk long lists with loops.
+
+What the demo printed:
+
+```
+counting a list of 1,000,000: StackOverflowError, one waiting call for each node
+a loop needs one pointer for any length, so long lists are walked with loops
+```
+
+### Fast at the front
+
+![O(1) at the front, O(n) at the end](images/story-10-1.png)
+
+**O(1) at the front, O(n) at the end** What does it all cost? Adding or taking away at the front is one step, in the best, the average and the worst case. That is O of one. At the end, the whole list must be walked every time, which is O of n.
+
+What the demo printed:
+
+```
+insert or delete at the beginning: 1 step in the best, average and worst case
+insert or delete at the end: the whole walk, O(n), every time
+```
+
+### Slow to search
+
+![O(n) to search](images/story-11-1.png)
+
+**O(n) to search** Searching among one thousand nodes takes one step at best, about five hundred on average, and a thousand at worst: O of n. For space, each element needs one more pointer. The functions that call themselves also need one waiting call for each node. To sum up: a linked list is quick to change, and slow to look things up in. An array is the other way round.
+
+What the demo printed:
+
+```
+search among 1,000: best 1, average 500.5, worst 1,000 comparisons
+space: one node and one pointer for each element, O(n); and O(n) of call stack for each walk
+already in Java: java.util.LinkedList, which links both ways
 ```
 
 ## The operations in code
@@ -241,7 +300,7 @@ Reverse the rest first; its last node is `node.next`, still reachable from `node
 
 ## The operations, and what they cost
 
-| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps, counted on the example |
 | --- | --- | --- | --- | --- | --- |
 | Display / display in reverse | This node, then the rest (or the rest, then this node) | O(n) / O(n) / O(n) | O(n) | O(1); in reverse, O(n) for a stack | depth 6 for 6 clues |
 | Count | 0 for null, otherwise 1 + count(node.next) | O(n) / O(n) / O(n) | O(n) | O(1) | 6, depth 6 |

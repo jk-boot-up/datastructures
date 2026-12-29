@@ -12,16 +12,21 @@
 | Start | Topic | Time |
 | --- | --- | --- |
 | 0:00 | The everyday idea and the picture | 10 min |
-| 0:10 | Act 1: A recursive copy of references | 7 min |
-| 0:17 | Act 2: Growing, and any type | 7 min |
-| 0:24 | Act 3: The middle, and equals, recursively | 7 min |
-| 0:31 | Act 4: Shrinking, recursively | 7 min |
-| 0:38 | Act 5: The limit of recursion | 7 min |
-| 0:45 | Try it yourself | 15 min |
+| 0:10 | How long should it be? | 4 min |
+| 0:14 | Size and capacity | 4 min |
+| 0:18 | Twice the room | 4 min |
+| 0:22 | Why twice as long? | 4 min |
+| 0:26 | Moving a song to the front | 4 min |
+| 0:30 | Giving room back | 4 min |
+| 0:34 | Songs, numbers, anything | 4 min |
+| 0:38 | One call for each song | 4 min |
+| 0:42 | Adding a song | 4 min |
+| 0:46 | Searching, and space | 4 min |
+| 0:50 | Try it yourself | 10 min |
 
 ## Walkthrough
 
-Recall both earlier projects. Trace the recursive copy of references on the board and show that the objects do not move. Run the demo; in act three, trace the recursive equals search. In act five, show the StackOverflowError and compare with ArrayList.
+Recall both earlier projects. Trace the recursive copy of references on the board and show that the objects do not move. Run the demo and trace the recursive equals search. Then show the StackOverflowError and compare with ArrayList.
 
 ## Exercises
 

@@ -11,16 +11,21 @@
 | Start | Topic | Time |
 | --- | --- | --- |
 | 0:00 | The everyday idea and the picture | 10 min |
-| 0:10 | Act 1: One class, any element type | 7 min |
-| 0:17 | Act 2: Node<T>: prev, a reference to the data, next | 7 min |
-| 0:24 | Act 3: Both ends, and equals in the middle | 7 min |
-| 0:31 | Act 4: Deleting at the ends through head and tail | 7 min |
-| 0:38 | Act 5: The same algorithm for every type | 7 min |
-| 0:45 | Try it yourself | 15 min |
+| 0:10 | Only forwards | 4 min |
+| 0:14 | A pointer each way | 4 min |
+| 0:18 | The bad photo goes | 4 min |
+| 0:22 | Taking the last one | 4 min |
+| 0:26 | Photos added anywhere | 4 min |
+| 0:30 | Newest first | 4 min |
+| 0:34 | The last photo | 4 min |
+| 0:38 | One list, any type | 4 min |
+| 0:42 | Fast at both ends | 4 min |
+| 0:46 | Slow to search | 4 min |
+| 0:50 | Try it yourself | 10 min |
 
 ## Walkthrough
 
-Replace String with T in the doubly list and run the demo. In act two, draw a node with three arrows. In act three, show equals finding a new Photo. Finish by comparing with java.util.LinkedList.
+Replace String with T in the doubly list and run the demo. Then draw a node with three arrows. Then show equals finding a new Photo. Finish by comparing with java.util.LinkedList.
 
 ## Exercises
 

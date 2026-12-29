@@ -1,0 +1,34 @@
+A help desk on a busy day
+  each request has some minutes left until it must be answered, and the one with the fewest is next
+  requests pour in all the time, so taking one in must be quick
+  the idea: do as little as possible now, and tidy up only when a request is answered
+
+A new request is one comparison
+  requests with 5 and 8 minutes, as top(those below): 5(8)
+  one with 3 minutes comes in, is compared with the top, and goes above it: 3(5(8))
+  9, 6 and 7 come in, and each is hung below the 3: 3(7 6 9 5(8))
+
+Two desks become one
+  the other desk: 4(10)
+  the two tops are compared, and that is all: 1 comparison
+  3(4(10) 7 6 9 5(8))
+
+The first one leaves a row
+  3 is answered, and 4, 7, 6, 9 and 5 are left in a row
+  first in pairs: 4 with 7, 6 with 9, and 5 stays alone
+  then from the last pair to the first: 5 with 6, and 4 with 5
+  4 comparisons, and the row is short again: 4(5(6(9) 8) 7 10)
+
+Answered one after another
+  4, 5, 6, 7, 8, 9, 10
+
+Good days and bad days
+  call stack: one call for each pair, so 339 deep for the first of 1,000
+  1,000 requests come in, in a mixed order: 1 comparison each, and none for the first
+  the first answer after that tidies up everything: 678 comparisons
+  all 1,000 answers: best 0, average 11.0, worst 678 comparisons
+  first, insert and merge: O(1), always
+  remove_first: average O(log n) over many answers, worst O(n) for a single one
+  a row of 1,000,000: the call stack overflowed and the operating system stopped the process
+  space: O(n), two pointers for each request
+  already in C++: nothing that can be merged like this

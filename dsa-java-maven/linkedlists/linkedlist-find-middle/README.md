@@ -189,7 +189,7 @@ Two things you get for free:
    `String middle = names.findMiddle();` — see the test
    [`matchesReferenceForEveryLength`](src/test/java/org/jk/dsa/learning/SinglyLinkedListTest.java).
 
-Demo 3 in [`Main.demoCustomType()`](src/main/java/org/jk/dsa/learning/Main.java#L75)
+The demo in [`Main.demoCustomType()`](src/main/java/org/jk/dsa/learning/Main.java#L75)
 puts a `Student` class into the very same list and finds its middle, proving the
 point. `Student` is written with **Lombok** — see
 [section 7.7](#77-lombok-annotation-processing) — while the `Book` type in the

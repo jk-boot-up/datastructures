@@ -41,7 +41,7 @@ public final class Main {
         demoOtherOperations();
     }
 
-    /** Demo 1: the headline example. */
+    /** The headline example. */
     private static void demoTheSlice() {
         banner("1. Reversing just the middle of the list");
 
@@ -53,7 +53,7 @@ public final class Main {
         System.out.println("A and E never moved. Only the slice B C D was flipped.");
     }
 
-    /** Demo 2: what every possible slice does to the same list. */
+    /** What every possible slice does to the same list. */
     private static void demoEverySlice() {
         banner("2. Every slice of A B C D E");
 
@@ -66,7 +66,7 @@ public final class Main {
         }
     }
 
-    /** Demo 3: the cases that break naive implementations. */
+    /** The cases that break naive implementations. */
     private static void demoEdgeCases() {
         banner("3. The edge cases worth knowing");
 
@@ -90,7 +90,7 @@ public final class Main {
         System.out.println("the whole list        : " + whole + "   (same as reverse())");
     }
 
-    /** Demo 4: the SAME class holding Integers -- that is generics. */
+    /** The SAME class holding Integers -- that is generics. */
     private static void demoIntegers() {
         banner("4. The same class, now holding Integers");
 
@@ -105,7 +105,7 @@ public final class Main {
         System.out.println("numbers.get(0) + 5    : " + (head + 5));
     }
 
-    /** Demo 5: any type at all works, including your own. */
+    /** Any type at all works, including your own. */
     private static void demoCustomType() {
         banner("5. A list of your own type (a Lombok bean)");
 
@@ -132,7 +132,7 @@ public final class Main {
     }
 
     /**
-     * Demo 6: the slice reversal printed one step at a time.
+     * The slice reversal printed one step at a time.
      *
      * <p>This mirrors the loop inside
      * {@link SinglyLinkedList#reverseBetween(int, int)}. It is written out here
@@ -188,7 +188,7 @@ public final class Main {
         System.out.println("result  " + chain(sentinel.next));
     }
 
-    /** Demo 7: the other list operations, with their costs. */
+    /** The other list operations, with their costs. */
     private static void demoOtherOperations() {
         banner("7. The other operations");
 
@@ -247,7 +247,7 @@ public final class Main {
     }
 
     /**
-     * A tiny domain type used by demo 5 to prove the list really is generic.
+     * A tiny domain type used by {@code demoCustomType} to prove the list really is generic.
      *
      * <p>Written with <b>Lombok</b>: the three annotations below replace the
      * constructor, two getters and two setters. Run

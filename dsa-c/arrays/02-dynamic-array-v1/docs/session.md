@@ -12,16 +12,19 @@
 | Start | Topic | Time |
 | --- | --- | --- |
 | 0:00 | The everyday idea and the picture | 10 min |
-| 0:10 | Act 1: A playlist in a fixed array | 7 min |
-| 0:17 | Act 2: Size and capacity | 7 min |
-| 0:24 | Act 3: Full? Double it | 7 min |
-| 0:31 | Act 4: The middle, and the spare places | 7 min |
-| 0:38 | Act 5: The bill | 7 min |
-| 0:45 | Try it yourself | 15 min |
+| 0:10 | How long should it be? | 4 min |
+| 0:14 | Size and capacity | 4 min |
+| 0:18 | Twice the room | 4 min |
+| 0:22 | Why twice as long? | 4 min |
+| 0:26 | Moving a song to the front | 4 min |
+| 0:30 | Giving room back | 4 min |
+| 0:34 | Adding a song | 4 min |
+| 0:38 | Searching, and space | 4 min |
+| 0:42 | Try it yourself | 18 min |
 
 ## Walkthrough
 
-Begin with the house-moving analogy. Run the demo and pause after act one: ask the class to guess how many copies 1,000 songs cost when growing by one place, then reveal 499,494. In act three, add up 4 + 8 + 16 + ... + 512 on the board and compare with 1,020. In act four, act out the insert with people standing in a row, everyone stepping right. Close with act five and the memory trade-off, and compare C's choice of 1.5.
+Begin with the house-moving analogy. Run the demo and pause after its opening: ask the class to guess how many copies 1,000 songs cost when growing by one place, then reveal 499,494. Then add up 4 + 8 + 16 + ... + 512 on the board and compare with 1,020. After that, act out the insert with people standing in a row, everyone stepping right. Close with the memory trade-off, and compare C's choice of 1.5.
 
 ## Exercises
 

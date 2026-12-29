@@ -62,23 +62,23 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of a train, coupled front and back. Its carriages can carry anything: passengers, coal, cars. The couplings work the same whatever is inside. That is a generic doubly linked list.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. A node of T has a previous pointer, data of type T, and a next pointer. The list keeps head and tail. The data is a reference. And equals compares contents.</p>
-<h2 id="4-act-one-one-class-any-element-type">4. Act One — One class, any element type</h2>
+<h2 id="4-one-class-any-element-type">4. One class, any element type</h2>
 <p>First, one class for any type. The same doubly linked list holds the photo names, the sizes, and photos of our own. The sizes are displayed backward, from the tail. The same code, in either direction, for every type.</p>
 <h2 id="5-one-class-any-element-type">5. One class, any element type</h2>
 <p>Here are the sizes. Integers, linked both ways, with head and tail.</p>
-<h2 id="6-act-two-node-t-prev-a-reference-to-the-data-next">6. Act Two — Node&lt;T&gt;: prev, a reference to the data, next</h2>
+<h2 id="6-node-t-prev-a-reference-to-the-data-next">6. Node&lt;T&gt;: prev, a reference to the data, next</h2>
 <p>What does a node hold? Three references: previous, the data, and next. The head's previous is null. The tail's next is null. And the data is a reference to the photo, not a copy.</p>
 <h2 id="7-node-t-prev-a-reference-to-the-data-next">7. Node&lt;T&gt;: prev, a reference to the data, next</h2>
 <p>Here are the two ends. Nothing before the head, nothing after the tail.</p>
-<h2 id="8-act-three-both-ends-and-equals-in-the-middle">8. Act Three — Both ends, and equals in the middle</h2>
+<h2 id="8-both-ends-and-equals-in-the-middle">8. Both ends, and equals in the middle</h2>
 <p>Now both ends, and the middle. Inserting at the beginning and the end walks nowhere. A new photo, the dog, is found by equals at position three. Inserting the garden sets four pointers. Deleting the cake changes two.</p>
 <h2 id="9-both-ends-and-equals-in-the-middle">9. Both ends, and equals in the middle</h2>
 <p>Here is the album now.</p>
-<h2 id="10-act-four-deleting-at-the-ends-through-head-and-tail">10. Act Four — Deleting at the ends through head and tail</h2>
+<h2 id="10-deleting-at-the-ends-through-head-and-tail">10. Deleting at the ends through head and tail</h2>
 <p>Deleting at both ends. The airport and the river go, with no walking: two pointer changes each. And deleting from an empty list is an underflow.</p>
 <h2 id="11-deleting-at-the-ends-through-head-and-tail">11. Deleting at the ends through head and tail</h2>
 <p>Here is the album without its two ends.</p>
-<h2 id="12-act-five-the-same-algorithm-for-every-type">12. Act Five — The same algorithm for every type</h2>
+<h2 id="12-the-same-algorithm-for-every-type">12. The same algorithm for every type</h2>
 <p>One algorithm for every type. Reverse swaps the pointers of every node, then head and tail. Twelve pointer changes for the sizes, and the same twelve for the names. Generics change the type, not the algorithm.</p>
 <h2 id="13-the-same-algorithm-for-every-type">13. The same algorithm for every type</h2>
 <p>Here are the reversed sizes.</p>

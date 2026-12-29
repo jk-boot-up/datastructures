@@ -62,23 +62,23 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of a treasure hunt run by a team of finders, one for each clue. You ask the first finder how many clues are left. They say: one, plus however many the next finder counts. And they wait. The next finder says the same, and waits. After the last clue there is nobody, and the answer is zero. That is the base case. Then the answers come back, each finder adding one.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. A list is either empty, or a node followed by a smaller list. The base case is the empty list, or the node you are looking for. The recursive case handles this node, and calls itself on the next. A method that changes the list returns the new first node. And the depth is one frame per node visited.</p>
-<h2 id="4-act-one-a-list-is-a-node-followed-by-a-smaller-list">4. Act One — A list is a node followed by a smaller list</h2>
+<h2 id="4-a-list-is-a-node-followed-by-a-smaller-list">4. A list is a node followed by a smaller list</h2>
 <p>First, the recursive view of a list. A list is either empty, or a node followed by a smaller list. So the count of a list is one, plus the count of the rest. And the count of the empty list is zero. That is the base case. The oak tree asks the old well, which asks the red gate, and so on, until the empty list answers zero. Six calls wait at once.</p>
 <h2 id="5-a-list-is-a-node-followed-by-a-smaller-list">5. A list is a node followed by a smaller list</h2>
 <p>Here is the call stack. One frame per clue, each waiting for the count of the rest. On top, the empty list answers zero, and the answers flow back down.</p>
-<h2 id="6-act-two-forwards-and-backwards">6. Act Two — Forwards and backwards</h2>
+<h2 id="6-forwards-and-backwards">6. Forwards and backwards</h2>
 <p>Now display, forwards and backwards. Display prints this clue, then the rest. Display reverse prints the rest first, and this clue afterwards, on the way back. So the chest comes out first, and the oak tree last. Just two lines swapped, and the call stack does the reversing.</p>
 <h2 id="7-forwards-and-backwards">7. Forwards and backwards</h2>
 <p>Here is the order of printing. The calls go down from the oak tree to the chest. The printing happens on the way back, so the chest is first.</p>
-<h2 id="8-act-three-search-and-insertion-recursively">8. Act Three — Search and insertion, recursively</h2>
+<h2 id="8-search-and-insertion-recursively">8. Search and insertion, recursively</h2>
 <p>Search and insertion, recursively. Search asks: is it this clue? If not, search the rest. The fountain is found at depth five. Insert at end goes all the way down, to the empty list after the chest. That empty list is replaced by the new node, and each call on the way back stores the result in its next pointer.</p>
 <h2 id="9-search-and-insertion-recursively">9. Search and insertion, recursively</h2>
 <p>Here is the insertion at the end. The recursion reached the empty list after the chest. The base case returned the new node, the island, and the chest stored it as its next.</p>
-<h2 id="10-act-four-deletion-and-reversal-recursively">10. Act Four — Deletion and reversal, recursively</h2>
+<h2 id="10-deletion-and-reversal-recursively">10. Deletion and reversal, recursively</h2>
 <p>Deletion and reversal. Delete by key needs no previous pointer. The call holding the red gate returns the node after it, instead of itself. The call before stores that, and the red gate is skipped. Reverse reverses the rest of the list first. Then it hangs this node on the end. The chest comes back up as the new head.</p>
 <h2 id="11-deletion-and-reversal-recursively">11. Deletion and reversal, recursively</h2>
 <p>Here is one step of reverse. The rest of the list, from the fountain on, is already reversed. The fountain is pointed back at the bridge, and the bridge's next becomes null.</p>
-<h2 id="12-act-five-the-limit-of-recursion">12. Act Five — The limit of recursion</h2>
+<h2 id="12-the-limit-of-recursion">12. The limit of recursion</h2>
 <p>And the limit. We build a million nodes, inserting at the beginning, with no recursion at all. Then we count them recursively. One frame per node. The call stack runs out, and Java throws a stack overflow error. The loop version counts them with order one extra space.</p>
 <h2 id="13-the-limit-of-recursion">13. The limit of recursion</h2>
 <p>One count call per node, all waiting. A million is far too many.</p>

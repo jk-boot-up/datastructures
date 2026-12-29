@@ -10,6 +10,17 @@ A **dynamic array** is an array that grows by itself. Inside, it keeps an ordina
 
 > New to data structures? Read [Start here](../../START-HERE.md) first: it explains memory, references and counting steps in ten minutes.
 
+## The versions of this project
+
+The same structure is built more than once, and each version changes one idea. Take them in order.
+
+| Version | What is new in it |
+| --- | --- |
+| **`dynamic-array-v1`** (this one) | Start here: plain loops and one simple element type |
+| [`dynamic-array-v2`](../02-dynamic-array-v2/README.md) | The same operations, written recursively |
+| [`dynamic-array-v3`](../02-dynamic-array-v3/README.md) | The same structure with type parameters: any type of object |
+| [`dynamic-array-v4`](../02-dynamic-array-v4/README.md) | Generic and recursive: any type of object, operations written recursively |
+
 ## The everyday idea
 
 Think of a family moving house. They buy a house with a few spare bedrooms. Each new child takes a spare room, and nothing else changes. When every room is full, they move to a house twice the size, carrying every belonging across in one big move. Moving is hard work, but because the new house is twice as big, it will be a long time before they have to move again. That is a dynamic array: cheap to add to almost every time, and an occasional big move.
@@ -33,29 +44,32 @@ A static array cannot grow: a fifth song in a four-place array stops the program
 | **copy** | Carrying one value from the old array into the new one during a resize. The demo counts them. |
 | **amortised cost** | The average cost of an operation over many uses, counting the rare expensive one. Adding is amortised one step. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:
+Run the demo and it follows the example from start to finish, printing the real numbers that the tests check:
 
 ```bash
 ./gradlew run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. A playlist in a fixed array | Four songs fill a `new String[4]`; the fifth throws, and growing one place at a time would cost 499,494 copies for 1,000 songs. |
-| 2. Size and capacity | The dynamic array keeps 4 places but only 3 in use: size 3, capacity 4; adding the fourth song is 1 step and fills it. |
-| 3. Full? Double it | The fifth song makes an 8-place array and copies 4; the ninth makes 16 and copies 8. 1,000 songs cost 1,020 copies, not 499,494. |
-| 4. The middle, and the spare places | insertAt(0) shifts 9 songs; deleteAt(5) shifts 4; a spare place cannot be read; shrinkToFit gives 7 places back. |
-| 5. The bill | The one append that resizes at 512 songs copies all 512; at 513 songs 511 of 1,024 places are spare; deleting down to 256 halves the capacity. |
+| How long should it be? | Too short, or far too long |
+| Size and capacity | Four songs, and the array is full |
+| Twice the room | Four songs copied, one written |
+| Why twice as long? | Room for two more |
+| Moving a song to the front | Five songs move to make room |
+| Giving room back | A quarter full: half as long |
+| Adding a song | O(1), spread over many songs |
+| Searching, and space | Space O(n), at most about twice the songs |
 
-Each act is drawn step by step in [the explained walkthrough](docs/dynamic-array-v1-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/dynamic-array-v1-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column counts the steps on the worked example, so every formula can be checked against a real number.
 
-| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |
 | --- | --- | --- | --- | --- |
 | Traverse | Visit arr[0] to arr[size-1] once | O(n) / O(n) / O(n) | O(1) | one read per element |
 | Access `get(i)` | Return arr[i], by address calculation | O(1) / O(1) / O(1) | O(1) | 1 step |
@@ -187,8 +201,9 @@ How a dynamic array compares with the structures it is usually weighed against (
 
 ```
 src/main/java/com/jk/explore/dynamicarray/
+├── Costs.java             Sums up costs the demo has measured, and prints numbers the same way on every machine
 ├── DynamicArray.java      A dynamic array (a resizable array) of strings: a static array inside, replaced by a bigger one when it is full
-├── DynamicArrayDemo.java  Tells the story of the dynamic array in five acts, printing the real step counts
+├── DynamicArrayDemo.java  Follows a music playlist from its first song to a long one: it grows, is searched, reordered and shortened
 ├── Lines.java             The demo's printed lines, kept in one {@code StringBuilder} so the tests can check them
 └── StepCounter.java       Counts the steps a dynamic array takes, so the demo can print real numbers
 ```
@@ -199,7 +214,7 @@ src/main/java/com/jk/explore/dynamicarray/
 ./gradlew test
 ```
 
-29 tests in `DemoRunsTest`, `DynamicArrayTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
+30 tests in `DemoRunsTest`, `DynamicArrayTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
 
 ## Common mistakes
 
@@ -252,7 +267,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Dynamic Array, explained](docs/dynamic-array-v1-explained.md) | every act, picture by picture |
+| [Dynamic Array, explained](docs/dynamic-array-v1-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |
@@ -289,4 +304,4 @@ The array is full, so the append resizes: a new array of 8, four copies, then th
 
 ## Where this sits
 
-Part of the [data structures course](../../index.md), in *specialised*.
+Part of the [data structures course](../../index.md), in *arrays*.

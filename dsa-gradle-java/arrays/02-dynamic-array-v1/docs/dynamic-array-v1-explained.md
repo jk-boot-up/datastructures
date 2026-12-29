@@ -14,106 +14,113 @@ A dynamic array is an ordinary array with spare places, which it swaps for one t
 
 Think of a family moving house. They buy a house with a few spare bedrooms. Each new child takes a spare room, and nothing else changes. When every room is full, they move to a house twice the size, carrying every belonging across in one big move. Moving is hard work, but because the new house is twice as big, it will be a long time before they have to move again. That is a dynamic array: cheap to add to almost every time, and an occasional big move.
 
-## The 5 acts
+## The story
 
-### Act 1: A playlist in a fixed array
+### How long should it be?
 
-The playlist starts in a plain array of four places. Four songs fill it, and the fifth fails with `ArrayIndexOutOfBoundsException: Index 4 out of bounds for length 4`: an array's length never changes. The obvious fix is to make a new array one place bigger for every song, copying everything across each time. It works, but the copies pile up: the fifth song copies four, the sixth copies five, the seventh copies six, and 1,000 songs copy 499,494 values in total. Each append gets slower as the list grows.
+![Too short, or far too long](images/story-1-1.png)
 
-![Four places, four songs, and no index 4 for the fifth](images/act-1-1.png)
-
-**Four places, four songs, and no index 4 for the fifth** Here is the full array. Four places, numbered zero to three, and four songs. The fifth song would need index four, which does not exist. So the program stops.
-
-![Growing by one: the fifth song copies 4, the sixth copies 5, the seventh copies 6](images/act-1-2.png)
-
-**Growing by one: the fifth song copies 4, the sixth copies 5, the seventh copies 6** Growing by one place each time means copying everything, every time. The fifth song copies four. The sixth copies five. The seventh copies six. The copies grow with the array, and a thousand songs cost four hundred and ninety nine thousand, four hundred and ninety four of them.
+**Too short, or far too long** A music player keeps a playlist in an array. But an array has a fixed length, and nobody knows how many songs will be added. With four places, the fifth song has nowhere to go. With ten thousand places, nearly all of them stay empty. We want an array that grows when it has to.
 
 What the demo printed:
 
 ```
-String[] playlist = new String[4]: Blue Sky, Rain Dance, Night Drive, Sunrise
-a fifth song: ArrayIndexOutOfBoundsException: Index 4 out of bounds for length 4
-growing by one place each time, 1,000 songs cost 499,494 copies
+a plain array of 4 songs is full after 4, and the fifth has nowhere to go
+room for 10,000 songs would nearly always be empty
 ```
 
-### Act 2: Size and capacity
+### Size and capacity
 
-The dynamic array holds an ordinary array inside and two numbers about it. The **capacity** is how many places the inside array has; the **size** is how many are in use. After three songs, the capacity is 4 and the size is 3: one spare place, drawn dashed. Adding a song writes it into index `size` and adds one to the size: one step, no copying. After the fourth song the size equals the capacity, and the array is full.
+![Four songs, and the array is full](images/story-2-1.png)
 
-![Capacity 4, size 3: one spare place, drawn dashed](images/act-2-1.png)
-
-**Capacity 4, size 3: one spare place, drawn dashed** Here it is. Four places inside, and three songs. The dashed place is spare. It is not part of the array yet. The size, three, points at it: that is where the next song will go.
-
-![Add Sunrise: written into index 3, size becomes 4. One step, and now full](images/act-2-2.png)
-
-**Add Sunrise: written into index 3, size becomes 4. One step, and now full** Adding Sunrise writes it into index three, and the size becomes four. One step. No copying. But now the size equals the capacity. There are no spare places left.
+**Four songs, and the array is full** A dynamic array has a plain array inside, and remembers two numbers. The size is how many songs there are. The capacity is how many would fit. The new playlist has a capacity of four. The first four songs go straight into the next free place, one step for each.
 
 What the demo printed:
 
 ```
-capacity 4, size 3: [Blue Sky, Rain Dance, Night Drive]
-append("Sunrise"): 1 step, capacity 4, size 4, now full
+a new playlist: size 0, capacity 4
+four songs: [Sunrise, Rainfall, Midnight, Harbour]
+size 4, capacity 4: full
 ```
 
-### Act 3: Full? Double it
+### Twice the room
 
-Adding "Paper Moon" to the full array triggers a resize: a new array of 8 places, twice the capacity, and the four songs copied across one by one, then the new song written. The next three songs each take one step. The ninth song finds the array full again and doubles it to 16, copying 8. Nine songs, two resizes, 12 copies. Because each resize doubles the room, resizes get rarer as the array grows: for 1,000 songs the copies add up to 4 + 8 + 16 + ... + 512 = 1,020, about one per song, against 499,494 when growing by one place. That is why adding is called one step "amortised": an occasional big copy, spread over many cheap appends.
+![Four songs copied, one written](images/story-3-1.png)
 
-![The resize: a new array of 8, the 4 songs copied across, then Paper Moon written](images/act-3-1.png)
-
-**The resize: a new array of 8, the 4 songs copied across, then Paper Moon written** Here is the resize. The old array of four, and the new array of eight. The four songs are copied across, in purple. Paper Moon goes into index four. And now there are three spare places, so the next three songs cost one step each.
-
-![Doubling: copies of 4, then 8, then 16 ... 1,000 songs cost 1,020 copies, about 1 each](images/act-3-2.png)
-
-**Doubling: copies of 4, then 8, then 16 ... 1,000 songs cost 1,020 copies, about 1 each** Why is doubling so much cheaper? Because each resize buys as much room as everything copied so far. Four copies buy four free appends. Eight copies buy eight. For a thousand songs, the copies add up to one thousand and twenty. About one per song. Growing by one place cost almost five hundred times as much.
+**Four songs copied, one written** Now comes the fifth song, and there is no room. So a new array is made, twice as long, with eight places. The four songs are copied over one by one, the fifth is written behind them, and the old array is given back. That was five steps instead of one.
 
 What the demo printed:
 
 ```
-append("Paper Moon"): full, new array of 8 places, 4 songs copied, then 1 write
-3 more songs: 1 step each, capacity 8, size 8
-append("Last Train"): full again, new array of 16 places, 8 songs copied
-9 songs appended, 2 resizes, 12 copies in total
-1,000 appends by doubling: 1,020 copies, about 1 per song (growing by one: 499,494)
+append(Lanterns): a new array of 8, 4 songs copied, 1 written
 ```
 
-### Act 4: The middle, and the spare places
+### Why twice as long?
 
-Adding at the end is cheap, but the middle is as costly as in any array. Inserting "Intro" at the front shifts all nine songs one place to the right. Deleting index 5, "Paper Moon", shifts the four songs after it one place to the left. After that the capacity is 16 and the size is 9, so 7 places are spare. Those spare places are not part of the array: `get(9)` throws `IndexOutOfBoundsException: Index 9 out of bounds for length 9`, because the array holds nine songs even though the array inside has sixteen places. When no more songs are coming, `shrinkToFit` makes an array of exactly 9 places and copies the 9 songs into it, giving the spare memory back.
+![Room for two more](images/story-4-1.png)
 
-![Insert Intro at index 0: all 9 songs shifted one place right](images/act-4-1.png)
-
-**Insert Intro at index 0: all 9 songs shifted one place right** To put the intro in index zero, every song must shift one place to the right, starting from the last. Nine shifts. The dynamic array made adding at the end cheap, but the front is still expensive.
-
-![Size 9, capacity 16: the 7 dashed places are spare, and get(9) is refused](images/act-4-2.png)
-
-**Size 9, capacity 16: the 7 dashed places are spare, and get(9) is refused** After deleting one song, nine remain, in an array of sixteen places. The seven dashed places are spare. Asking for index nine is refused, because the array only holds nine songs, numbered zero to eight. Capacity is room. Size is what is stored.
+**Room for two more** The next song is easy again: there is room, and nothing is copied. Why twice as long, and not just one place longer? With one more place, every single song would mean copying the whole list again. By doubling, each copy buys as many free places as there were songs. The longer the list, the rarer the copying.
 
 What the demo printed:
 
 ```
-insertAt(0, "Intro"): 9 songs shifted right
-deleteAt(5) removed "Paper Moon": 4 songs shifted left
-capacity 16, size 9: 7 places spare
-get(9), a spare place: IndexOutOfBoundsException: Index 9 out of bounds for length 9
-shrinkToFit(): capacity 9, 9 songs copied
+append(Fireflies): 0 copied, 1 written, because there is room again
 ```
 
-### Act 5: The bill
+### Moving a song to the front
 
-Doubling has two costs. The first is memory: just after a resize, almost half the places are spare. At 513 songs the capacity is 1,024, so 511 places hold nothing. The second is the occasional slow append: most appends are one step, but the one that finds the array full copies everything. Adding the 513th song copies all 512 before it. Averaged over all the appends it is still about one step each, but a program that must never pause, such as live audio, may notice that one append. Deleting gives memory back: when `deleteAtEnd` leaves only a quarter of the array in use, 256 of 1,024, the capacity halves to 512. Java's `ArrayList` makes the same trade when growing, starting at 10 places and growing by half each time rather than doubling, which wastes less memory at the price of a few more copies; it never shrinks by itself.
+![Five songs move to make room](images/story-5-1.png)
 
-![Just after a resize, nearly half the places are spare](images/act-5-1.png)
-
-**Just after a resize, nearly half the places are spare** Here is the memory cost, drawn small. Five songs, just after a resize to eight places: three are spare. At five hundred and thirteen songs, it is five hundred and eleven. Doubling trades memory for speed.
+**Five songs move to make room** Everything else works as in any array. To find Harbour, we look at one song after another, four in all. To move it to the front, it is taken out, and two songs close the gap. Then five songs make room at the front. Reading a song by its number is still one single step.
 
 What the demo printed:
 
 ```
-the one append that resizes at 512 songs copies 512 of them
-513 songs: capacity 1024, 511 places spare, almost half
-deleteAtEnd down to 256 songs, a quarter of 1024: capacity halves to 512 (1 resize)
-already in Java: java.util.ArrayList, which starts at 10 places and grows by half each time
+linearSearch(Harbour) = 3: 4 comparisons
+deleteAt(3) = Harbour: 2 shifts left
+insertAt(0): 5 shifts right
+[Harbour, Sunrise, Rainfall, Midnight, Lanterns, Fireflies]
+```
+
+### Giving room back
+
+![A quarter full: half as long](images/story-6-1.png)
+
+**A quarter full: half as long** When songs are taken off, the array should not stay long for ever. When only a quarter of it is used, it is made half as long. Why not already at one half? Because then one song more and one song less could mean copying every time. And from an empty playlist, nothing can be taken: the program says so.
+
+What the demo printed:
+
+```
+down to 2 songs in 8 places: only a quarter full, so the array halves to 4
+deleteAtEnd() on an empty playlist: underflow: the array is empty
+```
+
+### Adding a song
+
+![O(1), spread over many songs](images/story-7-1.png)
+
+**O(1), spread over many songs** What does it cost to add a song? The demo adds one thousand and twenty five. Nearly always it is one step. At worst it is one thousand and twenty five, when everything is copied. But that is so rare that the average is only three steps. So adding at the end is called O of one, amortised: a single one may be slow, but spread over all of them, each one is cheap.
+
+What the demo printed:
+
+```
+append, 1,025 times: best 1, average 3.0, worst 1,025 copies and writes
+the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised
+```
+
+### Searching, and space
+
+![Space O(n), at most about twice the songs](images/story-8-1.png)
+
+**Space O(n), at most about twice the songs** Searching looks at one song at best, at half of them on average, and at all of them at worst: O of n. Adding or taking out at the front moves every song, and at the end none. For space, the array may have twice as many places as songs, just after it has grown. To sum up: a dynamic array is an ordinary array that moves to a longer one before it is too late. Every programming language has one, and it is the list that you will use most.
+
+What the demo printed:
+
+```
+search: best 1, average 513.0, worst 1,025 comparisons
+insert or delete at the beginning: every song shifts, O(n); at the end: none
+space: O(n), with 1,025 songs in 2,048 places just after doubling: the most waste there is while growing
+already in Java: java.util.ArrayList
 ```
 
 ## The operations in code
@@ -217,7 +224,7 @@ Resize first if full, then the same shift as a static array: from the end down t
 
 ## The operations, and what they cost
 
-| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |
 | --- | --- | --- | --- | --- |
 | Traverse | Visit arr[0] to arr[size-1] once | O(n) / O(n) / O(n) | O(1) | one read per element |
 | Access `get(i)` | Return arr[i], by address calculation | O(1) / O(1) / O(1) | O(1) | 1 step |

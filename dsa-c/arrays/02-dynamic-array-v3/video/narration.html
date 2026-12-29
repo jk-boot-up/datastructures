@@ -62,23 +62,23 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Picture moving house with boxes. The removals firm does not need to know what is in the boxes, only that every box is the same size. When the van is full, they bring one twice as big, and carry every box across. To find a particular box, they ask you, because you know what is inside. That is a generic dynamic array.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. The element size is how many bytes one element takes. Size is how many are in use, and capacity how many fit. A resize makes a new block, and copies every element's bytes. Mem copy copies bytes without knowing their type. And the comparison function is the one piece that knows the type.</p>
-<h2 id="4-act-one-one-array-type-any-element-type">4. Act One — One array type, any element type</h2>
+<h2 id="4-one-array-type-any-element-type">4. One array type, any element type</h2>
 <p>First, one array type for any element type. The same code holds song titles, play counts, and whole songs. It knows only how many bytes one element takes. Eight for a pointer, four for an integer, twenty for a song.</p>
 <h2 id="5-one-array-type-any-element-type">5. One array type, any element type</h2>
 <p>Here are two of them. Titles and play counts. The same code, four places each, three in use.</p>
-<h2 id="6-act-two-full-double-it-copying-bytes">6. Act Two — Full? Double it, copying bytes</h2>
+<h2 id="6-full-double-it-copying-bytes">6. Full? Double it, copying bytes</h2>
 <p>Now the playlist fills up. Appending a fifth song needs a bigger block: room for eight songs. Four songs are copied across, eighty bytes. The old block is freed. Nine songs end in a block of sixteen places.</p>
 <h2 id="7-full-double-it-copying-bytes">7. Full? Double it, copying bytes</h2>
 <p>Here is the resize. The old block of four, and the new block of eight. Four songs copied, and the new one written.</p>
-<h2 id="8-act-three-the-middle-and-comparison-functions">8. Act Three — The middle, and comparison functions</h2>
+<h2 id="8-the-middle-and-comparison-functions">8. The middle, and comparison functions</h2>
 <p>Now the middle. Inserting an intro shifts nine songs. Deleting at index five shifts four. To search, the array needs a comparison function. Ours compares the title, then the length. Echoes, three minutes twenty one, is found at index six. Echoes, three minutes twenty, is not: a different song.</p>
 <h2 id="9-the-middle-and-comparison-functions">9. The middle, and comparison functions</h2>
 <p>Here is the search. Six songs that do not match. The seventh, Echoes, matches in title and length.</p>
-<h2 id="10-act-four-deleting-and-giving-memory-back">10. Act Four — Deleting, and giving memory back</h2>
+<h2 id="10-deleting-and-giving-memory-back">10. Deleting, and giving memory back</h2>
 <p>Deleting copies the song out to you, because the array's own memory may be reused. Then shrink to fit copies eight songs into a block of exactly eight places, and frees the big one.</p>
 <h2 id="11-deleting-and-giving-memory-back">11. Deleting, and giving memory back</h2>
 <p>Here is the result. Eight songs, eight places, no spare room.</p>
-<h2 id="12-act-five-the-bill">12. Act Five — The bill</h2>
+<h2 id="12-the-bill">12. The bill</h2>
 <p>And the bill. A thousand appends copy one thousand and twenty elements. About one per append. Deleting down to a quarter halves the capacity. Every cost is the same as before. The void pointer changes the type, not the algorithm.</p>
 <h2 id="13-the-bill">13. The bill</h2>
 <p>Here are the copies at each resize. Four, eight, sixteen, doubling each time, up to five hundred and twelve.</p>

@@ -1,0 +1,37 @@
+Every road with its length
+  five villages and 7 roads, each with its length in kilometres, just one after another:
+  Ash-Bay 5, Cove-Elm 9, Bay-Cove 4, Cove-Dale 8, Dale-Elm 6, Ash-Cove 3, Bay-Dale 7
+
+Is there a road
+  from Elm to Dale? yes, at place 4, after 5 looks from the front
+  from Ash to Elm? no, and to be sure, all 7 have to be looked at
+
+The shortest road first
+  now the list is sorted by the length: Ash-Cove 3, Bay-Cove 4, Ash-Bay 5, Dale-Elm 6, Bay-Dale 7, Cove-Dale 8, Cove-Elm 9
+
+The cable gets planned
+  each village needs the cable, and it should be as short as possible
+  so take the shortest road first, and leave out each road between two that are connected already
+    Ash-Cove 3: take it
+    Bay-Cove 4: take it
+    Ash-Bay 5: leave it out
+    Dale-Elm 6: take it
+    Bay-Dale 7: take it
+    Cove-Dale 8: leave it out
+    Cove-Elm 9: leave it out
+  4 roads connect five villages, with 20 km of cable
+
+A road is closed
+  the road from Ash to Cove is taken out, and the last one in the list goes to its place
+  Cove-Elm 9, Bay-Cove 4, Ash-Bay 5, Dale-Elm 6, Bay-Dale 7, Cove-Dale 8
+  sorted and planned again: 22 km
+
+Good days and bad days
+  1,000 roads, and each is looked for once: best 1, average 500.5, worst 1000 looks
+  sorted, the first one has length 1 and the last one 1000
+  add_edge: O(1) on average, for the entry goes to the end
+  find_edge, remove_edge and all roads of one village: best O(1), average and worst O(e) for e roads
+  sort_by_length: O(e log e); shortest_network: O(e log e + n squared) for n villages
+  space: O(n + e), just one entry for each road, and nothing is simpler
+  good when all roads are needed one after another, and bad when somebody asks about a single one
+  already in C: nothing for the graph, but qsort for the sorting

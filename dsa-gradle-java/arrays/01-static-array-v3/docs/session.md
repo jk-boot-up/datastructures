@@ -12,16 +12,21 @@
 | Start | Topic | Time |
 | --- | --- | --- |
 | 0:00 | The everyday idea and the picture | 10 min |
-| 0:10 | Act 1: One class, any element type | 7 min |
-| 0:17 | Act 2: Inside: an array of references | 7 min |
-| 0:24 | Act 3: Searching with equals and compareTo | 7 min |
-| 0:31 | Act 4: Insertion, deletion, overflow | 7 min |
-| 0:38 | Act 5: One algorithm, many orders | 7 min |
-| 0:45 | Try it yourself | 15 min |
+| 0:10 | Two arrays that must agree | 4 min |
+| 0:14 | One array of whole readings | 4 min |
+| 0:18 | The hottest day | 4 min |
+| 0:22 | One after another | 4 min |
+| 0:26 | Half of it at a time | 4 min |
+| 0:30 | Making room | 4 min |
+| 0:34 | Closing a gap | 4 min |
+| 0:38 | No room left | 4 min |
+| 0:42 | Reading and searching | 4 min |
+| 0:46 | Adding, taking out, and space | 4 min |
+| 0:50 | Try it yourself | 10 min |
 
 ## Walkthrough
 
-Start by showing the int static array and asking how to store day names: the answer "copy the class" leads to generics. Run the demo; in act two, draw references as arrows to objects. In act three, show `==` failing on `new String("Fri")`. In act five, change `Reading.compareTo` to order by day and rerun findMax. Finish with the comparison table.
+Start by showing the int static array and asking how to store day names: the answer "copy the class" leads to generics. Run the demo and draw references as arrows to objects. Then show `==` failing on `new String("Fri")`. After that, change `Reading.compareTo` to order by day and rerun findMax. Finish with the comparison table.
 
 ## Exercises
 

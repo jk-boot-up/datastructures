@@ -33,27 +33,31 @@ Writing the loops of a dynamic array as recursions shows two things. First, how 
 | **recursion depth** | The most frames at once: 4 for a resize of 4 elements, n for a resize of n. |
 | **amortised O(1)** | The average time per append, counting the rare resize: unchanged by writing the copy recursively. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts; `make test` checks that it still prints exactly `tests/expected-output.txt`:
+Run the demo and it follows the example from start to finish; `make test` checks that it still prints exactly `tests/expected-output.txt`:
 
 ```bash
 make run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. A recursive copy | The fifth song needs a resize to 8: copy_from(0) copies Blue Sky and calls copy_from(1), down to the base case copy_from(4); 4 copies at depth 4. |
-| 2. Growing | The ninth song resizes to 16 with 8 copies at depth 8; 9 appends make 2 resizes and 12 copies; traversal is 9 calls deep. |
-| 3. The middle, recursively | insert_at(0, "Intro") shifts 9 songs at depth 9; delete_at(5) shifts 4 at depth 4; linear_search("Firefly") finds index 7 at depth 8. |
-| 4. Shrinking, recursively | shrink_to_fit copies 9 songs at depth 9 into exactly 9 places; deleting 17 songs down to 8 halves 32 places to 16 with 8 copies at depth 8. |
-| 5. The limit of recursion | Appending 1,000,000 songs overflows the call stack inside a resize, long before the end; the child process running it is stopped by SIGSEGV; the loop version finishes. |
+| How long should it be? | Too short, or far too long |
+| Size and capacity | Four songs, and the array is full |
+| Twice the room | Four songs copied, one written |
+| Why twice as long? | Room for two more |
+| Moving a song to the front | Five songs move to make room |
+| Giving room back | A quarter full: half as long |
+| One call for each song | One waiting call for each song |
+| Adding a song | O(1), spread over many songs |
+| Searching, and space | Space O(n), at most about twice the songs |
 
-Each act is drawn step by step in [the explained walkthrough](docs/dynamic-array-v2-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/dynamic-array-v2-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what that costs in the worked example, as the demo prints it.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what that costs in the worked example.
 
 | Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | In the example |
 | --- | --- | --- | --- | --- | --- |
@@ -188,7 +192,11 @@ The recursive dynamic array against the loop version and the related structures 
 
 ```
 src/
-├── demo.c           Tells the story of the recursive dynamic array in five acts
+├── child.c          Runs work that may overflow the call stack, in a child process
+├── child.h          Runs work that may overflow the call stack, without losing the demo
+├── costs.c          Sums up costs the demo has measured
+├── costs.h          Sums up costs the demo has measured
+├── demo.c           Follows a music playlist from its first song to a long one: it grows, is searched, reordered and shortened
 ├── dynamic_array.c  The dynamic array's operations, written recursively: each loop has become a function calling itself
 └── dynamic_array.h  A dynamic array (a resizable array) of strings whose operations are written recursively
 tests/
@@ -255,7 +263,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Dynamic Array (Recursive), explained](docs/dynamic-array-v2-explained.md) | every act, picture by picture |
+| [Dynamic Array (Recursive), explained](docs/dynamic-array-v2-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |

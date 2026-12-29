@@ -33,27 +33,30 @@ A static array cannot grow: a fifth song in a four-place array stops the program
 | **copy** | Carrying one value from the old array into the new one during a resize. The demo counts them. |
 | **amortised cost** | The average cost of an operation over many uses, counting the rare expensive one. Adding is amortised one step. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts; `make test` checks that it still prints exactly `tests/expected-output.txt`:
+Run the demo and it follows the example from start to finish; `make test` checks that it still prints exactly `tests/expected-output.txt`:
 
 ```bash
 make run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. A playlist in a fixed array | Four songs fill `const char *playlist[4]`; a fifth would be written past the end, and growing one place at a time would cost 499,494 copies for 1,000 songs. |
-| 2. Size and capacity | The dynamic array keeps 4 places but only 3 in use: size 3, capacity 4; adding the fourth song is 1 step and fills it. |
-| 3. Full? Double it | The fifth song makes an 8-place array and copies 4; the ninth makes 16 and copies 8. 1,000 songs cost 1,020 copies, not 499,494. |
-| 4. The middle, and the spare places | insert_at(0) shifts 9 songs; delete_at(5) shifts 4; a spare place cannot be read; shrink_to_fit gives 7 places back. |
-| 5. The bill | The one append that resizes at 512 songs copies all 512; at 513 songs 511 of 1,024 places are spare; deleting down to 256 halves the capacity. |
+| How long should it be? | Too short, or far too long |
+| Size and capacity | Four songs, and the array is full |
+| Twice the room | Four songs copied, one written |
+| Why twice as long? | Room for two more |
+| Moving a song to the front | Five songs move to make room |
+| Giving room back | A quarter full: half as long |
+| Adding a song | O(1), spread over many songs |
+| Searching, and space | Space O(n), at most about twice the songs |
 
-Each act is drawn step by step in [the explained walkthrough](docs/dynamic-array-v1-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/dynamic-array-v1-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what that costs in the worked example, as the demo prints it.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what that costs in the worked example.
 
 | Operation | What it does | Time: best / average / worst | Extra space | In the example |
 | --- | --- | --- | --- | --- |
@@ -191,7 +194,9 @@ How a dynamic array compares with the structures it is usually weighed against (
 
 ```
 src/
-├── demo.c           Tells the story of the dynamic array in five acts
+├── costs.c          Sums up costs the demo has measured
+├── costs.h          Sums up costs the demo has measured
+├── demo.c           Follows a music playlist from its first song to a long one: it grows, is searched, reordered and shortened
 ├── dynamic_array.c  The dynamic array's operations: a static array's loops, plus resizing when full or a quarter full
 └── dynamic_array.h  A dynamic array (a resizable array) of strings: a static array inside, replaced by a bigger one when it is full
 tests/
@@ -260,7 +265,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Dynamic Array, explained](docs/dynamic-array-v1-explained.md) | every act, picture by picture |
+| [Dynamic Array, explained](docs/dynamic-array-v1-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |

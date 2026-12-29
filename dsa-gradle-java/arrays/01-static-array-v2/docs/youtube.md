@@ -23,15 +23,15 @@ CHAPTERS
 00:00 Introduction
 00:52 The Everyday Idea
 01:32 The Words
-02:04 Act One — Thinking recursively
+02:04 Thinking recursively
 02:37 Thinking recursively
-03:15 Act Two — The call stack
+03:15 The call stack
 03:46 The call stack
-04:04 Act Three — Searching recursively
+04:04 Searching recursively
 04:33 Searching recursively
-04:59 Act Four — Insertion, deletion and reversal, recursively
+04:59 Insertion, deletion and reversal, recursively
 05:32 Insertion, deletion and reversal, recursively
-06:10 Act Five — The limit of recursion
+06:10 The limit of recursion
 06:43 The limit of recursion
 07:02 Time and Space Complexity
 07:37 Recursive or Iterative?
@@ -53,15 +53,15 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:52 The Everyday Idea
 01:32 The Words
-02:04 Act One — Thinking recursively
+02:04 Thinking recursively
 02:37 Thinking recursively
-03:15 Act Two — The call stack
+03:15 The call stack
 03:46 The call stack
-04:04 Act Three — Searching recursively
+04:04 Searching recursively
 04:33 Searching recursively
-04:59 Act Four — Insertion, deletion and reversal, recursively
+04:59 Insertion, deletion and reversal, recursively
 05:32 Insertion, deletion and reversal, recursively
-06:10 Act Five — The limit of recursion
+06:10 The limit of recursion
 06:43 The limit of recursion
 07:02 Time and Space Complexity
 07:37 Recursive or Iterative?

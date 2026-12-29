@@ -204,67 +204,101 @@ static Status resize(GenericDynamicArray *a, int new_capacity) {
 caption = "A GenericDynamicArray of Songs: 20 bytes each, size 5, capacity 8"
 picture = { type = "array", cells = ["Blue Sky", "Rain Dance", "Night Drive", "Sunrise", "Paper Moon", "", "", ""], size = 5, pointers = [[5, "size = 5"]], title = "songs, elem_size 20, capacity 8" }
 
-# ---------------------------------------------------------------- act 1
-[[act]]
-title = "One array type, any element type"
-summary = "The same code holds char * titles, int play counts and Song structs, with element sizes of 8, 4 and 20 bytes."
-detail = """Three playlists use one array type: titles as `char *` pointers (8 bytes each on a 64-bit machine), play counts as `int`s (4 bytes), and `Song` structs (a 16-character title and a length: 20 bytes). The array knows only the element size. Each starts with capacity 4 and holds 3 elements."""
-speech = """First, one array type for any element type. [[slnc 400]] The same code holds song titles, play counts, and whole songs. [[slnc 400]] It knows only how many bytes one element takes. [[slnc 300]] Eight for a pointer, four for an integer, twenty for a song."""
-console = [["titles (char *): [Blue Sky, Rain Dance, Night Drive]", "ok"], ["plays (int):     [10, 20, 30]", "ok"], ["songs (Song):    [Blue Sky (3:34), Rain Dance (3:07), Night Drive (4:03)]", "ok"], ["elem_size 8, 4 and 20 bytes; capacity 4, size 3 each", "muted"]]
-[[act.frame]]
-caption = "Three arrays, one type: only the element size differs"
-say = """Here are two of them. [[slnc 300]] Titles and play counts. [[slnc 300]] The same code, four places each, three in use."""
-picture = { type = "group", items = [ { type = "array", cells = ["Blue Sky", "Rain Dance", "Night Drive", ""], size = 3, title = "char *, 8 bytes each" }, { type = "array", cells = [10, 20, 30, ""], size = 3, title = "int, 4 bytes each" } ], vertical = true }
+# -------------------------------------------------------------- the story
+# One connected story: each solution leads to the next problem. The same words and pictures as docs/animation.html.
 
-# ---------------------------------------------------------------- act 2
-[[act]]
-title = "Full? Double it, copying bytes"
-summary = "Appending Paper Moon to a full block of 4 songs makes a block of 8 and copies 4 songs, 80 bytes; 9 songs end at capacity 16."
-detail = """After the fourth song the block is full, so appending "Paper Moon" allocates a block for 8 songs and copies the 4 songs across, 4 x 20 = 80 bytes, before copying the new song in and freeing the old block. Four more songs follow; the ninth doubles the capacity again to 16."""
-speech = """Now the playlist fills up. [[slnc 400]] Appending a fifth song needs a bigger block: room for eight songs. [[slnc 400]] Four songs are copied across, eighty bytes. [[slnc 400]] The old block is freed. [[slnc 500]] Nine songs end in a block of sixteen places."""
-console = [["append(Paper Moon): full, new block of 8 songs, 4 songs copied (80 bytes)", "amber"], ["9 songs appended, capacity 16", "ok"]]
-[[act.frame]]
-caption = "The resize: a block of 8, the 4 songs' bytes copied, then Paper Moon"
-say = """Here is the resize. [[slnc 300]] The old block of four, and the new block of eight. [[slnc 300]] Four songs copied, and the new one written."""
-picture = { type = "group", items = [ { type = "array", cells = ["Blue Sky", "Rain Dance", "Night Drive", "Sunrise"], title = "old: 4 places, full" }, { type = "array", cells = ["Blue Sky", "Rain Dance", "Night Drive", "Sunrise", "Paper Moon", "", "", ""], size = 5, marks = { "0" = "new", "1" = "new", "2" = "new", "3" = "new", "4" = "hi" }, title = "new: 4 copied, 1 written" } ], vertical = true }
+[[story]]
+title = "How long should it be?"
+summary = "Too short, or far too long"
+detail = "A music player keeps a playlist in an array. But an array has a fixed length, and nobody knows how many songs will be added. With four places, the fifth song has nowhere to go. With ten thousand places, nearly all of them stay empty. We want an array that grows when it has to."
+console = [["a plain array of 4 songs is full after 4, and the fifth has nowhere to go", "muted"], ["room for 10,000 songs would nearly always be empty", "muted"]]
+[[story.frame]]
+caption = "Too short, or far too long"
+say = "A music player keeps a playlist in an array. But an array has a fixed length, and nobody knows how many songs will be added. With four places, the fifth song has nowhere to go. With ten thousand places, nearly all of them stay empty. We want an array that grows when it has to."
+picture = { type = "array", cells = ["Sunrise", "Rainfall", "Midnight", "Harbour", "Lanterns?"], size = 5, marks = { "4" = "bad" }, pointers = [[4, "no room"]] }
 
-# ---------------------------------------------------------------- act 3
-[[act]]
-title = "The middle, and comparison functions"
-summary = "insert_at(0, Intro) shifts 9 songs; delete_at(5) shifts 4; compare_song finds Echoes (3:21) at index 6 after 7 comparisons, but not Echoes (3:20)."
-detail = """Inserting an intro at the front shifts all 9 songs one place right, 20 bytes each; deleting "Paper Moon" at index 5 shifts the 4 after it left. Searching needs a comparison function: `compare_song` compares the title with `strcmp` and then the length. Echoes at 3:21 is found at index 6 after 7 comparisons; Echoes at 3:20 is not found, because to this comparison function it is a different song."""
-speech = """Now the middle. [[slnc 400]] Inserting an intro shifts nine songs. [[slnc 300]] Deleting at index five shifts four. [[slnc 500]] To search, the array needs a comparison function. [[slnc 400]] Ours compares the title, then the length. [[slnc 400]] Echoes, three minutes twenty one, is found at index six. [[slnc 300]] Echoes, three minutes twenty, is not: a different song."""
-console = [["insert_at(0, Intro (0:42)): 9 songs shifted right", "amber"], ["delete_at(5) removed Paper Moon: 4 songs shifted left", "amber"], ["linear_search(Echoes (3:21), compare_song) = index 6 after 7 comparisons: title and length compared", "ok"], ["linear_search(Echoes (3:20)) = -1: a different length is a different song", "bad"]]
-[[act.frame]]
-caption = "linear_search with compare_song: indexes 0 to 5 differ, index 6 matches"
-say = """Here is the search. [[slnc 300]] Six songs that do not match. [[slnc 300]] The seventh, Echoes, matches in title and length."""
-picture = { type = "array", cells = ["Intro", "Blue Sky", "Rain Dance", "Night Drive", "Sunrise", "Wild Honey", "Echoes", "Firefly", "Last Train"], marks = { "0" = "dim", "1" = "dim", "2" = "dim", "3" = "dim", "4" = "dim", "5" = "dim", "6" = "ok" }, pointers = [[6, "compare == 0"]] }
+[[story]]
+title = "Size and capacity"
+summary = "Four songs, and the array is full"
+detail = "A dynamic array has a plain array inside, and remembers two numbers. The size is how many songs there are. The capacity is how many would fit. The new playlist has a capacity of four. The first four each song with its length go straight into the next free place, one step for each."
+console = [["a new playlist: size 0, capacity 4", "muted"], ["four songs: [Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Harbour (3:19)]", "muted"], ["size 4, capacity 4: full", "muted"]]
+[[story.frame]]
+caption = "Four songs, and the array is full"
+say = "A dynamic array has a plain array inside, and remembers two numbers. The size is how many songs there are. The capacity is how many would fit. The new playlist has a capacity of four. The first four each song with its length go straight into the next free place, one step for each."
+picture = { type = "array", cells = ["Sunrise", "Rainfall", "Midnight", "Harbour"], size = 4, marks = { "3" = "new" }, pointers = [[3, "size 4, capacity 4"]] }
 
-# ---------------------------------------------------------------- act 4
-[[act]]
-title = "Deleting, and giving memory back"
-summary = "16 places, 9 in use; delete_at_end copies the last song out to the caller; shrink_to_fit copies 8 songs into exactly 8 places."
-detail = """With 9 songs in 16 places, 7 are spare. `delete_at_end` copies "Last Train" out to the caller's variable, since the array's own bytes may be reused or freed. `shrink_to_fit` then resizes to exactly 8 places, copying 8 songs and freeing the larger block."""
-speech = """Deleting copies the song out to you, because the array's own memory may be reused. [[slnc 400]] Then shrink to fit copies eight songs into a block of exactly eight places, and frees the big one."""
-console = [["capacity 16, size 9: 7 places spare", "muted"], ["delete_at_end() removed Last Train; its bytes were copied out to the caller", "amber"], ["shrink_to_fit(): capacity 8, 8 songs copied", "ok"]]
-[[act.frame]]
-caption = "After shrink_to_fit: eight songs in exactly eight places"
-say = """Here is the result. [[slnc 300]] Eight songs, eight places, no spare room."""
-picture = { type = "array", cells = ["Intro", "Blue Sky", "Rain Dance", "Night Drive", "Sunrise", "Wild Honey", "Echoes", "Firefly"], marks = { "0" = "new", "1" = "new", "2" = "new", "3" = "new", "4" = "new", "5" = "new", "6" = "new", "7" = "new" } }
+[[story]]
+title = "Twice the room"
+summary = "Four songs copied, one written"
+detail = "Now comes the fifth song, and there is no room. So a new array is made, twice as long, with eight places. The four songs are copied over one by one, the fifth is written behind them, and the old array is given back. That was five steps instead of one."
+console = [["appending Lanterns: a new array of 8, 4 songs copied, 1 written", "muted"]]
+[[story.frame]]
+caption = "Four songs copied, one written"
+say = "Now comes the fifth song, and there is no room. So a new array is made, twice as long, with eight places. The four songs are copied over one by one, the fifth is written behind them, and the old array is given back. That was five steps instead of one."
+picture = { type = "group", items = [{ type = "array", cells = ["Sunrise", "Rainfall", "Midnight", "Harbour"], size = 4, marks = { "0" = "dim", "1" = "dim", "2" = "dim", "3" = "dim" }, pointers = [], title = "the old array: 4 places" }, { type = "array", cells = ["Sunrise", "Rainfall", "Midnight", "Harbour", "Lanterns", "", "", ""], size = 5, marks = { "4" = "new", "0" = "hi", "1" = "hi", "2" = "hi", "3" = "hi" }, pointers = [], title = "the new array: 8 places" }], vertical = true }
 
-# ---------------------------------------------------------------- act 5
-[[act]]
-title = "The bill"
-summary = "1,000 appends copy 1,020 elements, about one each; deleting down to 256 of 1,024 halves the capacity; the costs equal the char * version's."
-detail = """A thousand appends of ints copy 4 + 8 + ... + 512 = 1,020 elements in total, about one per append: O(1) amortised, as in the `char *` version. Deleting from the end down to 256, a quarter of 1,024, halves the capacity to 512. `void *` changes the element type, not the algorithm or its costs; `realloc` does the grow-and-copy for any block of bytes."""
-speech = """And the bill. [[slnc 400]] A thousand appends copy one thousand and twenty elements. [[slnc 300]] About one per append. [[slnc 400]] Deleting down to a quarter halves the capacity. [[slnc 500]] Every cost is the same as before. [[slnc 400]] The void pointer changes the type, not the algorithm."""
-console = [["1,000 appends of ints: 1,020 elements copied, about 1 per append", "ok"], ["delete_at_end down to 256 of capacity 1024: capacity halves to 512", "ok"], ["the same costs as the char * dynamic array: void * changes the type, not the algorithm", "muted"], ["already in C: realloc does the grow-and-copy for any block of bytes", "muted"]]
-[[act.frame]]
-caption = "Elements copied at each resize: 4, 8, 16 ... 512, about one per append"
-say = """Here are the copies at each resize. [[slnc 300]] Four, eight, sixteen, doubling each time, up to five hundred and twelve."""
-picture = { type = "grid", rows = [[4, 8, 16, 32, 64, 128, 256, 512]], col_labels = ["5th", "9th", "17th", "33rd", "65th", "129th", "257th", "513th"], cell_w = 80, cell_h = 52, note = "elements copied at each resize: 1,020 in total" }
+[[story]]
+title = "Why twice as long?"
+summary = "Room for two more"
+detail = "The next song is easy again: there is room, and nothing is copied. Why twice as long, and not just one place longer? With one more place, every single song would mean copying the whole list again. By doubling, each copy buys as many free places as there were songs. The longer the list, the rarer the copying."
+console = [["appending Fireflies: capacity still 8, so nothing is copied", "muted"]]
+[[story.frame]]
+caption = "Room for two more"
+say = "The next song is easy again: there is room, and nothing is copied. Why twice as long, and not just one place longer? With one more place, every single song would mean copying the whole list again. By doubling, each copy buys as many free places as there were songs. The longer the list, the rarer the copying."
+picture = { type = "array", cells = ["Sunrise", "Rainfall", "Midnight", "Harbour", "Lanterns", "Fireflies", "", ""], size = 6, marks = { "5" = "new" }, pointers = [[5, "one step"]] }
+
+[[story]]
+title = "Moving a song to the front"
+summary = "Five songs move to make room"
+detail = "Everything else works as in any array. To find Harbour, we look at one song after another, four in all. To move it to the front, it is taken out, and two songs close the gap. Then five songs make room at the front. Reading a song by its number is still one single step."
+console = [["linear_search for Harbour: index 3, 4 comparisons", "muted"], ["delete_at 3: 2 shifts left", "muted"], ["insert_at 0: 5 shifts right", "muted"], ["[Harbour (3:19), Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Lanterns (3:21), Fireflies (3:08)]", "muted"]]
+[[story.frame]]
+caption = "Five songs move to make room"
+say = "Everything else works as in any array. To find Harbour, we look at one song after another, four in all. To move it to the front, it is taken out, and two songs close the gap. Then five songs make room at the front. Reading a song by its number is still one single step."
+picture = { type = "array", cells = ["Harbour", "Sunrise", "Rainfall", "Midnight", "Lanterns", "Fireflies", "", ""], size = 6, marks = { "0" = "new", "1" = "hi", "2" = "hi", "3" = "hi", "4" = "hi", "5" = "hi" }, pointers = [[0, "Harbour"]] }
+
+[[story]]
+title = "Giving room back"
+summary = "A quarter full: half as long"
+detail = "When songs are taken off, the array should not stay long for ever. When only a quarter of it is used, it is made half as long. Why not already at one half? Because then one song more and one song less could mean copying every time. And from an empty playlist, nothing can be taken: the program says so."
+console = [["down to 2 songs in 8 places: only a quarter full, so the array halves to 4", "muted"], ["delete_at_end on an empty playlist: underflow", "muted"]]
+[[story.frame]]
+caption = "A quarter full: half as long"
+say = "When songs are taken off, the array should not stay long for ever. When only a quarter of it is used, it is made half as long. Why not already at one half? Because then one song more and one song less could mean copying every time. And from an empty playlist, nothing can be taken: the program says so."
+picture = { type = "group", items = [{ type = "array", cells = ["Harbour", "Sunrise", "", "", "", "", "", ""], size = 2, marks = {  }, pointers = [], title = "2 songs in 8 places: a quarter" }, { type = "array", cells = ["Harbour", "Sunrise", "", ""], size = 2, marks = { "0" = "ok", "1" = "ok" }, pointers = [], title = "now 4 places" }], vertical = true }
+
+[[story]]
+title = "Songs, numbers, anything"
+summary = "Written once, used for any type"
+detail = "The array does not care what it holds. Here it keeps whole songs, and in the next moment plain numbers, the lengths in seconds. The growing and the copying are the same. The C language has no special feature for this. The structure works with pointers that may point at anything, and the program hands over small functions that know how to compare or print one element. The compiler cannot notice a wrong type, so here the programmer has to be careful."
+console = [["the same array for lengths in seconds: [180, 215, 242]", "muted"], ["a song is 20 bytes and a length 4: the size is all the array knows about its elements", "muted"]]
+[[story.frame]]
+caption = "Written once, used for any type"
+say = "The array does not care what it holds. Here it keeps whole songs, and in the next moment plain numbers, the lengths in seconds. The growing and the copying are the same. The C language has no special feature for this. The structure works with pointers that may point at anything, and the program hands over small functions that know how to compare or print one element. The compiler cannot notice a wrong type, so here the programmer has to be careful."
+picture = { type = "group", items = [{ type = "array", cells = ["Sunrise", "Rainfall"], title = "songs" }, { type = "array", cells = [180, 215], title = "lengths in seconds" }] }
+
+[[story]]
+title = "Adding a song"
+summary = "O(1), spread over many songs"
+detail = "What does it cost to add a song? The demo adds one thousand and twenty five. Nearly always it is one step. At worst it is one thousand and twenty five, when everything is copied. But that is so rare that the average is only three steps. So adding at the end is called O of one, amortised: a single one may be slow, but spread over all of them, each one is cheap."
+console = [["append, 1,025 times: best 1, average 3.0, worst 1025 copies and writes", "muted"], ["the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised", "muted"]]
+[[story.frame]]
+caption = "O(1), spread over many songs"
+say = "What does it cost to add a song? The demo adds one thousand and twenty five. Nearly always it is one step. At worst it is one thousand and twenty five, when everything is copied. But that is so rare that the average is only three steps. So adding at the end is called O of one, amortised: a single one may be slow, but spread over all of them, each one is cheap."
+picture = { type = "array", index = false, cells = ["best 1", "average 3.0", "worst 1,025"], marks = { "0" = "ok", "1" = "hi", "2" = "bad" }, title = "steps to add one song" }
+
+[[story]]
+title = "Searching, and space"
+summary = "Space O(n), at most about twice the songs"
+detail = "Searching looks at one song at best, at half of them on average, and at all of them at worst: O of n. Adding or taking out at the front moves every song, and at the end none. For space, the array may have twice as many places as songs, just after it has grown. To sum up: a dynamic array is an ordinary array that moves to a longer one before it is too late. Every programming language has one, and it is the list that you will use most."
+console = [["search: best 1, average 513.0, worst 1025 comparisons", "muted"], ["insert or delete at the beginning: every song shifts, O(n); at the end: none", "muted"], ["space: O(n), with 1025 songs in 2048 places just after doubling: the most waste there is while growing", "muted"], ["already in C: only the parts; malloc and realloc make room, and the rest is written by hand", "muted"]]
+[[story.frame]]
+caption = "Space O(n), at most about twice the songs"
+say = "Searching looks at one song at best, at half of them on average, and at all of them at worst: O of n. Adding or taking out at the front moves every song, and at the end none. For space, the array may have twice as many places as songs, just after it has grown. To sum up: a dynamic array is an ordinary array that moves to a longer one before it is too late. Every programming language has one, and it is the list that you will use most."
+picture = { type = "array", index = false, cells = ["best 1", "average 513", "worst 1,025"], marks = { "0" = "ok", "1" = "hi", "2" = "bad" }, title = "songs looked at, among 1,025" }
 
 [animation]
+made_by = "tools/animkit"
 subtitle = "A playlist of Song structs in a generic C dynamic array: a byte block and an element size, resizes that copy bytes, comparison functions, and memory given back."
 
 [docs.problem]
@@ -288,7 +322,7 @@ objectives = [
   "Search with a comparison function.",
   "State that every cost equals the char * dynamic array's.",
 ]
-walkthrough = """Start from the char * dynamic array and ask how to hold whole songs. Introduce elem_size and memcpy. Run the demo; in act two, compute 4 x 20 = 80 bytes. In act three, write compare_song together. Finish by rewriting resize with realloc (exercise three)."""
+walkthrough = """Start from the char * dynamic array and ask how to hold whole songs. Introduce elem_size and memcpy. Run the demo and compute 4 x 20 = 80 bytes. Then write compare_song together. Finish by rewriting resize with realloc (exercise three)."""
 
 [docs.explained]
 sentence = """A generic dynamic array in C is a growable byte block with an element size: it doubles when full by copying every element's bytes, halves when a quarter full, and compares through a function pointer."""
@@ -315,7 +349,7 @@ kind = "flow"
 title = "Dynamic Array (Generic): the pieces"
 caption = "The demo appends Songs; the array copies their bytes and grows its block when full."
 nodes = [
-  { id = "demo", label = "Demo", sub = "demo.c, five acts", col = 0, row = 0, colour = "client" },
+  { id = "demo", label = "Demo", sub = "demo.c, one story", col = 0, row = 0, colour = "client" },
   { id = "arr", label = "GenericDynamicArray", sub = "data, elem_size, size, capacity", col = 1, row = 0, colour = "accent" },
   { id = "block", label = "byte block", sub = "capacity x elem_size", col = 2, row = 0, colour = "green" },
   { id = "bigger", label = "a new block, twice as big", sub = "made when full", col = 2, row = 1, colour = "amber" },
@@ -389,9 +423,9 @@ body = ["elem_size: bytes per element", "size and capacity: in use, and availabl
 narration = """The words. [[slnc 400]] The element size is how many bytes one element takes. [[slnc 400]] Size is how many are in use, and capacity how many fit. [[slnc 400]] A resize makes a new block, and copies every element's bytes. [[slnc 400]] Mem copy copies bytes without knowing their type. [[slnc 400]] And the comparison function is the one piece that knows the type."""
 
 [[scene]]
-key = "acts"
-kind = "acts"
-title = "acts"
+key = "story"
+kind = "story"
+title = "story"
 narration = ""
 
 [[scene]]
@@ -420,4 +454,4 @@ key = "outro"
 kind = "outro"
 title = "Thanks for Watching"
 body = ["Full source, notes, pictures and an animated walkthrough", "are in the repository. Try the three exercises", "in docs/exercises.md."]
-narration = """That's the generic dynamic array in C. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] A growable block of bytes with an element size holds any type, doubling when full and halving at a quarter. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Rewrite the resize with realloc, and handle its failure safely. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]] Thanks for watching."""
+narration = """That's the generic dynamic array in C. [[slnc 400]] If you remember one sentence, make it this one. [[slnc 300]] A growable block of bytes with an element size holds any type, doubling when full and halving at a quarter. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] Here is one exercise to try. [[slnc 300]] Rewrite the resize with realloc, and handle its failure safely. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]]"""

@@ -23,15 +23,15 @@ CHAPTERS
 00:00 Introduction
 00:55 The Everyday Idea
 01:27 The Words
-01:58 Act One — Seven separate variables
+01:58 Seven separate variables
 02:22 Seven separate variables
-02:37 Act Two — One array: int arr[10], n = 7
+02:37 One array: int arr[10], n = 7
 03:04 One array: int arr[10], n = 7
-03:45 Act Three — Access, update, search
+03:45 Access, update, search
 04:16 Access, update, search
-04:57 Act Four — Insertion, deletion, overflow
+04:57 Insertion, deletion, overflow
 05:26 Insertion, deletion, overflow
-06:01 Act Five — The bill
+06:01 The bill
 06:30 The bill
 06:49 Time and Space Complexity
 07:22 Compared With Related Structures
@@ -53,15 +53,15 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:55 The Everyday Idea
 01:27 The Words
-01:58 Act One — Seven separate variables
+01:58 Seven separate variables
 02:22 Seven separate variables
-02:37 Act Two — One array: int arr[10], n = 7
+02:37 One array: int arr[10], n = 7
 03:04 One array: int arr[10], n = 7
-03:45 Act Three — Access, update, search
+03:45 Access, update, search
 04:16 Access, update, search
-04:57 Act Four — Insertion, deletion, overflow
+04:57 Insertion, deletion, overflow
 05:26 Insertion, deletion, overflow
-06:01 Act Five — The bill
+06:01 The bill
 06:30 The bill
 06:49 Time and Space Complexity
 07:22 Compared With Related Structures

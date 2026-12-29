@@ -63,57 +63,67 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p><em>each node holds its data and a next pointer; head points to the first node; the last next is null</em></p>
 <h2 id="the-everyday-idea">The everyday idea</h2>
 <p>Think of a treasure hunt. The first clue is handed to you. It says: the next clue is under the oak tree. Under the oak tree, a clue says: the next one is in the old well. Nobody gives you a map of every clue; each one only knows where the next is. To add a clue, you rewrite just one clue to point at the new spot, and the new clue points on to where that one used to lead. To reach the sixth clue, though, you have to walk the whole trail from the start.</p>
-<h2 id="the-5-acts">The 5 acts</h2>
-<h3 id="act-1-the-hunt-in-an-array">Act 1: The hunt in an array</h3>
-<p>Stored in an array, the six clues sit at indexes 0 to 5. The organisers want a new clue, the mill, at index 1. An array cannot open a gap, so every clue from index 1 onwards shifts one place right, starting from the end: five shifts. Every insertion near the front of an array shifts nearly everything, and the cost grows with the length of the hunt.</p>
-<p><img alt="To fit the mill at index 1, the clues at indexes 1 to 5 each shifted one place right" src="images/act-1-1.png"></p>
-<p><strong>To fit the mill at index 1, the clues at indexes 1 to 5 each shifted one place right</strong> Here is the array after the insertion. The mill is at index one, in purple. The five clues after it, in amber, each shifted one place to the right. Five shifts for one new clue.</p>
+<h2 id="the-story">The story</h2>
+<h3 id="a-treasure-hunt">A treasure hunt</h3>
+<p><img alt="In an array, every clue moves" src="images/story-1-1.png"></p>
+<p><strong>In an array, every clue moves</strong> Somebody prepares a treasure hunt. The clues are hidden at the oak, at the bridge and in the barn. The route is written down in an array, and then a new first clue is wanted. All three clues have to move one place. With a thousand clues, all one thousand would move, for a single new one.</p>
 <p>What the demo printed:</p>
-<pre><code>6 clues at indexes 0 to 5
-a new clue at index 1: 5 clues shifted one place right
-every insertion near the front shifts nearly everything</code></pre>
-<h3 id="act-2-nodes-and-next-pointers">Act 2: Nodes and next pointers</h3>
-<p>Each clue becomes a <code>Node</code>: its <code>data</code> and a <code>next</code> pointer to the following node; the last node's <code>next</code> is <code>null</code>. The list stores only <code>head</code>, a pointer to the first node. Building the hunt with <code>insertAtEnd</code> walks to the last node every time: 0, 0, 1, 2, 3 and 4 steps, 10 in all. <code>display</code> follows the pointers from <code>head</code> to <code>null</code>. And because only <code>head</code> is stored, <code>count</code> must traverse every node: 6 steps to learn there are 6 clues.</p>
-<p><img alt="Six nodes: data and a next pointer each; head points to the first, the last next is null" src="images/act-2-1.png"></p>
-<p><strong>Six nodes: data and a next pointer each; head points to the first, the last next is null</strong> Here is the list. Head points to the oak tree. Each node points to the next. The chest's next pointer is null: the end. The nodes can be anywhere in memory; the pointers put them in order.</p>
+<pre><code>the clues are at the oak, the bridge and the barn, in that order
+in an array, a new first clue shifts all 3; in a route of 1,000 clues, all 1,000</code></pre>
+<h3 id="each-clue-points-at-the-next">Each clue points at the next</h3>
+<p><img alt="The nodes may lie anywhere in memory" src="images/story-2-1.png"></p>
+<p><strong>The nodes may lie anywhere in memory</strong> In a real treasure hunt it is much easier. Each clue only says where the next one is. A linked list works in the same way. Each element is a node, which holds a value and a pointer to the next node. The last one points at nothing, which is called null. The list itself only remembers the first node, the head.</p>
 <p>What the demo printed:</p>
-<pre><code>built with insertAtEnd: 10 steps in all, each walking to the last node
-head -&gt; the oak tree -&gt; the old well -&gt; the red gate -&gt; the bridge -&gt; the fountain -&gt; the chest -&gt; null
-count() = 6: 6 steps, because only head is stored</code></pre>
-<h3 id="act-3-search-insertion-and-deletion">Act 3: Search, insertion and deletion</h3>
-<p>There is no jumping: <code>search(&quot;the fountain&quot;)</code> compares node after node and finds it at position 4 after 5 comparisons, and <code>get(3)</code> follows 3 next pointers. Insertion changes pointers only: <code>insertAtPosition(1, &quot;the mill&quot;)</code> walks to the oak tree, points the mill at the old well, then points the oak tree at the mill: 2 pointer changes, nothing shifted. <code>insertAtBeginning(&quot;the start&quot;)</code> points the new node at the old head and moves <code>head</code>: 2 changes. Deletion changes one pointer: <code>deleteByKey(&quot;the red gate&quot;)</code> walks with <code>prev</code> and <code>current</code> and sets the old well's next past the red gate; <code>deleteAtBeginning</code> moves <code>head</code> on one node; <code>deleteAtEnd</code> walks 4 steps to the second-to-last node, the fountain, and sets its next to null.</p>
-<p><img alt="insertAtPosition(1): the mill points to the old well (1), then the oak tree points to the mill (2)" src="images/act-3-1.png"></p>
-<p><strong>insertAtPosition(1): the mill points to the old well (1), then the oak tree points to the mill (2)</strong> Here is the insertion. First, the new node, the mill, points to the old well. Then the oak tree points to the mill. Two pointers changed, and no clue moved.</p>
-<p><img alt="deleteByKey(&quot;the red gate&quot;): the old well&#x27;s next now skips to the bridge" src="images/act-3-2.png"></p>
-<p><strong>deleteByKey("the red gate"): the old well's next now skips to the bridge</strong> And the deletion. We walk with two pointers, prev and current. When current reaches the red gate, prev, the old well, is pointed past it, to the bridge. One pointer changed. The red gate can no longer be reached.</p>
+<pre><code>head -&gt; oak -&gt; bridge -&gt; barn -&gt; null
+the list itself keeps only the first pointer, head, to oak
+count() = 3: 3 steps along the next pointers</code></pre>
+<h3 id="walking-along-the-list">Walking along the list</h3>
+<p><img alt="Count = 3" src="images/story-3-1.png"></p>
+<p><strong>Count = 3</strong> How many clues are there? The only way to know is to walk. Start at the head, follow the pointer to the next node, and count, until the pointer is null. There is no way to jump into the middle.</p>
 <p>What the demo printed:</p>
-<pre><code>search(&quot;the fountain&quot;) = position 4: 5 comparisons
-get(3) = &quot;the bridge&quot;: 3 steps from the head
-insertAtPosition(1, &quot;the mill&quot;): 2 pointers changed, 0 clues shifted
-insertAtBeginning(&quot;the start&quot;): 2 pointers changed
-deleteByKey(&quot;the red gate&quot;): 5 comparisons, 1 pointer changed
-deleteAtBeginning() removed &quot;the start&quot;: 1 pointer changed
-deleteAtEnd() removed &quot;the chest&quot;: 4 steps to reach the second-to-last node
-head -&gt; the oak tree -&gt; the mill -&gt; the old well -&gt; the bridge -&gt; the fountain -&gt; null</code></pre>
-<h3 id="act-4-two-pointers-in-the-wrong-order">Act 4: Two pointers in the wrong order</h3>
-<p>Insertion's two pointer changes must happen in the right order. Done the other way round, <code>prev.next = newNode</code> comes first: the old well now points at the mill, and nothing points at the red gate any more. Then <code>newNode.next = prev.next</code> copies that same pointer into the mill, so the mill points at itself. Walking from the head now reaches the oak tree, the old well and the mill, and then goes round in a circle: only 3 of 7 clues are reachable, and the red gate, the bridge, the fountain and the chest are lost. Deleting from an empty list is refused as an underflow.</p>
-<p><img alt="The mill points at itself; the red gate, bridge, fountain and chest are unreachable" src="images/act-4-1.png"></p>
-<p><strong>The mill points at itself; the red gate, bridge, fountain and chest are unreachable</strong> Here is the broken list. The oak tree, the old well, and the mill, which points back at itself. The four clues after it, in red, still exist, but no pointer leads to them.</p>
+<pre><code>count() = 3: 3 steps along the next pointers</code></pre>
+<h3 id="a-new-first-clue">A new first clue</h3>
+<p><img alt="Two pointers, and nothing moves" src="images/story-4-1.png"></p>
+<p><strong>Two pointers, and nothing moves</strong> Now the gate becomes the first clue. The gate points at the oak, and the head points at the gate. Two pointers are set, and nothing moves. It would be just as quick in a list of a million clues.</p>
 <p>What the demo printed:</p>
-<pre><code>prev.next = newNode first, then newNode.next = prev.next
-&quot;the mill&quot; now points at itself
-3 of 7 clues reachable; the other 4 are lost
-an empty list, deleteAtBeginning(): underflow: the list is empty</code></pre>
-<h3 id="act-5-reversal-and-the-bill">Act 5: Reversal, and the bill</h3>
-<p>Reversal is the classic three-pointer loop: <code>next</code> saves the rest of the list, <code>current.next</code> is turned to point back at <code>prev</code>, and all three move on one node. Six next pointers are turned around, then <code>head</code> moves to the old last node: 7 pointer changes, and no clue is moved. The costs show at scale. Reaching position 999 of 1,000 follows 999 pointers, where an array takes one step, and <code>insertAtEnd</code> walks 999 steps when only <code>head</code> is kept. Each node also holds a next pointer and an object header, about 24 bytes, where an <code>int</code> in an array takes 4. Java's <code>java.util.LinkedList</code> is a linked list that links both ways.</p>
-<p><img alt="Reversal half way: the old well already points back to the oak tree; current, the red gate, is next to turn" src="images/act-5-1.png"></p>
-<p><strong>Reversal half way: the old well already points back to the oak tree; current, the red gate, is next to turn</strong> Here is reversal half way. The nodes behind current already point backwards. Next holds on to the rest of the list, so nothing is lost when current's pointer is turned.</p>
+<pre><code>insertAtBeginning(gate): 2 pointers set, 0 steps, nothing shifted</code></pre>
+<h3 id="a-clue-in-between">A clue in between</h3>
+<p><img alt="Walk there, then set two pointers" src="images/story-5-1.png"></p>
+<p><strong>Walk there, then set two pointers</strong> The well goes in between the oak and the bridge. First we walk to the oak. Then the well points at the bridge, and the oak points at the well. The change itself is quick again. What takes time is the walk to the right place.</p>
 <p>What the demo printed:</p>
-<pre><code>reverse(): 7 pointer changes (6 next pointers turned around, then head), no data moved
-head -&gt; the chest -&gt; the fountain -&gt; the bridge -&gt; the red gate -&gt; the old well -&gt; the oak tree -&gt; null
-get(999) of 1,000: 999 steps (an array: 1 step)
-insertAtEnd on 1,000 with only a head: 999 steps
-each node also holds a next pointer and an object header: about 24 bytes, against 4 per int in an array</code></pre>
+<pre><code>insertAtPosition(2, well): steps along 1, then 2 pointers set</code></pre>
+<h3 id="where-is-the-barn">Where is the barn?</h3>
+<p><img alt="Five nodes looked at" src="images/story-6-1.png"></p>
+<p><strong>Five nodes looked at</strong> To find the barn, we start at the head and look at one node after another. It is the fifth. If a place is not in the list at all, we only know it after every node has been looked at.</p>
+<p>What the demo printed:</p>
+<pre><code>search(barn) = 4: 5 comparisons
+search(pond) = -1: 5 comparisons, every node</code></pre>
+<h3 id="a-clue-is-taken-away">A clue is taken away</h3>
+<p><img alt="The well points past the bridge" src="images/story-7-1.png"></p>
+<p><strong>The well points past the bridge</strong> The bridge is closed, so its clue must go. The well simply points past it, at the barn. The bridge is not on the route any more, and its memory is given back. To take the first clue away, the head moves on. The last one is harder: we must walk to the node before it, because a node does not know who points at it.</p>
+<p>What the demo printed:</p>
+<pre><code>deleteByKey(bridge): the well now points past it, 1 pointer changed
+deleteAtBeginning() = gate: 0 steps
+deleteAtEnd() = barn: 1 steps to reach the node before it
+[oak -&gt; well -&gt; null]</code></pre>
+<h3 id="the-hunt-in-reverse">The hunt in reverse</h3>
+<p><img alt="Every pointer is turned round" src="images/story-8-1.png"></p>
+<p><strong>Every pointer is turned round</strong> Next year the hunt runs the other way. No node moves. We walk along the list once, and turn each pointer round, so that it points at the node before. At the end, the old last node is the new head.</p>
+<p>What the demo printed:</p>
+<pre><code>every pointer turned round: [barn -&gt; well -&gt; oak -&gt; null]</code></pre>
+<h3 id="fast-at-the-front">Fast at the front</h3>
+<p><img alt="O(1) at the front, O(n) at the end" src="images/story-9-1.png"></p>
+<p><strong>O(1) at the front, O(n) at the end</strong> What does it all cost? Adding or taking away at the front is one step, in the best, the average and the worst case. That is O of one. At the end, the whole list must be walked every time, which is O of n.</p>
+<p>What the demo printed:</p>
+<pre><code>insert or delete at the beginning: 1 step in the best, average and worst case
+insert or delete at the end: the whole walk, O(n), every time</code></pre>
+<h3 id="slow-to-search">Slow to search</h3>
+<p><img alt="O(n) to search" src="images/story-10-1.png"></p>
+<p><strong>O(n) to search</strong> Searching among one thousand nodes takes one step at best, about five hundred on average, and a thousand at worst: O of n. For space, each element needs one more pointer. To sum up: a linked list is quick to change, and slow to look things up in. An array is the other way round.</p>
+<p>What the demo printed:</p>
+<pre><code>search among 1,000: best 1, average 500.5, worst 1,000 comparisons
+space: one node and one pointer for each element, O(n); a walk needs O(1) more
+already in Java: java.util.LinkedList, which links both ways</code></pre>
 <h2 id="the-operations-in-code">The operations in code</h2>
 <h3 id="insertion-at-the-beginning">Insertion at the beginning</h3>
 <pre><code>/** Insertion at the beginning: the new node points to the old head, then becomes the head. O(1). */
@@ -163,7 +173,7 @@ public void insertAtPosition(int pos, String data) {
     prev.next = newNode;        // 2: only now does the list point to the new node
     steps.pointer();
 }</code></pre>
-<p>Walk to <code>prev</code>, the node before the position. Then the order of the two pointer changes matters: first the new node points to the rest (<code>newNode.next = prev.next</code>), and only then does <code>prev</code> point to the new node. The other order loses the rest of the list, as act four shows.</p>
+<p>Walk to <code>prev</code>, the node before the position. Then the order of the two pointer changes matters: first the new node points to the rest (<code>newNode.next = prev.next</code>), and only then does <code>prev</code> point to the new node. The other order loses the rest of the list, as the demo shows.</p>
 <h3 id="deletion-by-key">Deletion by key</h3>
 <pre><code>/**
  * Deletion by key: the first node holding {@code key}. Keeps a {@code prev} pointer one node
@@ -212,7 +222,7 @@ public void reverse() {
 }</code></pre>
 <p>The classic three-pointer loop. <code>next</code> saves the rest of the list before <code>current.next</code> is turned to point backwards at <code>prev</code>; then all three move one node on. At the end, <code>prev</code> is the old last node, which becomes the head.</p>
 <h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
-<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space</th><th>Steps counted in the demo</th></tr></thead><tbody><tr><td>Display (traverse)</td><td>Follow next pointers from head to null</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>6 steps for 6 clues</td></tr><tr><td>Count</td><td>Traverse and count the nodes (only head is stored)</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>6 steps</td></tr><tr><td>Insert at beginning</td><td>newNode.next = head; head = newNode</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>2 pointer changes, whatever the length</td></tr><tr><td>Insert at end</td><td>Walk to the last node, link the new node after it</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>999 steps on 1,000 nodes; O(1) with a tail pointer</td></tr><tr><td>Insert at position</td><td>Walk to prev, then newNode.next = prev.next; prev.next = newNode</td><td>O(1) at 0 / O(n) / O(n)</td><td>O(1)</td><td>2 pointer changes, 0 data moved</td></tr><tr><td>Delete at beginning</td><td>head = head.next</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>1 pointer change</td></tr><tr><td>Delete at end</td><td>Walk to the second-to-last node, set its next to null</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>4 steps on 6 nodes</td></tr><tr><td>Delete at position / by key</td><td>Walk with prev and current, then prev.next = current.next</td><td>O(1) at the head / O(n) / O(n)</td><td>O(1)</td><td>5 comparisons, 1 pointer change</td></tr><tr><td>Search</td><td>Compare each node's data with the key</td><td>O(1) / O(n) / O(n)</td><td>O(1)</td><td>5 comparisons to find position 4</td></tr><tr><td>Get at position</td><td>Follow pos next pointers from head</td><td>O(1) / O(n) / O(n)</td><td>O(1)</td><td>3 steps for position 3; 999 for 999</td></tr><tr><td>Reverse</td><td>prev, current, next: turn each next pointer around</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>6 next pointers and head: 7 changes</td></tr></tbody></table>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space</th><th>Steps, counted on the example</th></tr></thead><tbody><tr><td>Display (traverse)</td><td>Follow next pointers from head to null</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>6 steps for 6 clues</td></tr><tr><td>Count</td><td>Traverse and count the nodes (only head is stored)</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>6 steps</td></tr><tr><td>Insert at beginning</td><td>newNode.next = head; head = newNode</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>2 pointer changes, whatever the length</td></tr><tr><td>Insert at end</td><td>Walk to the last node, link the new node after it</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>999 steps on 1,000 nodes; O(1) with a tail pointer</td></tr><tr><td>Insert at position</td><td>Walk to prev, then newNode.next = prev.next; prev.next = newNode</td><td>O(1) at 0 / O(n) / O(n)</td><td>O(1)</td><td>2 pointer changes, 0 data moved</td></tr><tr><td>Delete at beginning</td><td>head = head.next</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>1 pointer change</td></tr><tr><td>Delete at end</td><td>Walk to the second-to-last node, set its next to null</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>4 steps on 6 nodes</td></tr><tr><td>Delete at position / by key</td><td>Walk with prev and current, then prev.next = current.next</td><td>O(1) at the head / O(n) / O(n)</td><td>O(1)</td><td>5 comparisons, 1 pointer change</td></tr><tr><td>Search</td><td>Compare each node's data with the key</td><td>O(1) / O(n) / O(n)</td><td>O(1)</td><td>5 comparisons to find position 4</td></tr><tr><td>Get at position</td><td>Follow pos next pointers from head</td><td>O(1) / O(n) / O(n)</td><td>O(1)</td><td>3 steps for position 3; 999 for 999</td></tr><tr><td>Reverse</td><td>prev, current, next: turn each next pointer around</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>6 next pointers and head: 7 changes</td></tr></tbody></table>
 <h2 id="compared-with-related-structures">Compared with related structures</h2>
 <p>How a singly linked list compares with the structures it is usually weighed against (n nodes):</p>
 <table><thead><tr><th>Operation</th><th>Singly linked list</th><th>Doubly linked list</th><th>Dynamic array</th></tr></thead><tbody><tr><td>Access position i</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr><tr><td>Insert / delete at the beginning</td><td>O(1)</td><td>O(1)</td><td>O(n) shifts</td></tr><tr><td>Insert at the end</td><td>O(n), or O(1) with a tail pointer</td><td>O(1) with a tail pointer</td><td>O(1) amortised</td></tr><tr><td>Delete at the end</td><td>O(n): needs the second-to-last node</td><td>O(1): tail.prev</td><td>O(1)</td></tr><tr><td>Insert / delete in the middle, once reached</td><td>O(1)</td><td>O(1)</td><td>O(n) shifts</td></tr><tr><td>Search</td><td>O(n)</td><td>O(n)</td><td>O(n); O(log n) if sorted</td></tr><tr><td>Walk backwards</td><td>not possible</td><td>yes</td><td>yes</td></tr><tr><td>Extra memory per element</td><td>one next pointer and an object header</td><td>two pointers and a header</td><td>spare capacity</td></tr></tbody></table>

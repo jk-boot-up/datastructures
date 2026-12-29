@@ -10,6 +10,17 @@ A **generic dynamic array** is the `dynamic-array-v1` project written once for *
 
 > New to data structures? Read [Start here](../../START-HERE.md) first: it explains memory, references and counting steps in ten minutes.
 
+## The versions of this project
+
+The same structure is built more than once, and each version changes one idea. Take them in order.
+
+| Version | What is new in it |
+| --- | --- |
+| [`dynamic-array-v1`](../02-dynamic-array-v1/README.md) | Start here: plain loops and one simple element type |
+| [`dynamic-array-v2`](../02-dynamic-array-v2/README.md) | The same operations, written recursively |
+| **`dynamic-array-v3`** (this one) | The same structure with type parameters: any type of object |
+| [`dynamic-array-v4`](../02-dynamic-array-v4/README.md) | Generic and recursive: any type of object, operations written recursively |
+
 ## The everyday idea
 
 Picture moving house again, but instead of carrying the furniture, you carry a list of where each piece is stored in a warehouse. When the list runs out of lines, you copy it onto a sheet twice as long, one address at a time. The furniture never moves: only the addresses are copied. And the list does not care whether the addresses point at chairs, books or bicycles.
@@ -33,29 +44,33 @@ Without generics, a playlist of songs, a list of titles and a list of play count
 | **equals** | How elements are compared: by contents. A record's `equals` compares all its fields. |
 | **amortised O(1)** | The average cost of an append, counting the rare resize: about one copy per append. |
 
-## What you will see, act by act
+## The story the demo tells
 
-Run the demo and it tells the story in 5 acts, printing the real numbers that the tests check:
+Run the demo and it follows the example from start to finish, printing the real numbers that the tests check:
 
 ```bash
 ./gradlew run
 ```
 
-| Act | What it shows |
+| What happens | What it shows |
 | --- | --- |
-| 1. One class, any element type | The same class holds String titles, Integer play counts and Song records; inside each is (T[]) new Object[4]. |
-| 2. Full? Double it, copying references | Appending Paper Moon to 4 songs resizes to 8 and copies 4 references; the Song at index 0 is still the same object; 9 songs take 2 resizes. |
-| 3. The middle, and equals | insertAt(0, Intro) shifts 9 songs; deleteAt(5) shifts 4; a new Song("Echoes", 201) is found at index 6 by equals, although it is a different object. |
-| 4. Deleting clears references | 16 places, 9 in use, 7 spare and all null; deleteAtEnd sets the freed place to null so the Song can be freed; shrinkToFit copies 8 references. |
-| 5. The bill | 1,000 appends copy 1,020 references, about one each; deleting down to 256 of 1,024 halves the capacity; the costs equal the String-only version. |
+| How long should it be? | Too short, or far too long |
+| Size and capacity | Four songs, and the array is full |
+| Twice the room | Four songs copied, one written |
+| Why twice as long? | Room for two more |
+| Moving a song to the front | Five songs move to make room |
+| Giving room back | A quarter full: half as long |
+| Songs, numbers, anything | Written once, used for any type |
+| Adding a song | O(1), spread over many songs |
+| Searching, and space | Space O(n), at most about twice the songs |
 
-Each act is drawn step by step in [the explained walkthrough](docs/dynamic-array-v3-explained.md) and in [the animation](docs/animation.html).
+The whole story is drawn step by step in [the explained walkthrough](docs/dynamic-array-v3-explained.md) and in [the animation](docs/animation.html).
 
 ## The operations, and what they cost
 
-Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column is what the demo actually counted, so every formula can be checked against a real number.
+Time is given for the best, average and worst case in Big-O notation (START-HERE.md explains it by counting steps); the last column counts the steps on the worked example, so every formula can be checked against a real number.
 
-| Operation | What it does | Time: best / average / worst | Extra space | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space | Steps, counted on the example |
 | --- | --- | --- | --- | --- |
 | Traverse | Visit arr[0] to arr[size-1] | O(n) / O(n) / O(n) | O(1) | one read per element |
 | Access `get(i)` / `update(i, x)` | Read or replace the reference in arr[i] | O(1) / O(1) / O(1) | O(1) | 1 step |
@@ -162,8 +177,9 @@ The generic dynamic array against its neighbours (n elements):
 
 ```
 src/main/java/com/jk/explore/dynamicarraygeneric/
+├── Costs.java                    Sums up costs the demo has measured, and prints numbers the same way on every machine
 ├── GenericDynamicArray.java      A dynamic array (a resizable array) of any element type {@code T}: a static array inside, replaced by a bigger one when it is full
-├── GenericDynamicArrayDemo.java  Tells the story of the generic dynamic array in five acts, printing the real step counts
+├── GenericDynamicArrayDemo.java  Follows a music playlist from its first song to a long one: it grows, is searched, reordered and shortened
 ├── Lines.java                    The demo's printed lines, kept in one {@code StringBuilder} so the tests can check them
 ├── Song.java                     One song in the playlist: a type of our own, to show that the generic dynamic array holds any type
 └── StepCounter.java              Counts the steps a dynamic array takes, so the demo can print real numbers
@@ -175,7 +191,7 @@ src/main/java/com/jk/explore/dynamicarraygeneric/
 ./gradlew test
 ```
 
-30 tests in `DemoRunsTest`, `GenericDynamicArrayTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
+32 tests in `DemoRunsTest`, `GenericDynamicArrayTest`. Every number the demo prints is asserted, and nothing depends on the clock, so every run gives the same result.
 
 ## Common mistakes
 
@@ -188,7 +204,7 @@ src/main/java/com/jk/explore/dynamicarraygeneric/
 
 ## Try it yourself
 
-1. **Easy.** Write `boolean contains(T key)` using the methods the class already has. What does `contains(new Song("Echoes", 201))` return after the demo's act three, and why?
+1. **Easy.** Write `boolean contains(T key)` using the methods the class already has. What does `contains(new Song("Echoes", 201))` return in the demo, and why?
 2. **Medium.** Write `boolean deleteByKey(T key)`, which deletes the first element equal to `key`. What does it cost?
 3. **Harder.** Add a constructor `GenericDynamicArray(T[] values)` that builds the array from an existing array with one resize at most. How many references does it copy for 9 songs, and how does that compare with appending them one by one from capacity 4?
 
@@ -227,7 +243,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 | [Start here](../../START-HERE.md) | the ideas every project relies on |
 | [Problem statement](docs/problem-statement.md) | the situation and what the project must show |
 | [Prerequisites](docs/prerequisites.md) | what you need to know first |
-| [Dynamic Array (Generic), explained](docs/dynamic-array-v3-explained.md) | every act, picture by picture |
+| [Dynamic Array (Generic), explained](docs/dynamic-array-v3-explained.md) | the whole story, picture by picture |
 | [Animated walkthrough](docs/animation.html) | the structure changing step by step, narrated |
 | [Cheat sheet](docs/cheat-sheet.md) | the whole structure on one page |
 | [Exercises and answers](docs/exercises.md) | practice, easy to harder |
@@ -264,4 +280,4 @@ The resize copies four references; the Song objects are not touched.
 
 ## Where this sits
 
-Part of the [data structures course](../../index.md), in *specialised*.
+Part of the [data structures course](../../index.md), in *arrays*.

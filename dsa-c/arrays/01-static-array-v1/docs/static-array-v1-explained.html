@@ -63,59 +63,78 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p><em>int arr[10] with n = 7: elements at indexes 0 to 6, three free places</em></p>
 <h2 id="the-everyday-idea">The everyday idea</h2>
 <p>Picture a row of numbered lockers in a school corridor: locker 0, locker 1, locker 2, all the same size and all touching. If someone says "open locker 3", you do not search; you walk straight to it, because you know where locker 3 is. That is array access by index. To fit a new locker into the middle, every locker after it would have to move one place along, and the corridor has a fixed length: when it is full, there is no room for another.</p>
-<h2 id="the-5-acts">The 5 acts</h2>
-<h3 id="act-1-seven-separate-variables">Act 1: Seven separate variables</h3>
-<p>The week is first stored in seven variables, <code>mon</code> to <code>sun</code>. It works, but nothing connects them: finding the maximum means writing six comparisons one after another, and asking for "the temperature on day 3" needs a <code>switch</code> with a branch for each day. A second week would need seven more variables and all of this code again.</p>
-<p><img alt="Seven separate variables: no index, so no loop" src="images/act-1-1.png"></p>
-<p><strong>Seven separate variables: no index, so no loop</strong> Here are the seven variables. Each has its own name, and there is no index. Without an index, a loop cannot visit them, so every question names all seven days.</p>
+<h2 id="the-story">The story</h2>
+<h3 id="seven-separate-variables">Seven separate variables</h3>
+<p><img alt="One variable for each day" src="images/story-1-1.png"></p>
+<p><strong>One variable for each day</strong> A weather station writes down one temperature a day. At first, each day has a variable of its own. To find the hottest day, six comparisons must be written out by hand. For a month, there would be thirty one variables. That cannot be the way.</p>
 <p>What the demo printed:</p>
 <pre><code>mon=21 tue=23 wed=19 thu=25 fri=24 sat=22 sun=20
-the maximum, by hand: 6 comparisons written out one by one, answer 25 C
-&quot;day number 3&quot; needs a switch with 7 cases: 25 C</code></pre>
-<h3 id="act-2-one-array-int-arr-10-n-7">Act 2: One array: int arr[10], n = 7</h3>
-<p><code>int arr[10]</code> reserves ten consecutive <code>int</code> places, 40 bytes in one block; the week fills the first seven, so n = 7. Traversal visits <code>arr[0]</code> to <code>arr[6]</code>. The important property is the address calculation: every element is 4 bytes, so <code>arr[3]</code> is at base address + 3 x 4 = base + 12. The computer does not search for element 3; it calculates where it is. That is why access by index is O(1), for 7 elements or 7 million.</p>
-<p><img alt="Capacity 10, n = 7: indexes 0 to 6 in use, 7 to 9 free" src="images/act-2-1.png"></p>
-<p><strong>Capacity 10, n = 7: indexes 0 to 6 in use, 7 to 9 free</strong> Here is the array. The small numbers above are the indexes, from zero to nine. The first seven hold the week. The last three, dashed, are free. n, the number of elements, points at the first free place.</p>
-<p>![arr[3] is at base + 3 x 4: one calculation, no search](images/act-2-2.png)</p>
-<p><strong>arr[3] is at base + 3 x 4: one calculation, no search</strong> How does the computer find element three? It takes the base address, where element zero starts, and adds three times four bytes. One calculation. Element three, or element three million, costs the same single step. That is order one access.</p>
+the hottest day needs 6 comparisons written out by hand: 25 C
+and a month would need 31 variables</code></pre>
+<h3 id="one-block-of-memory">One block of memory</h3>
+<p><img alt="Seven readings, ten places" src="images/story-2-1.png"></p>
+<p><strong>Seven readings, ten places</strong> An array keeps all of them side by side, in one block of memory, under one name. This one has ten places, and seven are in use. The places are counted from zero, so Monday is number zero, and Thursday is number three.</p>
 <p>What the demo printed:</p>
-<pre><code>traverse: [21, 23, 19, 25, 24, 22, 20]
+<pre><code>[21, 23, 19, 25, 24, 22, 20]
 capacity 10, n = 7, 40 bytes in one block
-&amp;arr[3] - &amp;arr[0] = 3 ints = 12 bytes: arr[3] is computed, not searched</code></pre>
-<h3 id="act-3-access-update-search">Act 3: Access, update, search</h3>
-<p>Access and update use the address calculation: <code>get(3)</code> returns 25 in one step, and <code>update(5, 26)</code> corrects Saturday in one step. Searching for a value is different, because the array does not know where a value is. Linear search compares with <code>arr[0]</code>, <code>arr[1]</code> and so on: 24 is found at index 4 after 5 comparisons, and 30 is reported absent only after all 7. If the array is sorted, binary search does much better: compare with the middle element and discard the half that cannot contain the key. On the sorted week, [19, 20, 21, 23, 24, 25, 26], it finds 24 at index 4 after 3 comparisons.</p>
-<p><img alt="Linear search for 24: indexes 0 to 3 compared and passed, index 4 matches: 5 comparisons" src="images/act-3-1.png"></p>
-<p><strong>Linear search for 24: indexes 0 to 3 compared and passed, index 4 matches: 5 comparisons</strong> Linear search for twenty four. Index zero, no. One, no. Two, no. Three, no. Index four matches. Five comparisons.</p>
-<p><img alt="Binary search for 24 on the sorted week: middle 23 (go right), 25 (go left), 24: 3 comparisons" src="images/act-3-2.png"></p>
-<p><strong>Binary search for 24 on the sorted week: middle 23 (go right), 25 (go left), 24: 3 comparisons</strong> Binary search, on the sorted week. The middle element is twenty three: too small, so the left half is discarded. The middle of what is left is twenty five: too big. Then twenty four. Three comparisons. Each comparison halves the range, so a million elements need only twenty.</p>
+arr[3] is at base + 3 x 4 = base + 12: computed, not searched; 25 C</code></pre>
+<h3 id="straight-to-thursday">Straight to Thursday</h3>
+<p><img alt="Any place in one step" src="images/story-3-1.png"></p>
+<p><strong>Any place in one step</strong> How does the computer find Thursday? It does not search. All places have the same size, four bytes. So it takes the start of the block, and goes three times four bytes further. That is one small calculation, for the third place or for the millionth. This is the great strength of an array.</p>
 <p>What the demo printed:</p>
-<pre><code>get(3) = 25 C (Thursday): 1 step, one address calculation
-update(5, 26) (Saturday): 1 step
-linear_search(24): index 4, so 5 comparisons (indexes 0 to 4)
-linear_search(30): -1, so all 7 elements compared
-binary_search(24) = index 4, at most 3 comparisons for 7 elements</code></pre>
-<h3 id="act-4-insertion-deletion-overflow">Act 4: Insertion, deletion, overflow</h3>
-<p>A late reading of 18 degrees must go at index 2. Insertion shifts <code>arr[2]</code> to <code>arr[6]</code> one place right, starting from the end so nothing is overwritten: five shifts, and n becomes 8. Deleting the element at index 0 shifts the remaining seven elements one place left: seven shifts. The nearer the front, the more shifts. Three more readings fill the array to n = 10, the capacity, and the next insertion is refused as an <strong>overflow</strong>: a static array cannot grow. Reading <code>get(10)</code> is refused too, because only indexes 0 to n - 1 hold elements.</p>
-<p><img alt="insert_at(2, 18): the elements at indexes 2 to 6 each shifted one place right" src="images/act-4-1.png"></p>
-<p><strong>insert_at(2, 18): the elements at indexes 2 to 6 each shifted one place right</strong> Here is the array after the insertion. Eighteen, in purple, is at index two. The five elements after it, in amber, each shifted one place to the right, starting from the end. Five shifts for one insertion.</p>
-<p><img alt="n = 10 = capacity: the next insertion is an overflow" src="images/act-4-2.png"></p>
-<p><strong>n = 10 = capacity: the next insertion is an overflow</strong> Now the array is full. Ten elements, in ten places. There is no eleventh place, so the next insertion is refused. That is an overflow. A static array cannot grow.</p>
+<pre><code>[21, 23, 19, 25, 24, 22, 20]
+capacity 10, n = 7, 40 bytes in one block
+arr[3] is at base + 3 x 4 = base + 12: computed, not searched; 25 C</code></pre>
+<h3 id="the-hottest-day">The hottest day</h3>
+<p><img alt="Six comparisons for seven days" src="images/story-4-1.png"></p>
+<p><strong>Six comparisons for seven days</strong> Which day was the hottest? Nobody knows in advance, so every reading is looked at once, and the hottest so far is remembered. That takes six comparisons for seven days, and the answer is Thursday.</p>
 <p>What the demo printed:</p>
-<pre><code>insert_at(2, 18): 5 elements shifted right (n - pos = 7 - 2), n = 8
-[21, 23, 18, 19, 25, 24, 26, 20]
-delete_at(0) removed 21: 7 elements shifted left (n - pos - 1), n = 7
-n = 10, insert_at(0, 30): overflow: the array is full
-get(10): out of range: no element at that index</code></pre>
-<h3 id="act-5-the-bill">Act 5: The bill</h3>
-<p>The strengths and the costs show at scale. On a million sorted elements, binary search needs only 20 comparisons, while linear search needs a million; both use O(1) extra space, because they are loops that keep only a few index variables. The capacity is the cost: to hold a month instead of a week, the array cannot grow in place, so a new array of 31 places is allocated and the 7 elements copied across. C's own <code>int arr[n]</code> is this structure; the standard library's <code>realloc</code> does the grow-by-copying above for memory taken with <code>malloc</code>, and <code>qsort</code> and <code>bsearch</code> sort and binary search. The same operations written recursively are in the <code>static-array-v2</code> project.</p>
-<p><img alt="Growing is copying: a new array of 31 places, the 7 elements copied across" src="images/act-5-1.png"></p>
-<p><strong>Growing is copying: a new array of 31 places, the 7 elements copied across</strong> Here is the grow. The old array of seven, and a new array of thirty one. The seven elements are copied across, in purple. The old array is discarded. Growing a static array always costs one copy per element.</p>
+<pre><code>find_max: index 3, 25 C, after 6 comparisons</code></pre>
+<h3 id="one-after-another">One after another</h3>
+<p><img alt="Linear search: five comparisons" src="images/story-5-1.png"></p>
+<p><strong>Linear search: five comparisons</strong> Now we look for a day with twenty four degrees. In a week that is in no special order, there is only one way: look at Monday, then Tuesday, and go on until it is found. Here it takes five comparisons. This is called linear search.</p>
 <p>What the demo printed:</p>
-<pre><code>binary_search on 1,000,000 sorted elements: index 666666, at most 20 comparisons
-linear_search on 1,000,000: -1, so 1,000,000 comparisons, with O(1) extra space
-growing 7 to 31: a new block and 7 copies; capacity 31
-every loop here uses O(1) extra space; the static-array-v2 project writes them recursively
-already in C: int arr[n] itself, and qsort and bsearch in &lt;stdlib.h&gt;</code></pre>
+<pre><code>linear search: index 4 after 5 comparisons</code></pre>
+<h3 id="half-of-it-at-a-time">Half of it at a time</h3>
+<p><img alt="Binary search: two comparisons" src="images/story-6-1.png"></p>
+<p><strong>Binary search: two comparisons</strong> If the readings are sorted from cold to hot, there is a faster way. Begin in the middle. Twenty two is too cold, so everything to the left is too cold as well, and half of the array is ruled out at once. The middle of the rest is twenty four, and we have it, after two comparisons. This is binary search. For a million readings, it needs only about twenty.</p>
+<p>What the demo printed:</p>
+<pre><code>binary search: index 5 after 2 comparisons, because each one halves what is left</code></pre>
+<h3 id="making-room">Making room</h3>
+<p><img alt="Five readings move to the right" src="images/story-7-1.png"></p>
+<p><strong>Five readings move to the right</strong> A reading was forgotten, and it belongs at place number two. But the readings stand shoulder to shoulder. So the last one moves one place to the right, then the one before it, and so on, until the place is free. Five readings move, for one that is added.</p>
+<p>What the demo printed:</p>
+<pre><code>insert_at 2: 5 shifts: [21, 23, 18, 19, 25, 24, 22, 20]
+delete_at 0: 7 shifts: [23, 18, 19, 25, 24, 22, 20]
+reverse: 3 swaps, from the ends inward: [20, 22, 24, 25, 19, 18, 23]</code></pre>
+<h3 id="closing-a-gap">Closing a gap</h3>
+<p><img alt="Seven readings move to the left" src="images/story-8-1.png"></p>
+<p><strong>Seven readings move to the left</strong> The first reading was wrong, and is taken out. An array has no holes, so all seven readings behind it move one place to the left. The nearer to the front we add or take out, the more has to move.</p>
+<p>What the demo printed:</p>
+<pre><code>insert_at 2: 5 shifts: [21, 23, 18, 19, 25, 24, 22, 20]
+delete_at 0: 7 shifts: [23, 18, 19, 25, 24, 22, 20]
+reverse: 3 swaps, from the ends inward: [20, 22, 24, 25, 19, 18, 23]</code></pre>
+<h3 id="no-room-left">No room left</h3>
+<p><img alt="The capacity never changes" src="images/story-9-1.png"></p>
+<p><strong>The capacity never changes</strong> Three more days come in, and all ten places are taken. The next reading has nowhere to go. The size of this array was chosen at the beginning, and it never changes. That is why it is called a static array. The program must say no, and it must not write past the end.</p>
+<p>What the demo printed:</p>
+<pre><code>insert_at with 10 of 10 in use: overflow
+a month needs a new array of 31, and 10 copies</code></pre>
+<h3 id="reading-and-searching">Reading and searching</h3>
+<p><img alt="O(n) against O(log n)" src="images/story-10-1.png"></p>
+<p><strong>O(n) against O(log n)</strong> Let us collect what everything costs. Reading or changing one place is one step, always. Linear search finds the first reading in one comparison, needs four on average, and seven at worst, one for each reading. So it grows with the array, and we write O of n. Binary search needs three at worst, and grows only with the logarithm, O of log n. But the array must be sorted.</p>
+<p>What the demo printed:</p>
+<pre><code>linear search: best 1, average 4.0, worst 7 comparisons
+binary search: best 1, average 2.4, worst 3 comparisons
+get and update: 1 step in every case</code></pre>
+<h3 id="adding-taking-out-and-space">Adding, taking out, and space</h3>
+<p><img alt="O(1) at the end, O(n) at the front" src="images/story-11-1.png"></p>
+<p><strong>O(1) at the end, O(n) at the front</strong> Adding at the end moves nothing, and adding at the front moves everything. On average, half of the readings move, so both adding and taking out are O of n. As for space, the array itself is all it needs, and the work on it takes only a few variables more. To sum up: an array reaches any place in one step, because its elements stand side by side. The price is that they have to move together, and that the block never grows.</p>
+<p>What the demo printed:</p>
+<pre><code>insert: best 0, average 3.5, worst 7 shifts
+delete: best 0, average 3.0, worst 6 shifts
+extra space: O(1); the array itself is O(capacity)
+already in C: the array itself, and qsort and bsearch in stdlib.h</code></pre>
 <h2 id="the-operations-in-code">The operations in code</h2>
 <h3 id="traversal">Traversal</h3>
 <pre><code>/** Traversal: visits arr[0] to arr[n - 1] once, printing each. O(n) time, O(1) space. */

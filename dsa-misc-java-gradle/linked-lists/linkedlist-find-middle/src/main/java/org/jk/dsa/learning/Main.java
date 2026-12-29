@@ -40,7 +40,7 @@ public final class Main {
         demoOtherOperations();
     }
 
-    /** Demo 1: the star method, on lists of odd and of even length. */
+    /** The star method, on lists of odd and of even length. */
     private static void demoOddAndEven() {
         banner("1. The middle of an odd-length and an even-length list");
 
@@ -52,7 +52,7 @@ public final class Main {
                 + "   (the SECOND of the two middle nodes)");
     }
 
-    /** Demo 2: the three implementations agree, for every length from 1 to 8. */
+    /** The three implementations agree, for every length from 1 to 8. */
     private static void demoAllThreeAgree() {
         banner("2. Three ways to find the middle -- all agree");
 
@@ -71,7 +71,7 @@ public final class Main {
         System.out.println("lookup (~0.5n steps) -- three different costs, the same answer.");
     }
 
-    /** Demo 3: any type at all works, including your own. */
+    /** Any type at all works, including your own. */
     private static void demoCustomType() {
         banner("3. A list of your own type (a Lombok bean)");
 
@@ -93,7 +93,7 @@ public final class Main {
     }
 
     /**
-     * Demo 4: the slow/fast race printed one step at a time.
+     * The slow/fast race printed one step at a time.
      *
      * <p>This mirrors, line for line, the loop inside
      * {@link SinglyLinkedList#findMiddle()}. It is written out here with raw
@@ -129,7 +129,7 @@ public final class Main {
                 + slow.value);
     }
 
-    /** Demo 5: the edge cases worth knowing. */
+    /** The edge cases worth knowing. */
     private static void demoEdgeCases() {
         banner("5. The edge cases worth knowing");
 
@@ -149,7 +149,7 @@ public final class Main {
         }
     }
 
-    /** Demo 6: the other list operations, with their costs. */
+    /** The other list operations, with their costs. */
     private static void demoOtherOperations() {
         banner("6. The other operations");
 
@@ -194,7 +194,7 @@ public final class Main {
     }
 
     /**
-     * A tiny domain type used by demo 3 to prove the list really is generic.
+     * A tiny domain type used by {@code demoCustomType} to prove the list really is generic.
      *
      * <p>Written with <b>Lombok</b>: the three annotations below replace the
      * constructor, two getters and two setters. Run

@@ -63,50 +63,65 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p><em>GenericDynamicArray&lt;Song&gt;: size 5, capacity 8; each place holds a reference to a Song</em></p>
 <h2 id="the-everyday-idea">The everyday idea</h2>
 <p>Picture moving house again, but instead of carrying the furniture, you carry a list of where each piece is stored in a warehouse. When the list runs out of lines, you copy it onto a sheet twice as long, one address at a time. The furniture never moves: only the addresses are copied. And the list does not care whether the addresses point at chairs, books or bicycles.</p>
-<h2 id="the-5-acts">The 5 acts</h2>
-<h3 id="act-1-one-class-any-element-type">Act 1: One class, any element type</h3>
-<p>Three playlists use one class. <code>GenericDynamicArray&lt;String&gt;</code> holds titles, <code>GenericDynamicArray&lt;Integer&gt;</code> holds play counts, and <code>GenericDynamicArray&lt;Song&gt;</code> holds records of our own, each a title and a length. Inside each is an array created as <code>(T[]) new Object[4]</code>, because Java cannot create <code>new T[4]</code>: T is erased when the program runs. Capacity 4, size 3 in each.</p>
-<p><img alt="Three arrays from one class: Strings, Integers and Songs" src="images/act-1-1.png"></p>
-<p><strong>Three arrays from one class: Strings, Integers and Songs</strong> Here are two of them. Titles and play counts. The same class, the same code, four places each, three in use.</p>
+<h2 id="the-story">The story</h2>
+<h3 id="how-long-should-it-be">How long should it be?</h3>
+<p><img alt="Too short, or far too long" src="images/story-1-1.png"></p>
+<p><strong>Too short, or far too long</strong> A music player keeps a playlist in an array. But an array has a fixed length, and nobody knows how many songs will be added. With four places, the fifth song has nowhere to go. With ten thousand places, nearly all of them stay empty. We want an array that grows when it has to.</p>
 <p>What the demo printed:</p>
-<pre><code>GenericDynamicArray&lt;String&gt;:  [Blue Sky, Rain Dance, Night Drive]
-GenericDynamicArray&lt;Integer&gt;: [10, 20, 30]
-GenericDynamicArray&lt;Song&gt;:    [Blue Sky (3:34), Rain Dance (3:07), Night Drive (4:03)]
-inside each: (T[]) new Object[4], capacity 4, size 3</code></pre>
-<h3 id="act-2-full-double-it-copying-references">Act 2: Full? Double it, copying references</h3>
-<p>After the fourth song the array is full, so appending "Paper Moon" allocates an array of 8 places and copies the 4 references across, then stores the new one. The songs themselves never move: after the resize, index 0 still holds the very same <code>Song</code> object. Four more songs follow; the ninth doubles the capacity again to 16. Nine appends, two resizes, twelve references copied: the same counts as the String-only dynamic array.</p>
-<p><img alt="The resize copies references: the Song objects stay where they are" src="images/act-2-1.png"></p>
-<p><strong>The resize copies references: the Song objects stay where they are</strong> Here is the resize. The old array of four, and the new array of eight. Each place holds an arrow to a song. The arrows are copied, and the songs stay put.</p>
+<pre><code>a plain array of 4 songs is full after 4, and the fifth has nowhere to go
+room for 10,000 songs would nearly always be empty</code></pre>
+<h3 id="size-and-capacity">Size and capacity</h3>
+<p><img alt="Four songs, and the array is full" src="images/story-2-1.png"></p>
+<p><strong>Four songs, and the array is full</strong> A dynamic array has a plain array inside, and remembers two numbers. The size is how many songs there are. The capacity is how many would fit. The new playlist has a capacity of four. The first four each song with its length go straight into the next free place, one step for each.</p>
 <p>What the demo printed:</p>
-<pre><code>append(Paper Moon (2:56)): full, new array of 8 places, 4 references copied
-index 0 still holds the very same Song object: true
-9 songs appended, 2 resizes, capacity 16</code></pre>
-<h3 id="act-3-the-middle-and-equals">Act 3: The middle, and equals</h3>
-<p>Inserting an intro at the front shifts all 9 song references one place right; deleting index 5, "Paper Moon", shifts the 4 after it left. Then a new <code>Song(&quot;Echoes&quot;, 201)</code> is made and searched for. Linear search compares with <code>equals</code>, and a record's <code>equals</code> compares its fields, title and length, so the search finds it at index 6 after 7 comparisons. It is not the same object as the one stored: <code>==</code> would have missed it.</p>
-<p><img alt="linearSearch with equals: indexes 0 to 5 do not match, index 6 does" src="images/act-3-1.png"></p>
-<p><strong>linearSearch with equals: indexes 0 to 5 do not match, index 6 does</strong> Here is the search. Six songs compared, and not equal. The seventh, Echoes, is equal: same title, same length. Seven comparisons.</p>
+<pre><code>a new playlist: size 0, capacity 4
+four songs: [Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Harbour (3:19)]
+size 4, capacity 4: full</code></pre>
+<h3 id="twice-the-room">Twice the room</h3>
+<p><img alt="Four songs copied, one written" src="images/story-3-1.png"></p>
+<p><strong>Four songs copied, one written</strong> Now comes the fifth song, and there is no room. So a new array is made, twice as long, with eight places. The four songs are copied over one by one, the fifth is written behind them, and the old array is given back. That was five steps instead of one.</p>
 <p>What the demo printed:</p>
-<pre><code>insertAt(0, Intro (0:42)): 9 songs shifted right
-deleteAt(5) removed Paper Moon (2:56): 4 songs shifted left
-linearSearch(new Song(&quot;Echoes&quot;, 201)) = index 6 after 7 comparisons: a record&#x27;s equals compares title and length
-but it is a different object: holdsSameObject = false</code></pre>
-<h3 id="act-4-deleting-clears-references">Act 4: Deleting clears references</h3>
-<p>Spare places hold <code>null</code>: capacity 16, size 9, seven empty. <code>deleteAtEnd</code> removes "Last Train" and sets its place to <code>null</code>, so no reference to the song remains in the array and the garbage collector can free it. Forgetting that line is a classic memory leak in a hand-written list. <code>shrinkToFit</code> then resizes to exactly 8 places, copying 8 references.</p>
-<p><img alt="After deleteAtEnd: the freed place holds null, not a leftover reference" src="images/act-4-1.png"></p>
-<p><strong>After deleteAtEnd: the freed place holds null, not a leftover reference</strong> Here is the array after the deletion. Eight songs. The place that held Last Train is now null, like every spare place.</p>
+<pre><code>append(Lanterns): a new array of 8, 4 songs copied, 1 written</code></pre>
+<h3 id="why-twice-as-long">Why twice as long?</h3>
+<p><img alt="Room for two more" src="images/story-4-1.png"></p>
+<p><strong>Room for two more</strong> The next song is easy again: there is room, and nothing is copied. Why twice as long, and not just one place longer? With one more place, every single song would mean copying the whole list again. By doubling, each copy buys as many free places as there were songs. The longer the list, the rarer the copying.</p>
 <p>What the demo printed:</p>
-<pre><code>capacity 16, size 9: 7 places spare, all null
-deleteAtEnd() removed Last Train (3:52); its place is set to null so the Song can be freed
-shrinkToFit(): capacity 8, 8 references copied</code></pre>
-<h3 id="act-5-the-bill">Act 5: The bill</h3>
-<p>A thousand appends copy 4 + 8 + ... + 512 = 1,020 references in total, about one per append: O(1) amortised, exactly as in the String-only dynamic array. Deleting from the end down to 256, a quarter of 1,024, halves the capacity to 512. Generics change the element type, not the algorithm or its costs. Java's <code>ArrayList&lt;E&gt;</code> is this structure on an <code>Object[]</code>, growing by half rather than doubling.</p>
-<p><img alt="References copied at each resize: 4, 8, 16 ... 512, about one per append" src="images/act-5-1.png"></p>
-<p><strong>References copied at each resize: 4, 8, 16 ... 512, about one per append</strong> Here are the copies at each resize. Four, eight, sixteen, doubling each time, up to five hundred and twelve. One thousand and twenty in all, for a thousand appends.</p>
+<pre><code>append(Fireflies): 0 copied, 1 written, because there is room again</code></pre>
+<h3 id="moving-a-song-to-the-front">Moving a song to the front</h3>
+<p><img alt="Five songs move to make room" src="images/story-5-1.png"></p>
+<p><strong>Five songs move to make room</strong> Everything else works as in any array. To find Harbour, we look at one song after another, four in all. To move it to the front, it is taken out, and two songs close the gap. Then five songs make room at the front. Reading a song by its number is still one single step.</p>
 <p>What the demo printed:</p>
-<pre><code>1,000 appends: 1,020 references copied, about 1 per append
-deleteAtEnd down to 256 of capacity 1024: capacity halves to 512
-the same costs as the String-only dynamic array: generics change the type, not the algorithm
-already in Java: java.util.ArrayList&lt;E&gt;, written exactly this way on an Object[]</code></pre>
+<pre><code>linearSearch(Harbour) = 3: 4 comparisons
+deleteAt(3) = Harbour (3:19): 2 shifts left
+insertAt(0): 5 shifts right
+[Harbour (3:19), Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Lanterns (3:21), Fireflies (3:08)]</code></pre>
+<h3 id="giving-room-back">Giving room back</h3>
+<p><img alt="A quarter full: half as long" src="images/story-6-1.png"></p>
+<p><strong>A quarter full: half as long</strong> When songs are taken off, the array should not stay long for ever. When only a quarter of it is used, it is made half as long. Why not already at one half? Because then one song more and one song less could mean copying every time. And from an empty playlist, nothing can be taken: the program says so.</p>
+<p>What the demo printed:</p>
+<pre><code>down to 2 songs in 8 places: only a quarter full, so the array halves to 4
+deleteAtEnd() on an empty playlist: underflow: the array is empty</code></pre>
+<h3 id="songs-numbers-anything">Songs, numbers, anything</h3>
+<p><img alt="Written once, used for any type" src="images/story-7-1.png"></p>
+<p><strong>Written once, used for any type</strong> The array does not care what it holds. Here it keeps whole songs, and in the next moment plain numbers, the lengths in seconds. The growing and the copying are the same. In Java, the type is written in angle brackets, and the compiler refuses to put anything else in.</p>
+<p>What the demo printed:</p>
+<pre><code>GenericDynamicArray&lt;Integer&gt; for lengths in seconds: [180, 215]
+appending a String to it does not compile; inside is an Object[], because Java cannot create new T[n]
+search finds an equal Song, not only the same object, because it calls equals</code></pre>
+<h3 id="adding-a-song">Adding a song</h3>
+<p><img alt="O(1), spread over many songs" src="images/story-8-1.png"></p>
+<p><strong>O(1), spread over many songs</strong> What does it cost to add a song? The demo adds one thousand and twenty five. Nearly always it is one step. At worst it is one thousand and twenty five, when everything is copied. But that is so rare that the average is only three steps. So adding at the end is called O of one, amortised: a single one may be slow, but spread over all of them, each one is cheap.</p>
+<p>What the demo printed:</p>
+<pre><code>append, 1,025 times: best 1, average 3.0, worst 1,025 copies and writes
+the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised</code></pre>
+<h3 id="searching-and-space">Searching, and space</h3>
+<p><img alt="Space O(n), at most about twice the songs" src="images/story-9-1.png"></p>
+<p><strong>Space O(n), at most about twice the songs</strong> Searching looks at one song at best, at half of them on average, and at all of them at worst: O of n. Adding or taking out at the front moves every song, and at the end none. For space, the array may have twice as many places as songs, just after it has grown. To sum up: a dynamic array is an ordinary array that moves to a longer one before it is too late. Every programming language has one, and it is the list that you will use most.</p>
+<p>What the demo printed:</p>
+<pre><code>search: best 1, average 513.0, worst 1,025 comparisons
+insert or delete at the beginning: every song shifts, O(n); at the end: none
+space: O(n), with 1,025 songs in 2,048 places just after doubling: the most waste there is while growing
+already in Java: java.util.ArrayList</code></pre>
 <h2 id="the-operations-in-code">The operations in code</h2>
 <h3 id="creating-a-t">Creating a T[]</h3>
 <pre><code>/** Java cannot create &quot;new T[n]&quot; (T is erased at run time), so an Object[] is cast to T[]. */
@@ -162,7 +177,7 @@ public int linearSearch(T key) {
 }</code></pre>
 <p><code>arr[i].equals(key)</code> compares contents. A <code>Song</code> record's <code>equals</code> compares title and length, so a separately made song with the same fields is found.</p>
 <h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
-<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space</th><th>Steps counted in the demo</th></tr></thead><tbody><tr><td>Traverse</td><td>Visit arr[0] to arr[size-1]</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>one read per element</td></tr><tr><td>Access <code>get(i)</code> / <code>update(i, x)</code></td><td>Read or replace the reference in arr[i]</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>1 step</td></tr><tr><td>Insert at end <code>append(x)</code></td><td>Store x at arr[size]; double first when full</td><td>O(1) / O(1) amortised / O(n) when it resizes</td><td>O(1) amortised; O(n) for the new array during a resize</td><td>1,020 references copied over 1,000 appends</td></tr><tr><td>Resize (inside append)</td><td>A new T[] of twice the capacity, references copied</td><td>O(n) / O(n) / O(n), but rare</td><td>O(n)</td><td>4 references at the 5th song, 8 at the 9th</td></tr><tr><td>Insert <code>insertAt(pos, x)</code></td><td>Shift arr[pos..size-1] right, store x</td><td>O(1) at the end / O(n) / O(n) at the front</td><td>O(1), plus a resize when full</td><td>9 shifts at the front of 9 songs</td></tr><tr><td>Delete at end <code>deleteAtEnd()</code></td><td>Clear arr[size-1]; halve when a quarter full</td><td>O(1) / O(1) amortised / O(n) when it shrinks</td><td>O(1) amortised</td><td>0 shifts</td></tr><tr><td>Delete <code>deleteAt(pos)</code></td><td>Shift arr[pos+1..size-1] left, clear the freed place</td><td>O(1) at the end / O(n) / O(n) at the front</td><td>O(1)</td><td>4 shifts to delete index 5 of 10</td></tr><tr><td>Linear search</td><td>arr[i].equals(key), for each i in turn</td><td>O(1) / O(n) / O(n)</td><td>O(1)</td><td>7 comparisons to find Echoes</td></tr><tr><td>Shrink to fit</td><td>Resize to exactly size places</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>8 references copied</td></tr></tbody></table>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space</th><th>Steps, counted on the example</th></tr></thead><tbody><tr><td>Traverse</td><td>Visit arr[0] to arr[size-1]</td><td>O(n) / O(n) / O(n)</td><td>O(1)</td><td>one read per element</td></tr><tr><td>Access <code>get(i)</code> / <code>update(i, x)</code></td><td>Read or replace the reference in arr[i]</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>1 step</td></tr><tr><td>Insert at end <code>append(x)</code></td><td>Store x at arr[size]; double first when full</td><td>O(1) / O(1) amortised / O(n) when it resizes</td><td>O(1) amortised; O(n) for the new array during a resize</td><td>1,020 references copied over 1,000 appends</td></tr><tr><td>Resize (inside append)</td><td>A new T[] of twice the capacity, references copied</td><td>O(n) / O(n) / O(n), but rare</td><td>O(n)</td><td>4 references at the 5th song, 8 at the 9th</td></tr><tr><td>Insert <code>insertAt(pos, x)</code></td><td>Shift arr[pos..size-1] right, store x</td><td>O(1) at the end / O(n) / O(n) at the front</td><td>O(1), plus a resize when full</td><td>9 shifts at the front of 9 songs</td></tr><tr><td>Delete at end <code>deleteAtEnd()</code></td><td>Clear arr[size-1]; halve when a quarter full</td><td>O(1) / O(1) amortised / O(n) when it shrinks</td><td>O(1) amortised</td><td>0 shifts</td></tr><tr><td>Delete <code>deleteAt(pos)</code></td><td>Shift arr[pos+1..size-1] left, clear the freed place</td><td>O(1) at the end / O(n) / O(n) at the front</td><td>O(1)</td><td>4 shifts to delete index 5 of 10</td></tr><tr><td>Linear search</td><td>arr[i].equals(key), for each i in turn</td><td>O(1) / O(n) / O(n)</td><td>O(1)</td><td>7 comparisons to find Echoes</td></tr><tr><td>Shrink to fit</td><td>Resize to exactly size places</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>8 references copied</td></tr></tbody></table>
 <h2 id="compared-with-related-structures">Compared with related structures</h2>
 <p>The generic dynamic array against its neighbours (n elements):</p>
 <table><thead><tr><th>Property</th><th>Generic dynamic array</th><th>Dynamic array of String</th><th>Generic static array</th></tr></thead><tbody><tr><td>Element types</td><td>any T</td><td>String only</td><td>any Comparable T</td></tr><tr><td>Access element i</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr><tr><td>Append</td><td>O(1) amortised</td><td>O(1) amortised</td><td>overflow when full</td></tr><tr><td>Insert or delete at the front</td><td>O(n) shifts</td><td>O(n) shifts</td><td>O(n) shifts</td></tr><tr><td>A resize copies</td><td>references</td><td>references to strings</td><td>not possible: fixed capacity</td></tr><tr><td>Finds elements with</td><td>equals</td><td>equals</td><td>equals, and compareTo for binary search</td></tr><tr><td>Java's own</td><td>ArrayList&lt;E&gt;</td><td>ArrayList&lt;String&gt;</td><td>T[]</td></tr></tbody></table>

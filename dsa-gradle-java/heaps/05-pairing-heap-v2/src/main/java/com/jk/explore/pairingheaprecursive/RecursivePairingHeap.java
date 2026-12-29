@@ -1,0 +1,104 @@
+package com.jk.explore.pairingheaprecursive;
+
+/**
+ * A pairing heap: a heap of nodes with pointers that puts work off until it has to be done.
+ *
+ * <p>A node may have any number of nodes below it, and none of them is smaller. To merge two heaps, their two top
+ * nodes are compared, and the larger one is hung below the smaller one. That is all, and an insertion is the same.
+ *
+ * <p>The tidying up is left to the removal. When the top is taken, a row of nodes is left. First they are joined
+ * in pairs, and then the pairs are joined to one heap, from the last to the first.
+ * That is written recursively, one call for each pair.
+ */
+public final class RecursivePairingHeap {
+
+    private Node root;
+    private int size;
+    private final StepCounter steps = new StepCounter();
+
+    public Node root() {
+        return root;
+    }
+
+    public int size() {
+        return size;
+    }
+
+    public StepCounter steps() {
+        return steps;
+    }
+
+    /** Insertion: a heap with only the new element is merged with this one. O(1). */
+    public void insert(int value) {
+        root = join(root, new Node(value));
+        size++;
+    }
+
+    /** Takes every element of another heap, which is empty afterwards. O(1). */
+    public void merge(RecursivePairingHeap other) {
+        if (other != this) {
+            root = join(root, other.root);
+            size += other.size;
+            other.root = null;
+            other.size = 0;
+        }
+    }
+
+    /**
+     * The smallest element, which stays in the heap. O(1).
+     *
+     * @throws IllegalStateException "underflow" when the heap is empty
+     */
+    public int first() {
+        if (root == null) {
+            throw new IllegalStateException("underflow: the heap is empty");
+        }
+        return root.value;
+    }
+
+    /**
+     * Takes the smallest element out, and joins the row of nodes that is left. Average O(log n) over many
+     * operations, worst O(n) for a single one.
+     *
+     * @throws IllegalStateException "underflow" when the heap is empty
+     */
+    public int removeFirst() {
+        int first = first();
+        root = joinAll(root.below);
+        size--;
+        return first;
+    }
+
+    /** Hangs the larger one of two top nodes below the smaller one. Either may be null. */
+    private Node join(Node a, Node b) {
+        if (a == null || b == null) {
+            return a == null ? b : a;
+        }
+        Node top = smaller(b.value, a.value) ? b : a;
+        Node under = top == a ? b : a;
+        under.next = top.below;
+        top.below = under;
+        return top;
+    }
+
+    /** Joins the first two of a row, and then joins that pair with all that comes from the rest. */
+    private Node joinAll(Node first) {
+        if (first == null || first.next == null) {
+            return first;                       // base case: nothing left to join
+        }
+        steps.enter();
+        Node second = first.next;
+        Node rest = second.next;
+        first.next = null;
+        second.next = null;
+        Node pair = join(first, second);
+        Node top = join(pair, joinAll(rest));
+        steps.exit();
+        return top;
+    }
+
+    private boolean smaller(int a, int b) {
+        steps.compare();
+        return a < b;
+    }
+}

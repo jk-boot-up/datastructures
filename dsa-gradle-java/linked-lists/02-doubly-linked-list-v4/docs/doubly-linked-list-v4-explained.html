@@ -63,46 +63,71 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p><em>A recursive search along prev from the tail: mountain, forest, then dog equals</em></p>
 <h2 id="the-everyday-idea">The everyday idea</h2>
 <p>Picture guards on a train carrying any kind of cargo. Asked whether a carriage holds a certain crate, a guard checks their own carriage and, if not, asks the next guard along, forwards or backwards, and waits. Each guard only needs to know how to compare two crates.</p>
-<h2 id="the-5-acts">The 5 acts</h2>
-<h3 id="act-1-recursion-along-prev-with-equals">Act 1: Recursion along prev, with equals</h3>
-<p>Starting at the tail, each call compares its photo with the key using <code>equals</code> and, if not equal, recurses on <code>prev</code>. Mountain and forest do not match; dog does, because a record's <code>equals</code> compares name and size: a base case. Display backward follows the same prev pointers to <code>null</code>, five calls deep.</p>
-<p><img alt="Three calls along prev; the third finds an equal Photo" src="images/act-1-1.png"></p>
-<p><strong>Three calls along prev; the third finds an equal Photo</strong> Here are the three calls, from the tail backwards.</p>
+<h2 id="the-story">The story</h2>
+<h3 id="only-forwards">Only forwards</h3>
+<p><img alt="How do we go back?" src="images/story-1-1.png"></p>
+<p><strong>How do we go back?</strong> A photo viewer shows an album, one picture after another. If each photo only points at the next one, the next button is easy. But the previous button is not. The viewer would have to start again at the first photo, and walk until it stands one before the photo on the screen.</p>
 <p>What the demo printed:</p>
-<pre><code>mountain 1200KB: not equal, recurse on prev
-  forest 930KB: not equal, recurse on prev
-    dog 610KB: equals   &lt;- base case: found
-tail -&gt; mountain 1200KB &lt;-&gt; ... &lt;-&gt; beach 820KB &lt;- head, depth 5</code></pre>
-<h3 id="act-2-the-same-recursion-any-type">Act 2: The same recursion, any type</h3>
-<p>The same recursive methods work on <code>Integer</code> sizes and <code>String</code> names: five calls deep each, whatever <code>T</code> is.</p>
-<p><img alt="Five names, linked both ways" src="images/act-2-1.png"></p>
-<p><strong>Five names, linked both ways</strong> Here are the names.</p>
+<pre><code>beach, harbour, blurry, sunset: next is one step
+with next pointers only, previous means walking again from the first photo</code></pre>
+<h3 id="a-pointer-each-way">A pointer each way</h3>
+<p><img alt="Next and previous: one step each" src="images/story-2-1.png"></p>
+<p><strong>Next and previous: one step each</strong> So each photo gets a second pointer, to the one before it. This is a doubly linked list. The list also remembers both ends: the head is the first photo, and the tail is the last. Now next is one step, and previous is one step too. The whole album can be shown from either end.</p>
 <p>What the demo printed:</p>
-<pre><code>&lt;Integer&gt; count() = 5, depth 5
-&lt;String&gt;  head -&gt; beach &lt;-&gt; cake &lt;-&gt; dog &lt;-&gt; forest &lt;-&gt; mountain &lt;- tail, depth 5</code></pre>
-<h3 id="act-3-both-ends-without-recursion-the-middle-found-recursively">Act 3: Both ends without recursion; the middle found recursively</h3>
-<p>Inserting at the beginning and the end uses head and tail: depth 0. In the middle, the node is found recursively and then linked in O(1): <code>search</code> finds the dog at depth 4; <code>insertAtPosition(3, garden)</code> finds the node before at depth 2 and sets 4 pointers; <code>deleteByKey(cake)</code> finds it at depth 3 and changes 2.</p>
-<p><img alt="After the changes: airport ... river, garden in, cake out" src="images/act-3-1.png"></p>
-<p><strong>After the changes: airport ... river, garden in, cake out</strong> Here is the album now.</p>
+<pre><code>head -&gt; beach 400KB &lt;-&gt; harbour 520KB &lt;-&gt; blurry 310KB &lt;-&gt; sunset 640KB &lt;- tail
+showing beach 400KB; next is harbour 520KB; previous is beach 400KB again: 1 step each
+from the last photo back: tail -&gt; sunset 640KB &lt;-&gt; blurry 310KB &lt;-&gt; harbour 520KB &lt;-&gt; beach 400KB &lt;- head</code></pre>
+<h3 id="the-bad-photo-goes">The bad photo goes</h3>
+<p><img alt="The two neighbours point at each other" src="images/story-3-1.png"></p>
+<p><strong>The two neighbours point at each other</strong> One photo is blurry, and it is deleted. Harbour and sunset are its neighbours, and now they point at each other. Because the blurry photo knows both of them, nobody has to search for the one before it.</p>
 <p>What the demo printed:</p>
-<pre><code>insertAtBeginning and insertAtEnd: depth 0, 6 pointer changes
-search(new Photo(&quot;dog&quot;, 610)) = position 3: 4 equals calls, depth 4
-insertAtPosition(3, garden 760KB): found at depth 2, 4 pointers set
-deleteByKey(new Photo(&quot;cake&quot;, 540)): found at depth 3, 2 pointers changed</code></pre>
-<h3 id="act-4-reversal-recursively">Act 4: Reversal, recursively</h3>
-<p>Each call swaps its node's prev and next and recurses on the saved old next: seven calls deep for seven photos, 14 pointer changes, then head and tail swap: 16.</p>
-<p><img alt="The reversed album" src="images/act-4-1.png"></p>
-<p><strong>The reversed album</strong> Here is the reversed album.</p>
+<pre><code>deleteByKey(blurry): 3 comparisons, then 2 pointers changed: harbour and sunset now point at each other</code></pre>
+<h3 id="taking-the-last-one">Taking the last one</h3>
+<p><img alt="One step at the end too" src="images/story-4-1.png"></p>
+<p><strong>One step at the end too</strong> The last photo is taken away as well. In a list with one pointer, that means walking along the whole album. Here, the tail knows the photo before it, and it is done in one step.</p>
 <p>What the demo printed:</p>
-<pre><code>reverse(): depth 7, 16 pointer changes
-head -&gt; river 880KB &lt;-&gt; mountain 1200KB &lt;-&gt; ... &lt;-&gt; airport 700KB &lt;- tail</code></pre>
-<h3 id="act-5-the-limit-of-recursion">Act 5: The limit of recursion</h3>
-<p>A million <code>insertAtEnd</code> calls need no recursion; counting the million recursively needs a frame per node and throws <code>StackOverflowError</code>. Generics change what each node refers to; recursion changes how much stack each walk needs.</p>
-<p><img alt="One frame per node: a million overflow" src="images/act-5-1.png"></p>
-<p><strong>One frame per node: a million overflow</strong> One call per node. Far too many.</p>
+<pre><code>deleteAtEnd() = sunset 640KB: 0 steps, because tail knows the node before it</code></pre>
+<h3 id="photos-added-anywhere">Photos added anywhere</h3>
+<p><img alt="Four pointers for one photo in the middle" src="images/story-5-1.png"></p>
+<p><strong>Four pointers for one photo in the middle</strong> A photo of the airport goes in front, and lunch goes in between. For a new photo in the middle, four pointers are set: two in the new photo, and one in each neighbour. That is the price of the second pointer. There is a little more to keep in order at each change.</p>
 <p>What the demo printed:</p>
-<pre><code>count() of 1,000,000 nodes: StackOverflowError, one frame per node
-generics change what each node refers to; recursion changes how much stack each walk needs</code></pre>
+<pre><code>insertAtPosition(2, lunch): 4 pointers set, two of them in the neighbours
+search(lunch) = 2, search(blurry) = -1</code></pre>
+<h3 id="newest-first">Newest first</h3>
+<p><img alt="Every pair of pointers is swapped" src="images/story-6-1.png"></p>
+<p><strong>Every pair of pointers is swapped</strong> The visitor wants the newest photo first. Each photo swaps its two pointers, so that next becomes previous, and previous becomes next. Head and tail change places. No photo is moved or copied.</p>
+<p>What the demo printed:</p>
+<pre><code>newest first, with every pair of pointers swapped: [harbour 520KB &lt;-&gt; lunch 150KB &lt;-&gt; beach 400KB &lt;-&gt; airport 210KB]</code></pre>
+<h3 id="the-last-photo">The last photo</h3>
+<p><img alt="Head and tail at the same time" src="images/story-7-1.png"></p>
+<p><strong>Head and tail at the same time</strong> In the end one photo is left. It is the head and the tail at the same time, and both of its pointers are null. This is where many programs go wrong, so it is worth a test. When that one is gone too, the album is empty, and there is nothing more to delete.</p>
+<p>What the demo printed:</p>
+<pre><code>one photo is both head and tail: [airport 210KB]
+deleteAtEnd() on an empty album: underflow: the list is empty</code></pre>
+<h3 id="how-deep-the-calls-go">How deep the calls go</h3>
+<p><img alt="One waiting call for each photo" src="images/story-8-1.png"></p>
+<p><strong>One waiting call for each photo</strong> The walks along the album are written with functions that call themselves, one call for each photo. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. At the two ends there is no walk, and so no waiting calls at all.</p>
+<p>What the demo printed:</p>
+<pre><code>counting a list of 1,000,000: StackOverflowError, one waiting call for each node
+inserting and deleting at the ends makes no recursive calls, so those still work</code></pre>
+<h3 id="one-list-any-type">One list, any type</h3>
+<p><img alt="The same list, now with numbers" src="images/story-9-1.png"></p>
+<p><strong>The same list, now with numbers</strong> The list does not know that it holds photos. The same list can hold their sizes, which are plain numbers. In Java, the type is written in angle brackets, and the compiler refuses to put anything else in.</p>
+<p>What the demo printed:</p>
+<pre><code>GenericRecursiveDoublyLinkedList&lt;Integer&gt; for the sizes: [400 &lt;-&gt; 520]
+adding a String to it does not compile; search and deleteByKey call equals</code></pre>
+<h3 id="fast-at-both-ends">Fast at both ends</h3>
+<p><img alt="O(1) at both ends" src="images/story-10-1.png"></p>
+<p><strong>O(1) at both ends</strong> What does it cost? Adding or taking away at either end is one step, in the best, the average and the worst case: O of one. That is what the second pointer buys.</p>
+<p>What the demo printed:</p>
+<pre><code>insert or delete at either end: 1 step in the best, average and worst case</code></pre>
+<h3 id="slow-to-search">Slow to search</h3>
+<p><img alt="O(n) to search" src="images/story-11-1.png"></p>
+<p><strong>O(n) to search</strong> Searching is as slow as in any linked list: one step at best, five hundred on average among a thousand, and a thousand at worst. That is O of n. The space is two pointers for each photo instead of one. The recursive walks also need one waiting call for each photo. To sum up: a doubly linked list goes both ways, and is quick at both ends. It is used where things come and go at both sides, such as a browser's history.</p>
+<p>What the demo printed:</p>
+<pre><code>search, and delete by key, among 1,000: best 1, average 500.5, worst 1,000 comparisons
+space: two pointers for each element instead of one, O(n); and O(n) of call stack for each walk
+already in Java: java.util.LinkedList</code></pre>
 <h2 id="the-operations-in-code">The operations in code</h2>
 <h3 id="delete-by-key-find-recursively-unlink-in-o-1">Delete by key: find recursively, unlink in O(1)</h3>
 <pre><code>/** Deletion by key: find the node recursively, then unlink it in O(1). O(n) time and stack. */
@@ -175,7 +200,7 @@ private void reverse(Node&lt;T&gt; node) {
 }</code></pre>
 <p>Swap <code>prev</code> and <code>next</code>, recurse on the saved old next; then swap head and tail.</p>
 <h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
-<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space (call stack)</th><th>Same operation as a loop</th><th>Steps counted in the demo</th></tr></thead><tbody><tr><td>Display forward / backward, count</td><td>Recurse along next from head, or prev from tail</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 5 for 5 nodes</td></tr><tr><td>Insert / delete at both ends</td><td>Through head or tail; no recursion</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>O(1)</td><td>depth 0</td></tr><tr><td>Insert at position</td><td>Find the node before recursively, then 4 pointers</td><td>O(1) at 0 / O(n) / O(n)</td><td>O(pos)</td><td>O(1)</td><td>depth 2, 4 pointers</td></tr><tr><td>Delete by key / search</td><td>Recurse comparing with equals, then unlink in O(1)</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 3, 2 pointers; search depth 4</td></tr><tr><td>Reverse</td><td>Swap prev and next, recurse on the old next</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 7, 16 pointer changes</td></tr></tbody></table>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space (call stack)</th><th>Same operation as a loop</th><th>Steps, counted on the example</th></tr></thead><tbody><tr><td>Display forward / backward, count</td><td>Recurse along next from head, or prev from tail</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 5 for 5 nodes</td></tr><tr><td>Insert / delete at both ends</td><td>Through head or tail; no recursion</td><td>O(1) / O(1) / O(1)</td><td>O(1)</td><td>O(1)</td><td>depth 0</td></tr><tr><td>Insert at position</td><td>Find the node before recursively, then 4 pointers</td><td>O(1) at 0 / O(n) / O(n)</td><td>O(pos)</td><td>O(1)</td><td>depth 2, 4 pointers</td></tr><tr><td>Delete by key / search</td><td>Recurse comparing with equals, then unlink in O(1)</td><td>O(1) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 3, 2 pointers; search depth 4</td></tr><tr><td>Reverse</td><td>Swap prev and next, recurse on the old next</td><td>O(n) / O(n) / O(n)</td><td>O(n)</td><td>O(1)</td><td>depth 7, 16 pointer changes</td></tr></tbody></table>
 <h2 id="compared-with-related-structures">Compared with related structures</h2>
 <p>The four doubly-linked-list projects side by side (n nodes):</p>
 <table><thead><tr><th>Property</th><th>Generic, recursive (this)</th><th>Generic, loops</th><th>String, recursive</th><th>String, loops</th></tr></thead><tbody><tr><td>Element types</td><td>any T</td><td>any T</td><td>String</td><td>String</td></tr><tr><td>Both ends</td><td>O(1), no recursion</td><td>O(1)</td><td>O(1), no recursion</td><td>O(1)</td></tr><tr><td>Walks</td><td>O(n) time and stack</td><td>O(n) time, O(1) space</td><td>O(n) time and stack</td><td>O(n) time, O(1) space</td></tr><tr><td>A million nodes</td><td>StackOverflowError</td><td>fine</td><td>StackOverflowError</td><td>fine</td></tr></tbody></table>

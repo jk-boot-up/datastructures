@@ -14,88 +14,156 @@ The generic recursive static array holds any comparable type, compares with equa
 
 Picture a queue of seven people, each holding a card. You want to know who holds a card that matches yours. You ask the first person to compare their card with yours. If it does not match, they ask the person behind them the same question and wait. The cards may be anything, numbers, names, photographs: each person just knows how to compare two cards of that kind. When someone finds a match, or the queue runs out, the answer travels back up the queue to you. While the question travels down, everyone asked is standing there waiting: that is the call stack.
 
-## The 5 acts
+## The story
 
-### Act 1: Recursion, for any element type
+### Two arrays that must agree
 
-The recursive linear search is defined in one sentence: either the element at i equals the key, or the key is in the rest of the array. The demo traces it on the day names. `linearSearch(0)` asks whether "Mon" equals "Thu": no, so it calls `linearSearch(1)`, and waits. "Tue", no; "Wed", no; "Thu", yes: that call returns index 3 without calling again, a base case. The other base case is running out of elements. The search used 4 `equals` calls and 4 frames on the call stack at once.
+![Two arrays, and only our memory keeps them together](images/story-1-1.png)
 
-![Four calls waiting on the call stack; the top one found "Thu"](images/act-1-1.png)
-
-**Four calls waiting on the call stack; the top one found "Thu"** Here is the call stack at the moment of the match. The first call is at the bottom. Each call pushed a new frame on top. The top call found Thursday, and its answer now travels back down through every frame.
+**Two arrays, and only our memory keeps them together** An array keeps many values side by side, in one block of memory. A weather station has a week of temperatures in one array, and the names of the days in another. That works, until somebody sorts one array and forgets the other. Then every day has the wrong temperature, and nothing warns us.
 
 What the demo printed:
 
 ```
-linearSearch(0): Mon.equals(Thu)? no -> linearSearch(1)
-  ... Tue, no; Wed, no
-    linearSearch(3): Thu.equals(Thu) -> found, index 3   <- base case
-linearSearch("Thu") = index 3: 4 equals calls, depth 4
+temperatures: [21, 23, 19, 25, 24, 22, 20]
+days, in a second array: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+sort or shorten one and forget the other, and every day has the wrong temperature
+yet both came from one class: <Integer> in one, <String> in the other
 ```
 
-### Act 2: The same recursion, three types
+### One array of whole readings
 
-The same recursive traverse runs on `GenericRecursiveStaticArray<Integer>`, `<String>` and `<Reading>`: each visits one element and calls itself for the rest, 7 frames deep for 7 elements, whatever the type. Searching for `new String("Fri")`, a separate object with the same text, succeeds at index 4, depth 5, because the search asks `equals`; `==` would compare references and never match.
+![Day and temperature are one element](images/story-2-1.png)
 
-![One class, three element types, the same depth](images/act-2-1.png)
-
-**One class, three element types, the same depth** Here are two of the arrays. Numbers and names. The recursive method does not care which: it goes one call per element, seven deep, in both.
+**Day and temperature are one element** It is better to keep the day and the temperature together, as one reading. For that, the array must be able to hold any type, not only numbers. In Java, the type is written in angle brackets, and the compiler refuses to put anything else in. Everything else about the array stays the same.
 
 What the demo printed:
 
 ```
-<Integer> traverse: [21, 23, 19, 25, 24, 22, 20], depth 7
-<String>  traverse: [Mon, Tue, Wed, Thu, Fri, Sat, Sun], depth 7
-<Reading> traverse: [Mon 21 C, ... Sun 20 C], depth 7
-linearSearch(new String("Fri")) = index 4 at depth 5: equals compares the text, == would not match
+[Mon 21 C, Tue 23 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+get(3) = Thu 25 C: 1 step, day and temperature together
+putting a String in this array does not compile, so the mistake never runs
+the array holds references: an int is boxed into an Integer object first
 ```
 
-### Act 3: compareTo, recursively
+### The hottest day
 
-Recursive binary search compares the key with the middle element using `compareTo` and calls itself on one half. On the sorted names [Fri, Mon, Sat, Sun, Thu, Tue, Wed] it compares with "Sun" (go right), "Tue" (go left), then "Thu": 3 calls, depth 3. Recursive `findMax` goes all the way to the last element, its base case, and then compares on the way back up: 6 `compareTo` calls at depth 6. For readings the order is temperature, so the answer is "Thu 25 C"; for names the same method returns "Wed".
+![Six comparisons for seven days](images/story-3-1.png)
 
-![Recursive binary search: call 1 at Sun, call 2 at Tue, call 3 finds Thu](images/act-3-1.png)
-
-**Recursive binary search: call 1 at Sun, call 2 at Tue, call 3 finds Thu** Here are the three calls. Each call looks at the middle of its range, and calls itself on one half. The third call finds Thursday.
+**Six comparisons for seven days** Which day was the hottest? Nobody knows in advance, so every reading is looked at once, and the hottest so far is remembered. That takes six comparisons for seven days, and the answer is Thursday. Only the way of comparing two readings belongs to the reading; the search is the same for every type.
 
 What the demo printed:
 
 ```
-sorted [Fri, Mon, Sat, Sun, Thu, Tue, Wed]: binarySearch("Thu") = index 4, 3 compareTo calls, depth 3
-findMax on readings = Thu 25 C: 6 compareTo calls on the way back up, depth 6
-findMax on day names = Wed: the same method, alphabetical order
+findMax() = index 3, Thu 25 C: 6 comparisons, depth 6
+"hottest" comes from Reading.compareTo, which compares temperatures; the array only calls it
 ```
 
-### Act 4: Insertion, deletion and reversal, recursively
+### One after another
 
-`insertAt(2, Wed* 18 C)` calls `shiftRight` from the last reading down to index 2: 5 shifts, 5 frames, and the new reading is stored. `deleteAt(0)` calls `shiftLeft` from index 0: 7 shifts, 7 frames; then the place that fell out of use is set to `null`, so the array holds no reference to the deleted reading. `reverse` swaps the two ends and calls itself on the middle: 3 swaps, depth 3.
+![Linear search: five comparisons](images/story-4-1.png)
 
-![After deleteAt(0): seven references shifted by seven calls, and the freed place is null](images/act-4-1.png)
-
-**After deleteAt(0): seven references shifted by seven calls, and the freed place is null** Here is the array after the deletion. Seven readings shifted left, one call each. The place after them is null, so the deleted reading can be freed.
+**Linear search: five comparisons** Now we look for a day with twenty four degrees. In a week that is in no special order, there is only one way: look at Monday, then Tuesday, and go on until it is found. Here it takes five comparisons. This is called linear search.
 
 What the demo printed:
 
 ```
-insertAt(2, Wed* 18 C): 5 shifts, depth 5
-deleteAt(0) removed Mon 21 C: 7 shifts, depth 7; the freed place is set to null
-reverse: 3 swaps, depth 3; [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Wed* 18 C, Tue 23 C]
+linear search: index 4 after 5 comparisons, depth 5
 ```
 
-### Act 5: The limit of recursion
+### Half of it at a time
 
-Generics do not change the depth. Binary search on a million sorted Integers makes 20 `compareTo` calls, 20 frames deep, and is always safe. Linear search on the same array needs one frame per element, and the call stack runs out long before a million: Java throws `StackOverflowError`. The loop version in `static-array-v3` searches the million with O(1) extra space. Generics change what is compared; recursion changes how much stack is used; neither changes the time.
+![Binary search: two comparisons](images/story-5-1.png)
 
-![Depth 20 fits on the call stack; depth 1,000,000 does not](images/act-5-1.png)
-
-**Depth 20 fits on the call stack; depth 1,000,000 does not** Here are the two depths. Twenty frames for binary search. A million frames for linear search, far beyond what the call stack can hold.
+**Binary search: two comparisons** If the readings are sorted from cold to hot, there is a faster way. Begin in the middle. Twenty two is too cold, so everything to the left is too cold as well, and half of the array is ruled out at once. The middle of the rest is twenty four, and we have it, after two comparisons. This is binary search. For a million readings, it needs only about twenty.
 
 What the demo printed:
 
 ```
-binarySearch on 1,000,000 Integers: 20 compareTo calls, depth 20
-linearSearch on 1,000,000: StackOverflowError, one frame per element
-generics change what is compared, recursion changes how much stack is used; neither changes the time
+binary search in the sorted copy [19, 20, 21, 22, 23, 24, 25]: index 5 after 2 comparisons, depth 2
+```
+
+### Making room
+
+![Five readings move to the right](images/story-6-1.png)
+
+**Five readings move to the right** A reading was forgotten, and it belongs at place number two. But the readings stand shoulder to shoulder. So the last one moves one place to the right, then the one before it, and so on, until the place is free. Five readings move, for one that is added.
+
+What the demo printed:
+
+```
+insertAt(2): 5 shifts, one call each: [Mon 21 C, Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+deleteAt(0): 7 shifts, one call each: [Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+reverse(): 3 swaps, from the ends inward: [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Wed 18 C, Tue 23 C]
+```
+
+### Closing a gap
+
+![Seven readings move to the left](images/story-7-1.png)
+
+**Seven readings move to the left** The first reading was wrong, and is taken out. An array has no holes, so all seven readings behind it move one place to the left. The nearer to the front we add or take out, the more has to move.
+
+What the demo printed:
+
+```
+insertAt(2): 5 shifts, one call each: [Mon 21 C, Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+deleteAt(0): 7 shifts, one call each: [Tue 23 C, Wed 18 C, Wed 19 C, Thu 25 C, Fri 24 C, Sat 22 C, Sun 20 C]
+reverse(): 3 swaps, from the ends inward: [Sun 20 C, Sat 22 C, Fri 24 C, Thu 25 C, Wed 19 C, Wed 18 C, Tue 23 C]
+```
+
+### No room left
+
+![The capacity never changes](images/story-8-1.png)
+
+**The capacity never changes** Three more days come in, and all ten places are taken. The next reading has nowhere to go. The size of this array was chosen at the beginning, and it never changes. That is why it is called a static array. The program must say no, and it must not write past the end.
+
+What the demo printed:
+
+```
+insertAt on a full array: overflow: the array is full (10 of 10)
+```
+
+### A million readings
+
+![Halving keeps the stack of calls small](images/story-9-1.png)
+
+**Halving keeps the stack of calls small** Every loop can be written as a function that calls itself. But is it wise? Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. Binary search is different. A million can be halved only about twenty times, so only twenty calls wait. Recursion is fine when the calls are few, and long arrays are walked with loops.
+
+What the demo printed:
+
+```
+binary search: 20 comparisons, depth 20: halving keeps the call stack small
+linear search: StackOverflowError, because every element needs its own waiting call
+a loop does the same search with one variable, so long arrays are walked with loops
+```
+
+### Reading and searching
+
+![O(n) against O(log n)](images/story-10-1.png)
+
+**O(n) against O(log n)** Let us collect what everything costs. Reading or changing one place is one step, always. Linear search finds the first reading in one comparison, needs four on average, and seven at worst, one for each reading. So it grows with the array, and we write O of n. Binary search needs three at worst, and grows only with the logarithm, O of log n. But the array must be sorted.
+
+What the demo printed:
+
+```
+linear search: best 1, average 4.0, worst 7 comparisons
+binary search: best 1, average 2.4, worst 3 comparisons
+get and update: 1 step in every case
+```
+
+### Adding, taking out, and space
+
+![O(1) at the end, O(n) at the front](images/story-11-1.png)
+
+**O(1) at the end, O(n) at the front** Adding at the end moves nothing, and adding at the front moves everything. On average, half of the readings move, so both adding and taking out are O of n. As for space, each comparison or shift needs one waiting call, so walking along the array costs memory too. To sum up: an array reaches any place in one step, because its elements stand side by side. The price is that they have to move together, and that the block never grows.
+
+What the demo printed:
+
+```
+insert: best 0, average 3.5, worst 7 shifts
+delete: best 0, average 3.0, worst 6 shifts
+extra space: one call-stack frame for each comparison or shift
+already in Java: ArrayList<E> and Arrays.asList hold any type; a plain T[] is what they are built on
 ```
 
 ## The operations in code
@@ -214,7 +282,7 @@ private void shiftLeft(int i) {
 
 ## The operations, and what they cost
 
-| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps counted in the demo |
+| Operation | What it does | Time: best / average / worst | Extra space (call stack) | Same operation as a loop | Steps, counted on the example |
 | --- | --- | --- | --- | --- | --- |
 | Traverse | Visit arr[i], then traverse from i + 1 | O(n) / O(n) / O(n) | O(n) | O(1) | 7 reads, depth 7, for each type |
 | Access `get(i)` / update | One address calculation (not recursive) | O(1) / O(1) / O(1) | O(1) | O(1) | 1 step |

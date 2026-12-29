@@ -57,60 +57,74 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <main>
 <h1 id="skip-list-explained">Skip List, Explained</h1>
 <h2 id="in-one-sentence">In one sentence</h2>
-<p>A skip list is a sorted linked list with extra express levels, chosen by coin tosses, so a search rides the highest level as far as it can, then drops down, taking about log2(n) hops on average.</p>
+<p>A skip list is a sorted linked list with extra express levels, chosen by coin tosses, so a search rides the highest level as far as it can, then drops down, taking about log2(n) steps on average.</p>
 <h2 id="the-picture">The picture</h2>
 <p><img alt="level 1 calls at every station; each level above skips more of them" src="images/structure.png"></p>
 <p><em>level 1 calls at every station; each level above skips more of them</em></p>
 <h2 id="the-everyday-idea">The everyday idea</h2>
 <p>Think of a railway line with two kinds of train. The stopping train calls at every station; the express calls only at a few big ones. To get to a small station near the end of the line, you ride the express as far as it goes without overshooting, then change to the stopping train for the last few stops. A skip list has several express services, each skipping more stations than the one below, and a search changes down, level by level, until it arrives.</p>
-<h2 id="the-5-acts">The 5 acts</h2>
-<h3 id="act-1-a-stopping-service-only">Act 1: A stopping service only</h3>
-<p>First the line has a stopping service only: the sixteen stations form an ordinary sorted linked list, Ashford to Pinner. To find Marden, at kilometre 57, the search starts at the head and follows one arrow at a time, checking each station: twelve stations before Marden and one hop onto it, thirteen hops. A sorted array could be halved, looking in the middle and throwing half away, but a linked list has no middle to jump to; the only way to reach a station is through every station before it.</p>
-<p><img alt="The stopping service: 12 stations passed, then Marden, 13 hops" src="images/act-1-1.png"></p>
-<p><strong>The stopping service: 12 stations passed, then Marden, 13 hops</strong> Here is the stopping line. One level, every station. The amber arrows are the search for Marden. It passes every station before it, one hop at a time. Thirteen hops.</p>
+<h2 id="the-story">The story</h2>
+<h3 id="a-train-that-stops-everywhere">A train that stops everywhere</h3>
+<p><img alt="Thirteen steps to Marden" src="images/story-1-1.png"></p>
+<p><strong>Thirteen steps to Marden</strong> Here is a railway line with sixteen stations, in the order of their kilometres. The picture shows only the first letter of each name, from A for Ashford to P for Pinner. They are kept in a sorted linked list. To find the station at kilometre fifty seven, the train starts at the beginning and stops everywhere. It takes thirteen steps to reach Marden. A sorted array could be searched by halves, but a list has no middle to jump to.</p>
 <p>What the demo printed:</p>
-<pre><code>16 stations in order, every train calls at every one
-find Marden (km 57): 13 hops, one station at a time
-a sorted linked list cannot jump to the middle: there are no positions to jump to</code></pre>
-<h3 id="act-2-express-lanes">Act 2: Express lanes</h3>
-<p>Now some stations get express stops. In this perfectly regular line, every second station also stands on level 2, every fourth on level 3, and every eighth on level 4. Each station's node holds one forward arrow per level it stands on: Ashford has one, Bexley two, Denby three, and Hailey and Pinner four. A head node at the start stands on every level, so every search can begin at the top. Level 4 links only Hailey and Pinner; level 1 still links every station in order. The whole line uses 30 arrows for 16 stations.</p>
-<p><img alt="Four levels: level 4 calls only at Hailey and Pinner; level 1 calls everywhere" src="images/act-2-1.png"></p>
-<p><strong>Four levels: level 4 calls only at Hailey and Pinner; level 1 calls everywhere</strong> Here are the four levels. The bottom row is the stopping service, every station. Each row above skips more. The top row, level four, calls only at Hailey and Pinner. The column of H boxes on the left is the head, standing on every level.</p>
+<pre><code>16 stations in order of kilometre, in one sorted linked list
+find Marden, km 57: Marden after 13 steps, one station at a time
+binary search cannot help: a linked list has no middle to jump to</code></pre>
+<h3 id="express-lines-above-it">Express lines above it</h3>
+<p><img alt="Each level skips about half of the one below" src="images/story-2-1.png"></p>
+<p><strong>Each level skips about half of the one below</strong> So we build express lines above it. The slow line, level one, stops everywhere. On level two, a train stops at about half of the stations. On level three at about a quarter, and on level four at even fewer. This is a skip list. Each station has one pointer for each level that it stands on.</p>
 <p>What the demo printed:</p>
 <pre><code>level 4: Hailey Pinner
 level 3: Denby Hailey Lydd Pinner
-level 2: Bexley Denby Farley Hailey Jarrow Lydd Norley Pinner
-level 1: Ashford Bexley Carlton Denby Elstow Farley Garston Hailey Ickford Jarrow Kelby Lydd Marden Norley Oakley Pinner
-30 arrows for 16 stations</code></pre>
-<h3 id="act-3-ride-the-express-then-change">Act 3: Ride the express, then change</h3>
-<p>To find Marden, the search starts at the head on level 4 and rides to Hailey (kilometre 35), because Hailey is still before 57. The next stop on level 4 is Pinner at 71, which would overshoot, so it drops to level 3 and rides to Lydd (53); the next, Pinner again, overshoots. It drops to level 2, where the next stop, Norley (62), overshoots; drops to level 1, where the next station is Marden: step on. Three hops, against thirteen. Looking for kilometre 60 follows the same kind of path and finds no station there, after four hops. Adding Quarry at kilometre 50 tosses the coin, which gives height 1, so Quarry is linked in on level 1 only: two arrows. Removing Hailey unlinks it on each of its four levels: four arrows changed.</p>
-<p><img alt="Level 4 to Hailey, level 3 to Lydd, level 1 onto Marden: 3 hops" src="images/act-3-1.png"></p>
-<p><strong>Level 4 to Hailey, level 3 to Lydd, level 1 onto Marden: 3 hops</strong> Here is the search, in amber. Level four, from the head to Hailey. Level three, from Hailey to Lydd. Then down to level one, and one step onto Marden. Three hops. Ride the express as far as it goes, then change down.</p>
-<p><img alt="Remove Hailey: on each of its 4 levels, the station before it now points past it" src="images/act-3-2.png"></p>
-<p><strong>Remove Hailey: on each of its 4 levels, the station before it now points past it</strong> Now remove Hailey. Hailey stood on four levels, so it is unlinked four times. On each level, the station before Hailey now points straight past it. Four arrows changed, and the express lanes are still in order.</p>
+level 2: Bexley Denby Farley Hailey Jarrow Lydd Norley Pinner</code></pre>
+<h3 id="a-coin-decides">A coin decides</h3>
+<p><img alt="About two pointers for each station" src="images/story-3-1.png"></p>
+<p><strong>About two pointers for each station</strong> Who decides which stations get an express? A coin. Each new station is on the lowest line. Then a coin is tossed: heads, and it is on the next line as well; tails, and it is not. No planning is needed. With many stations, chance makes each level about half as long as the one below. Sixteen stations need only thirty pointers.</p>
 <p>What the demo printed:</p>
-<pre><code>find Marden (km 57): 3 hops: express to Hailey, then Lydd, then step on
-find km 60: no station, 4 hops to be sure
-add Quarry (km 50): the coin gives height 1, 2 arrows set
-remove Hailey (height 4): 4 arrows changed, one per level</code></pre>
-<h3 id="act-4-an-unlucky-coin">Act 4: An unlucky coin</h3>
-<p>The express levels only exist because the coin sometimes lands heads. Build the same sixteen stations with a coin that always lands tails and every station gets height 1: there is one level, no express at all, and the line is an ordinary sorted linked list again. Finding Marden takes thirteen hops, exactly as in act one. A real coin is never that unlucky for long, but it shows the truth about skip lists: their speed is an average over the coin tosses, not a guarantee. Balanced trees, later in the course, pay for a guarantee with more complicated code.</p>
-<p><img alt="Always tails: one level, no express, and Marden is 13 hops away again" src="images/act-4-1.png"></p>
-<p><strong>Always tails: one level, no express, and Marden is 13 hops away again</strong> Here is the unlucky line. Only the bottom row exists. Every search walks, one station at a time, just like the stopping service. The express lanes are a gift of the coin, not a promise.</p>
+<pre><code>30 forward pointers for 16 stations, instead of 16</code></pre>
+<h3 id="ride-the-express-then-change">Ride the express, then change</h3>
+<p><img alt="Hailey, Lydd, Marden: three steps" src="images/story-4-1.png"></p>
+<p><strong>Hailey, Lydd, Marden: three steps</strong> Now we look for kilometre fifty seven again. Take the top line, and ride as long as the next stop is not too far. Hailey is fine, but Pinner is past it. So change to the line below, and ride to Lydd. Go down again, and the next stop is Marden. Three steps instead of thirteen.</p>
 <p>What the demo printed:</p>
-<pre><code>every toss is tails: 1 level, no express at all
-find Marden: 13 hops, the same as the stopping service
-a skip list is only fast on average: bad luck makes it a plain list</code></pre>
-<h3 id="act-5-the-bill-at-a-thousand-stations">Act 5: The bill, at a thousand stations</h3>
-<p>With a fair coin and a thousand stations, the line grows eleven levels. Finding every station once and averaging, a search takes 9.7 hops, where the stopping service would average 500.5. The express lanes cost memory: 2,031 arrows for 1,000 stations, about two per station instead of one, because half the stations have a second arrow, a quarter a third, and so on. And the speed is an average, as act four showed. In Java, <code>java.util.concurrent.ConcurrentSkipListMap</code> is a skip list, chosen over a tree because many threads can change it at once without locking the whole structure.</p>
-<p><img alt="Each level has about half the stations of the one below: about 2 arrows per station" src="images/act-5-1.png"></p>
-<p><strong>Each level has about half the stations of the one below: about 2 arrows per station</strong> Here is where the arrows go. Every station has one. About half have a second. A quarter have a third. Add them up and you get about two arrows per station. That is the price of searching in ten hops instead of five hundred.</p>
+<pre><code>find km 57: Marden after 3 steps: Hailey, Lydd, Marden</code></pre>
+<h3 id="a-station-that-is-not-there">A station that is not there</h3>
+<p><img alt="Norley is too far, so there is none" src="images/story-5-1.png"></p>
+<p><strong>Norley is too far, so there is none</strong> And kilometre sixty? The way is the same, and it goes on from Marden to the next stop. That is Norley, at kilometre sixty two, which is already too far. On the lowest line nothing lies in between, so there is no such station. Four steps are enough to be sure.</p>
 <p>What the demo printed:</p>
-<pre><code>1,000 stations: 11 levels, finding a station takes 9.7 hops on average (the stopping service: 500.5)
-2,031 arrows: about 2 per station instead of 1
+<pre><code>find km 60: no station after 4 steps, because Norley at km 62 is already too far</code></pre>
+<h3 id="a-station-opens">A station opens</h3>
+<p><img alt="Two pointers set, and nothing moves" src="images/story-6-1.png"></p>
+<p><strong>Two pointers set, and nothing moves</strong> A new station opens at kilometre fifty. On the way to its place, we remember where we changed lines. The coin puts Quarry on the lowest line only, so two pointers are set. No other station moves, and no other station changes its lines.</p>
+<p>What the demo printed:</p>
+<pre><code>insert Quarry at km 50: the coin puts it on 1 level, 2 pointers set
+nothing is shifted, and no other station changes its levels</code></pre>
+<h3 id="a-station-closes">A station closes</h3>
+<p><img alt="One pointer on each of its four lines" src="images/story-7-1.png"></p>
+<p><strong>One pointer on each of its four lines</strong> Hailey is closed, although it stands on all four lines. On each line, the station before it now points past it. That is four pointers. A tree would have to be put back in balance now, but a skip list leaves everything to chance, and needs no repair.</p>
+<p>What the demo printed:</p>
+<pre><code>remove Hailey, which was on 4 levels: 4 pointers changed, one on each</code></pre>
+<h3 id="an-unlucky-coin">An unlucky coin</h3>
+<p><img alt="One line, and no express" src="images/story-8-1.png"></p>
+<p><strong>One line, and no express</strong> What if the coin always shows tails? Then there is only the slow line, and it takes thirteen steps to Marden again. This can happen, but with many stations it hardly ever does. And it depends only on the coin. No unlucky order of the stations can cause it.</p>
+<p>What the demo printed:</p>
+<pre><code>every toss is tails, so there is 1 level and no express: 13 steps to Marden again
+the shape depends on the coin and never on the order the stations are added</code></pre>
+<h3 id="what-a-search-costs">What a search costs</h3>
+<p><img alt="O(log n) on average" src="images/story-9-1.png"></p>
+<p><strong>O(log n) on average</strong> The demo looks for each of one thousand stations. It takes one step at best, about ten on average, and twenty four at worst. The plain list needs five hundred on average. So finding, adding and taking out are O of log n on average. The worst case is O of n, when the coin always shows tails.</p>
+<p>What the demo printed:</p>
+<pre><code>find among 1,000: best 1, average 9.7, worst 24 steps, on 11 levels
+one sorted linked list: best 1, average 500.5, worst 1,000 steps
+find, insert and remove: O(log n) on average, O(n) if every toss is tails, which hardly ever happens</code></pre>
+<h3 id="the-memory-it-needs">The memory it needs</h3>
+<p><img alt="About two pointers for each station" src="images/story-10-1.png"></p>
+<p><strong>About two pointers for each station</strong> And the memory? One thousand stations have about two thousand pointers, two for each: O of n. To sum up: a skip list is a sorted linked list with express lines, and a coin decides who gets one. It is as fast as a balanced tree, and much easier to write.</p>
+<p>What the demo printed:</p>
+<pre><code>space: 2,031 forward pointers for 1,000 stations, about 2 each: O(n)
 already in Java: java.util.concurrent.ConcurrentSkipListMap</code></pre>
 <h2 id="the-operations-and-what-they-cost">The operations, and what they cost</h2>
-<table><thead><tr><th>Operation</th><th>What it does</th><th>Steps it takes</th><th>Name for that cost</th></tr></thead><tbody><tr><td>Search</td><td>Ride each level as far as possible without passing, then drop a level</td><td>3 hops for Marden (13 on the stopping line); 9.7 on average at 1,000 stations</td><td>O(log n) expected</td></tr><tr><td>Insert</td><td>Search for the spot, toss coins for the height, link in on each level</td><td>The search, plus 2 arrows per level</td><td>O(log n) expected</td></tr><tr><td>Remove</td><td>Search for it, then unlink it from every level it stands on</td><td>The search, plus 1 arrow per level: 4 for Hailey</td><td>O(log n) expected</td></tr><tr><td>Walk in order</td><td>Follow the level 1 arrows from the head</td><td>One hop per station</td><td>O(n), linear</td></tr><tr><td>Worst case (unlucky coins)</td><td>Every station stays on level 1: a plain sorted list</td><td>13 hops for Marden again</td><td>O(n)</td></tr></tbody></table>
+<table><thead><tr><th>Operation</th><th>What it does</th><th>Time: best / average / worst</th><th>Extra space</th><th>Steps, counted on the example</th></tr></thead><tbody><tr><td>Search</td><td>Ride each level as far as possible without passing, then drop a level</td><td>O(log n) expected</td><td>O(1)</td><td>3 steps for Marden (13 on the stopping line); 9.7 on average at 1,000 stations</td></tr><tr><td>Insert</td><td>Search for the spot, toss coins for the height, link in on each level</td><td>O(log n) expected</td><td>O(1)</td><td>The search, plus 2 pointers per level</td></tr><tr><td>Remove</td><td>Search for it, then unlink it from every level it stands on</td><td>O(log n) expected</td><td>O(1)</td><td>The search, plus 1 pointer per level: 4 for Hailey</td></tr><tr><td>Walk in order</td><td>Follow the level 1 pointers from the head</td><td>O(n), linear</td><td>O(1)</td><td>One step per station</td></tr><tr><td>Worst case (unlucky coins)</td><td>Every station stays on level 1: a plain sorted list</td><td>O(n)</td><td>O(1)</td><td>13 steps for Marden again</td></tr></tbody></table>
 <h2 id="the-verdict">The verdict</h2>
 <p>Use a skip list when you need ordered data with fast search, insert and delete and would rather not write a balanced tree, or when many threads must change it at once, which is where the JDK uses it. When you need a guaranteed worst case, use a balanced tree; when the data never changes, a sorted array searched by halving is smaller and just as fast.</p>
 <h2 id="how-to-recognise-it-in-code-you-did-not-write">How to recognise it in code you did not write</h2>

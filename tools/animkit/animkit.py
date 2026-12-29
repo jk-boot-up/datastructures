@@ -35,7 +35,9 @@ NUMBERED = re.compile(r"\bv[1-4]\b|\bversion \w+\b|\b(Java|JUnit|Gradle|C) ?\d|\
 
 
 def step(heading, title, say, picture, caption="", show=None):
-    """show: parts of the printed lines to show, when the whole section is too much for one step."""
+    """show: parts of the printed lines to show, when the whole section is too much for one step.
+
+    "a|b" stands for a line with a or with b, where the languages use different words."""
     return SimpleNamespace(heading=heading, title=title, say=" ".join(say.split()), picture=picture,
                            caption=caption, show=show)
 
@@ -60,13 +62,14 @@ def printed(pdir, lang):
 
 
 def console(s, sections, where):
-    if words(s.heading) not in sections:
+    heading = next((words(h) for h in s.heading.split("|") if words(h) in sections), None)     # "a|b": either heading
+    if heading is None:
         raise SystemExit("animkit: %s prints no %r; it has %s" % (where, s.heading, list(sections)))
-    lines = sections[words(s.heading)]
+    lines = sections[heading]
     for want in s.show or []:
-        if not any(want in t for t in lines):
+        if not any(w in t for t in lines for w in want.split("|")):
             raise SystemExit("animkit: %s does not print %r under %r" % (where, want, s.heading))
-    return [[t, ""] for t in lines if not s.show or any(want in t for want in s.show)]
+    return [[t, ""] for t in lines if not s.show or any(w in t for want in s.show for w in want.split("|"))]
 
 
 def projects(slug):
@@ -105,6 +108,8 @@ def build(slug, voiced):
     pages = 0
     for pdir, v in projects(slug):
         where = str(pdir.relative_to(ROOT))
+        if where in getattr(module, "KEEP", ()):
+            continue
         sections = printed(pdir, v.lang)
         hero, steps = module.story(v)
         for s in steps:
@@ -133,13 +138,37 @@ def build(slug, voiced):
         raise SystemExit("animkit: no projects for %r" % slug)
 
 
+# Pages of the older courses, whose steps depend on what the viewer types.
+LIVE = ("dsa-misc-java-gradle/*/*/docs/animation.html", "dsa-java-maven/*/*/docs/animation.html")
+
+
 def controls():
     n = 0
     for course, _ in LANGS.values():
         for page in sorted((ROOT / course).glob("*/*/docs/animation.html")):
             page.write_text(animation.inject(page.read_text(), animation.steps(page)))
             n += 1
+    script = "%s\n<script>\n%s</script>\n%s\n" % (animation.BEGIN, Path(__file__).with_name("web").joinpath("live.js").read_text(), animation.END)
+    for pattern in LIVE:
+        for page in sorted(ROOT.glob(pattern)):
+            html = animation.BLOCK.sub("", page.read_text())
+            i = html.lower().rfind("</body>")
+            page.write_text(html[:i] + script + html[i:])
+            n += 1
     print("%d pages have the newest controls" % n)
+    check()
+
+
+def check():
+    """Every animation page of the repository must have the audio switch and the three themes."""
+    pages = [p for p in sorted(ROOT.glob("dsa-*/*/*/docs/animation.html"))]
+    bad = [p for p in pages for t in [p.read_text()]
+           if not ("Audio: off" in t and "☀ Light" in t and "◐ Medium" in t and "☾ Dark" in t and animation.BEGIN in t)]
+    for p in bad:
+        print("no audio switch or themes: %s" % p.relative_to(ROOT))
+    if bad:
+        raise SystemExit(1)
+    print("%d animation pages, all with an audio switch and three themes" % len(pages))
 
 
 def main(argv):
@@ -147,8 +176,11 @@ def main(argv):
     if cmd in ("build", "pages") and slugs:
         for slug in slugs:
             build(slug, cmd == "build")
+        check()
     elif cmd == "controls":
         controls()
+    elif cmd == "check":
+        check()
     elif cmd == "missing":
         have = {p.stem.replace("_", "-") for p in (Path(__file__).parent / "stories").glob("*.py")}
         print("\n".join(e[1] for e in catalogue.ENTRIES if e[1] not in have))

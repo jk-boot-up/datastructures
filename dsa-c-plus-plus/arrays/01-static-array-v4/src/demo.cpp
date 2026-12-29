@@ -90,7 +90,7 @@ int main() {
     int at = a.linear_search(Reading{"Fri", 24});
     std::cout << "  linear search: index " << at << " after " << at + 1 << " comparisons\n";
     StaticArray<int> sorted(10);
-    for (int celsius : {19, 20, 21, 23, 24, 25, 26}) {
+    for (int celsius : {19, 20, 21, 22, 23, 24, 25}) {
         sorted.insert_at(sorted.size(), celsius);
     }
     show("a sorted copy: ", sorted);

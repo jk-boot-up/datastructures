@@ -50,7 +50,7 @@ public final class RecursiveStaticArrayDemo {
         a.steps().reset();
         int at = a.linearSearch(24);
         out.add("  linear search: index " + at + " after " + a.steps().compares() + " comparisons" + ", depth " + a.steps().maxDepth());
-        RecursiveStaticArray sorted = RecursiveStaticArray.of(10, 19, 20, 21, 23, 24, 25, 26);
+        RecursiveStaticArray sorted = RecursiveStaticArray.of(10, 19, 20, 21, 22, 23, 24, 25);
         sorted.steps().reset();
         int found = sorted.binarySearch(24);
         out.add("  binary search in the sorted copy " + sorted + ": index " + found + " after " + sorted.steps().compares()

@@ -120,7 +120,8 @@ def draw_array(s, p, x0, y0):
     for idx, label in p.get("pointers", []):
         x = x0 + idx * w + w / 2
         s.line(x, h + y0 + 40, x, h + y0 + 8, colour=c("hi"), head=True)
-        s.text(x, h + y0 + 56, label, size=17, colour=c("hi"), mono=False, bold=True)
+        half = len(str(label)) * 4.6      # a long label stays inside the picture
+        s.text(max(x, x0 + half), h + y0 + 56, label, size=17, colour=c("hi"), mono=False, bold=True)
     if p.get("pointers"):
         h += 70
     return max(len(cells), 1) * w, h
@@ -204,13 +205,27 @@ def draw_linked(s, p, x0, y0):
     return max(end_x - x0, 92), (top - y0) + bh + (100 if circular else 20)
 
 
-def _tree_layout(node, depth, pos, out):
-    """In-order x positions, so a binary tree's left and right children stay on their sides."""
+def _tree_layout(node, depth, pos, out, wide=False):
+    """In-order x positions, so a binary tree's left and right children stay on their sides.
+    wide: a parent stands above the middle of its children, and an empty child (None) keeps a gap."""
     if node is None:
         return
     if isinstance(node, (str, int, float)):
         node = [node]
     label, kids = node[0], list(node[1:])
+    if wide:
+        ids = []
+        for k in kids:
+            ids.append(_tree_layout(k, depth + 1, pos, out, True) if k is not None else None)
+            if k is None:
+                pos[0] += .6
+        me, ids = len(out), [k for k in ids if k is not None]
+        xs = [out[k]["x"] for k in ids]
+        middle = out[ids[0]]["x"] if len(ids) == 1 else (xs[0] + xs[-1]) / 2 if xs else pos[0]
+        out.append(dict(label=label, x=middle, depth=depth, kids=ids))
+        if not xs:
+            pos[0] += 1
+        return me
     binary = len(kids) == 2 or any(k is None for k in kids)
     ids = []
     if binary:
@@ -232,7 +247,40 @@ def _tree_layout(node, depth, pos, out):
     return me
 
 
+def draw_box_tree(s, p, x0, y0):
+    """A tree of boxes, for nodes with several keys or with whole words. A label may be "id~text": marks use
+    the id, the text is shown. Two neighbours in the lowest row are joined by an arrow with p["chain"]."""
+    out = []
+    _tree_layout(p["tree"], 0, [0], out, True)
+    ident = lambda n: str(n["label"]).split("~")[0]
+    text = lambda n: str(n["label"]).split("~")[-1]
+    size, dy, bh = p.get("text", 18), p.get("dy", 88), p.get("box_h", 40)
+    width = lambda n: max(p.get("box_w", 36), len(text(n)) * size * .62 + 16)
+    dx = p.get("dx") or max(width(n) for n in out if not n["kids"]) + 16
+    left = min(n["x"] * dx - width(n) / 2 for n in out)
+    for n in out:
+        n["cx"], n["cy"] = x0 + n["x"] * dx - left + 4, y0 + n["depth"] * dy + bh / 2 + 4
+    for n in out:
+        for k in n["kids"]:
+            m = out[k]
+            hot = _mark(p, ident(m)) if _mark(p, ident(m)) and _mark(p, ident(n)) else None
+            s.line(n["cx"], n["cy"] + bh / 2, m["cx"], m["cy"] - bh / 2, colour=_style(hot)[2] if hot else c("line"), width=2)
+    for n in out:
+        mark = _mark(p, ident(n))
+        s.rect(n["cx"] - width(n) / 2, n["cy"] - bh / 2, width(n), bh, mark, r=7)
+        s.text(n["cx"], n["cy"], text(n), size=size, colour=_style(mark)[2] if mark else None)
+    if p.get("chain"):
+        low = sorted((n for n in out if not n["kids"]), key=lambda n: n["cx"])
+        for a, b in zip(low, low[1:]):
+            y = a["cy"] + bh / 2 + 12
+            s.line(a["cx"], y, b["cx"] - 4, y, colour=c("cold"), head=True)
+    return (max(n["cx"] + width(n) / 2 for n in out) - x0 + 6,
+            max(n["cy"] for n in out) - y0 + bh / 2 + (24 if p.get("chain") else 6))
+
+
 def draw_tree(s, p, x0, y0):
+    if p.get("boxes") and p.get("tree") is not None:
+        return draw_box_tree(s, p, x0, y0)
     out = []
     root = _tree_layout(p["tree"], 0, [0], out)
     if root is None:
@@ -296,7 +344,8 @@ def draw_graph(s, p, x0, y0):
 
 def draw_buckets(s, p, x0, y0):
     rows = p["buckets"]
-    bw, bh, gap = 110, 44, 36
+    longest = max((len(str(v)) for ch in rows for v in ch), default=0)
+    bw, bh, gap = max(110, longest * 11 + 16), 44, 36
     for b, chain in enumerate(rows):
         y = y0 + b * (bh + 12)
         s.rect(x0, y, 56, bh, _mark(p, b), r=5)
@@ -331,7 +380,7 @@ def draw_grid(s, p, x0, y0):
             empty = v in ("", None, 0) and p.get("sparse")
             s.rect(ox + j * cw + 1, oy + i * ch + 1, cw - 2, ch - 2, mark or ("dim" if empty else None), r=3)
             if v not in ("", None):
-                s.text(ox + j * cw + cw / 2, oy + i * ch + ch / 2, v, size=16,
+                s.text(ox + j * cw + cw / 2, oy + i * ch + ch / 2, v, size=p.get("text", 16),
                        colour=_style(mark)[2] if mark else (c("line") if empty else None))
     return (ox - x0) + len(rows[0]) * cw if rows else 100, (oy - y0) + len(rows) * ch
 
@@ -360,6 +409,30 @@ def draw_plane(s, p, x0, y0):
             s.text(X(x) + (-14 if left else 14), Y(y) - (0 if left else 12), lab, size=15,
                    colour=_style(mark)[2] if mark else c("text"), anchor="end" if left else "start")
     return size, size
+
+
+def draw_ring(s, p, x0, y0):
+    """A circle with points on it: points = [[degrees, label], ...], clockwise from the top.
+    Big points are `nodes` (named in p["nodes"]), and way = [[from, to], ...] is a walk clockwise in amber."""
+    import math
+    r, ox, oy = p.get("r", 170), x0 + 300, y0 + 210
+    at = lambda deg, k=1.0: (ox + r * k * math.sin(math.radians(deg)), oy - r * k * math.cos(math.radians(deg)))
+    s.circle(ox, oy, r, "dim")
+    for a, b in p.get("way", []):
+        b = b if b > a else b + 360
+        (x1, y1), (x2, y2) = at(a, 1.13), at(b, 1.13)
+        (x3, y3) = at(b - 4, 1.13)
+        s.path("M %g %g A %g %g 0 %d 1 %g %g" % (x1, y1, r * 1.13, r * 1.13, b - a > 180, x2, y2), colour=c("hi"),
+               width=3, head_at=(x3, y3, x2, y2))
+    for deg, label in p["points"]:
+        x, y = at(deg)
+        big, mark = label in p.get("nodes", []), _mark(p, label)
+        s.circle(x, y, 15 if big else 8, mark or ("cold" if big else None))
+        tx, ty = at(deg, 1.3)
+        side = math.sin(math.radians(deg))
+        s.text(tx, ty, label, size=17, colour=_style(mark)[2] if mark else c("cold") if big else None, mono=False, bold=big,
+               anchor="start" if side > .25 else "end" if side < -.25 else "middle")
+    return 600, 420
 
 
 GROUP_MAX_W = 1300   # wider than this side by side, and the items are stacked instead
@@ -391,8 +464,9 @@ def draw_skiplist(s, p, x0, y0):
     """
     names, heights = p["stations"], p["heights"]
     top = max(heights) if heights else 1
-    bw, bh = max(64, max((len(n) for n in names), default=4) * 11 + 18), 34
-    gx, gy = bw + 22, bh + 30
+    short = p.get("initials")        # only the first letters, for a line with many stations
+    bw, bh = 34 if short else max(64, max((len(n) for n in names), default=4) * 11 + 18), 34
+    gx, gy = bw + (16 if short else 22), bh + 30
     hx = x0 + 36                     # room on the left for the L1, L2 ... labels
     col = {"head": hx}
     for i, n in enumerate(names):
@@ -402,7 +476,7 @@ def draw_skiplist(s, p, x0, y0):
     for lv in range(1, top + 1):
         y = rowy[lv]
         s.rect(hx, y, 52, bh, None, r=6)
-        s.text(hx + 26, y + bh / 2, "H", size=15, colour=c("muted"))
+        s.text(hx + 26, y + bh / 2, "head", size=15, colour=c("muted"))
         s.text(hx - 8, y + bh / 2, "L%d" % lv, size=13, colour=c("muted"), anchor="end")
         prev_name, prev_x = "head", hx + 52
         for i, n in enumerate(names):
@@ -414,7 +488,7 @@ def draw_skiplist(s, p, x0, y0):
                    width=4 if on else 2, head=True)
             mark = _mark(p, n)
             s.rect(x, y, bw, bh, mark, r=6)
-            s.text(x + bw / 2, y + bh / 2, n, size=15, colour=_style(mark)[2] if mark else None, mono=False)
+            s.text(x + bw / 2, y + bh / 2, n[0] if short else n, size=15, colour=_style(mark)[2] if mark else None, mono=False)
             prev_name, prev_x = n, x + bw
     w = (col[names[-1]] + bw - x0) if names else 120
     return w, top * gy
@@ -422,7 +496,7 @@ def draw_skiplist(s, p, x0, y0):
 
 DRAW = dict(array=draw_array, stack=draw_stack, linked=draw_linked, tree=draw_tree, graph=draw_graph,
             buckets=draw_buckets, grid=draw_grid, plane=draw_plane, group=draw_group,
-            skiplist=draw_skiplist)
+            skiplist=draw_skiplist, ring=draw_ring)
 
 
 def draw_any(s, p, x0, y0):

@@ -59,7 +59,7 @@ public final class GenericStaticArrayDemo {
         int at = a.linearSearch(new Reading("Fri", 24));
         out.add("  linear search: index " + at + " after " + a.steps().compares() + " comparisons" + " with equals");
         GenericStaticArray<Integer> sorted = new GenericStaticArray<>(10);
-        int[] inOrder = {19, 20, 21, 23, 24, 25, 26};
+        int[] inOrder = {19, 20, 21, 22, 23, 24, 25};
         for (int i = 0; i < inOrder.length; i++) {
             sorted.insertAt(i, inOrder[i]);
         }

@@ -110,7 +110,7 @@ int main(void) {
     calls = 0;
     int at = linear_search(&a, &friday, counting_compare_reading);
     printf("  linear search: index %d after %d comparisons\n", at, calls);
-    static const int IN_ORDER[] = {19, 20, 21, 23, 24, 25, 26};
+    static const int IN_ORDER[] = {19, 20, 21, 22, 23, 24, 25};
     Week sorted;
     create(&sorted, 10, sizeof(int));
     for (int i = 0; i < 7; i++) {
@@ -119,7 +119,7 @@ int main(void) {
     printf("  a sorted copy: ");
     traverse(&sorted, print_int);
     calls = 0;
-    int found = binary_search(&sorted, &IN_ORDER[4], counting_compare_int);
+    int found = binary_search(&sorted, &IN_ORDER[5], counting_compare_int);
     printf("  binary search: index %d after %d comparisons, because each one halves what is left\n", found, calls);
     destroy(&sorted);
 

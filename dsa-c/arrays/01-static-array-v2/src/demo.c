@@ -63,7 +63,7 @@ int main(void) {
     printf("\nWhich day was 24 degrees?\n");
     int at = linear_search(&a, 24);
     printf("  linear search: index %d after %d comparisons\n", at, at + 1);
-    static const int IN_ORDER[] = {19, 20, 21, 23, 24, 25, 26};
+    static const int IN_ORDER[] = {19, 20, 21, 22, 23, 24, 25};
     Week sorted;
     create(&sorted, 10);
     for (int i = 0; i < 7; i++) {

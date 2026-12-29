@@ -1,0 +1,42 @@
+Who is seen next?
+  in an emergency department, every patient gets a number: 1 is the most urgent, 9 can wait
+  in order of arrival, somebody with a 1 might sit behind ten with a 9
+  in a list kept in order, every new patient pushes others along, and in a big one that is slow
+
+Only the front has to be right
+  nobody asks who is fifth; only who is first has to be known, so a little order is enough
+  the rule: nobody is more urgent than the one just above
+  5, 3, 8, 6, 4, 7 have arrived, row by row: 3 / 4 7 / 6 5 8
+
+A tree without pointers
+  every row is full before the next begins, so the rows fit in an array without gaps: [3, 4, 7, 6, 5, 8]
+  above place i is place (i - 1) / 2, and below it are places 2i + 1 and 2i + 2
+  the 5 is at place 4, so above it is place 1, the 4
+
+Somebody very urgent
+  a 1 comes in at the end, below the 7, and climbs while it is more urgent than the one above
+  after 2 moves it is at the front: 1 / 4 3 / 6 5 8 7
+
+The first is called in
+  1 leaves, and the last one, 7, takes the empty place at the front
+  there it sinks, always changing places with the more urgent of the two below: 1 move
+  3 / 4 7 / 6 5 8
+  called in one after another: 3, 4, 5, 6, 7, 8
+  and once more: underflow: the heap is empty
+
+A whole bus at once
+  seven people from one accident, as they come: 9 / 5 7 / 2 6 1 4
+  the lowest row is left as it is, and everybody above it sinks to the right place, from the last to the first
+  1 / 2 4 / 5 6 7 9
+
+Any element with an order
+  BinaryHeap<Patient>, ordered by urgency: Ben 2, then Cat 4, then Ann 6
+
+Good days and bad days
+  1,000 patients in a mixed order, each put in: best 0, average 1.2, worst 8 moves
+  and each called in: best 0, average 7.3, worst 9 moves
+  1,000 who each are more urgent than all before: 7,987 moves one by one, and never more than 994 all at once
+  first: O(1); insert: O(1) on average, O(log n) at worst; remove_first: O(log n); all at once: O(n)
+  finding any other patient: O(n), because only the front is in order
+  space: O(n), one array and no pointers
+  already in C++: std::priority_queue is such a heap, with the largest at the front

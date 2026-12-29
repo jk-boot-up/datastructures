@@ -6,6 +6,7 @@
 #                                              version of a structure in every language
 #   tools/animkit/animkit.sh pages <slug>...   the same without voicing anything
 #   tools/animkit/animkit.sh controls          the newest theme and audio controls in every page
+#   tools/animkit/animkit.sh check             every page has the audio switch and the themes
 #   tools/animkit/animkit.sh missing           structures that still have no story
 #
 # One story, stories/<slug>.py, makes the pages of all versions and languages. It uses videokit's

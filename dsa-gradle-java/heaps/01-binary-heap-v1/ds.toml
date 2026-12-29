@@ -1,0 +1,150 @@
+# ds.toml: everything about this project that is not Java code.
+# tools/dskit turns it into the README, docs, pictures, animation and video scenes.
+#
+# Write for a complete beginner (PLAN.md section 2): picture first, words
+# second, code last; count steps before naming a cost; explain every new word
+# where it first appears; use the numbers the demo actually prints.
+#
+# Pictures (hero, and every story frame) use tools/dskit/dskit/structure.py:
+#   { type = "array", cells = [...], size = 3, marks = { "2" = "hi" }, pointers = [[3, "size"]] }
+#   types: array, stack, linked, tree, graph, buckets, grid, plane, group
+#   marks: hi (just changed), ok, bad, new, cold, dim
+
+[project]
+slug = "binary-heap-v1"
+category = "heaps"
+title = "Binary Heap v1 (Loops)"
+package = "binaryheap"
+main_class = "BinaryHeapDemo"
+example = "A hospital emergency department: the most urgent first"               # the worked example, as in the catalogue
+tagline = "TODO five-word idea"        # thumbnail and index
+bold = "TODO the lesson in one bold sentence."
+analogy_short = "TODO the everyday picture in a few words"
+jdk = "TODO the JDK class that already does this, or 'none in the JDK'"
+thumb_lines = ["TODO"]                 # thumbnail headline, upper case, 1-2 lines
+thumb_code = "TODO()"                  # a short code fragment for the thumbnail
+youtube_title = "TODO (under 60 characters)"
+youtube_tags = ["TODO"]
+youtube_description = """TODO 90-130 words. Open with the name: "Binary Heap v1 (Loops) in Java, explained
+with ...". Then the example, what the video shows, and the cost."""
+
+case_intro = """TODO what best, average and worst mean here"""
+
+[readme]
+intro = """TODO what it is, in plain words."""
+analogy = """TODO the everyday analogy, used consistently."""
+example = """TODO the worked example."""
+why = """TODO the problem it solves, and what goes wrong without it."""
+when_use = ["TODO"]
+when_not = ["TODO"]
+met_before = ["TODO"]
+
+[[word]]
+term = "TODO"
+meaning = "TODO"
+
+[[operation]]
+name = "TODO"
+does = "TODO"
+counted = "TODO steps, in words a beginner can check"
+big_o = "TODO O(1)"
+
+# Every version discusses the best, average and worst case of its operations, in time and in space.
+# Each case is [Big-O, what the demo counted, when it happens].
+[[case]]
+op = "TODO"
+best = ["O(1)", "TODO", "TODO"]
+average = ["O(n)", "TODO", "TODO"]
+worst = ["O(n)", "TODO", "TODO"]
+space = """TODO best, average and worst"""
+
+[[mistake]]
+mistake = "TODO"
+happens = "TODO"
+fix = "TODO"
+
+[[exercise]]
+level = "easy"
+question = """TODO"""
+answer = """TODO"""
+
+[hero]
+caption = "TODO"
+picture = { type = "array", cells = [1, 2, 3] }
+
+# The story: one connected explanation of the worked example, where each solution leads to the
+# next problem. One [[story]] per section the demo prints, each with one or more frames: a picture
+# and what is said over it. Never number the parts or call them acts or demos. A frame may have its
+# own title; an optional speech adds a slide of what the demo printed before the frames.
+[[story]]
+title = "TODO"
+summary = "TODO one line for the README"
+detail = """TODO a paragraph for the explained document"""
+console = [["TODO a line the demo printed", "ok"]]    # ok | bad | amber | muted
+
+[[story.frame]]
+caption = "TODO"
+say = """TODO what the narrator says over this picture"""
+picture = { type = "array", cells = [1, 2, 3], marks = { "0" = "hi" } }
+
+[animation]
+subtitle = "TODO one sentence under the heading"
+
+[docs.problem]
+scenario = """TODO"""
+naive = """TODO"""
+deliver = ["TODO"]
+
+[docs.prerequisites]
+required = ["Java basics: variables, loops, classes and methods"]
+not_required = ["Any previous data-structures knowledge"]
+
+[docs.session]
+objectives = ["TODO"]
+walkthrough = """TODO"""
+
+[docs.explained]
+sentence = """TODO"""
+verdict = """TODO"""
+recognise = ["TODO"]
+
+[spec]
+purpose = """TODO"""
+requirements = ["TODO"]
+nongoals = ["TODO"]
+
+# Diagrams (tools/dskit/dskit/diagrams.py): architecture-diagram, class-diagram,
+# data-flow-diagram, sequence-diagram. kinds: flow, class, sequence.
+[[diagram]]
+name = "architecture-diagram"
+kind = "flow"
+title = "TODO"
+caption = "TODO"
+nodes = [{ id = "a", label = "TODO", sub = "TODO", col = 0, row = 0, colour = "client" }]
+edges = []
+
+[poster]
+headline = [["TODO", "text"]]
+taglines = [["TODO", "gold"]]
+
+# Video scenes, about 16. kind = "story" expands to every story frame.
+# kinds: poster, bullets (body = list), console / code (body = string), quote,
+# structure (picture = {...}), outro (body = list).
+[[scene]]
+key = "01-poster"
+kind = "poster"
+title = "Binary Heap v1 (Loops)"
+narration = """Hello, and welcome. [[slnc 400]] This video explains the Binary Heap v1 (Loops), in Java. [[slnc 300]] This video is presented by Jayasekhar Konduru. [[slnc 600]] First, a simple definition. [[slnc 300]] TODO"""
+
+[[scene]]
+key = "story"
+kind = "story"
+title = "story"
+narration = ""
+
+[[scene]]
+key = "outro"
+kind = "outro"
+title = "Thanks for Watching"
+body = ["Full source, notes, pictures and an animated walkthrough", "are in the repository."]
+narration = """TODO one sentence to remember. [[slnc 500]] The full source code, written notes, pictures, and an animated walkthrough are all in the repository. [[slnc 500]] If this helped, a like really does help other people find it. [[slnc 300]] And subscribe, if you'd like the rest of the series. [[slnc 400]] Thanks for watching."""

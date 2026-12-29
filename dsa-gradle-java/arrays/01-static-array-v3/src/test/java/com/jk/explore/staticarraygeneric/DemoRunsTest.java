@@ -38,7 +38,7 @@ class DemoRunsTest {
     @Test
     void whichDayWas24Degrees() {
         prints("  linear search: index 4 after 5 comparisons with equals");
-        prints("  binary search in the sorted copy [19, 20, 21, 23, 24, 25, 26]: index 4 after 3 comparisons");
+        prints("  binary search in the sorted copy [19, 20, 21, 22, 23, 24, 25]: index 5 after 2 comparisons");
     }
 
     @Test

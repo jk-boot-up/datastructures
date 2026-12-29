@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 332 204" width="332" height="204" role="img"><rect x="-20" y="-20" width="332" height="204" rx="12" fill="#0f172a"/><rect x="24" y="64" width="154" height="56" rx="10" style="fill:#3f1d24;stroke:#f87171;stroke-width:3"/>
+<text x="88" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#f87171">ticket 1p</text>
+<line x1="152" y1="70" x2="152" y2="114" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="166" y1="92" x2="212" y2="92" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="212,92 199,85.5 199,98.5" style="fill:#94a3b8"/>
+<text x="242" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:17px;font-weight:400;fill:#94a3b8">null</text>
+<line x1="101" y1="32" x2="101" y2="56" style="stroke:#fbbf24;stroke-width:2.5"/>
+<polygon points="101,56 107.5,43 94.5,43" style="fill:#fbbf24"/>
+<text x="101" y="24" text-anchor="middle" dominant-baseline="central" style="font-family:ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;font-weight:700;fill:#fbbf24">front and rear</text></svg>

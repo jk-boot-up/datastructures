@@ -260,7 +260,7 @@ The answers are in [docs/exercises.md](docs/exercises.md), below the questions, 
 
 - `char *argv[]` in every C `main` function.
 - Pixels of an image, the squares of a chess board, the days of a month.
-- Inside C's `ArrayList`, `HashMap` and `ArrayDeque`, which all store their data in arrays.
+- Inside strings: a C string is an array of `char` that ends with a zero.
 
 ## Technologies and versions
 

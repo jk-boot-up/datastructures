@@ -47,7 +47,7 @@ calls go, and what happens when the call stack is full.
 - Every project has the structure, a demo that tells the story, and tests for all operations and edge cases. What the demo
   prints is tested too.
 - C and C++ projects free everything they take, and compile without warnings.
-- Code comes first. Documents and videos follow later.
+- Code comes first, then the animation and the documents. A video is made only when it is asked for.
 
 ## 6. Animations
 
@@ -85,8 +85,10 @@ calls go, and what happens when the call stack is full.
 | --- | --- | --- | --- |
 | Code, demo and tests | 156 of 156 | 156 of 156 | 156 of 156 |
 | Narrated animation | 156 of 156 | 156 of 156 | 156 of 156 |
-| Written documents | 19 | none | 7 |
+| Written documents | 156 of 156 | 156 of 156 | 156 of 156 |
 | Rendered videos | 19 | none | 7 |
 
-All of these videos except the one of Java's `static-array-v1` were rendered before rule 3, and their slides still show act titles. Their
-scripts have been rewritten, so they only have to be rendered again.
+Every project has a `README.md` (what the structure is, its operations with their best, average and worst case, its code and
+files) and an explained story with a picture for each step. For 26 projects, the ones with a video, these are written by hand
+in `ds.toml`, with a cheat sheet, exercises and a session guide. For all others they are made by
+`tools/animkit/animkit.sh guides`, from the comments in the code, the story of the animation and what the demo prints.

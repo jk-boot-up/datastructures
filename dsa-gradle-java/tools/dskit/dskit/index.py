@@ -1,9 +1,8 @@
 """index.md and index.html at dsa-gradle-java/: the course's progress, category by category.
 
-A project is **done** when its docs/youtube.md exists, because that is written
-only after its video has been built; **in progress** when its folder exists
-but the video is not built (its code is ready); **planned** otherwise. youtube.md is committed and
-the video is not, so the index reads the same on any clone.
+A project is **done** when it has its code, its README.md and its docs/animation.html; **in progress**
+when only its code is ready; **planned** otherwise. docs/youtube.md is written only after a video has been
+built, so it says which projects also have a video.
 """
 
 from . import catalogue, mdhtml
@@ -12,7 +11,7 @@ from .generate import ROOT
 
 def status(cat, slug):
     p = ROOT / cat / catalogue.folder(cat, slug)
-    if (p / "docs" / "youtube.md").exists():
+    if all((p / f).exists() for f in ("src", "README.md", "docs/animation.html")):
         return "done"
     if (p / "src").exists():
         return "in progress"
@@ -26,11 +25,12 @@ def build():
     wip = sum(r[4] == "in progress" for r in rows)
     out = ["# Data Structures in Java — Course Index", "",
            "Every classic data structure as its own Java 25 / Gradle project, built from scratch and explained "
-           "for complete beginners, each with a narrated video and an interactive animation. Most structures "
+           "for complete beginners, each with a written story and a narrated animation. Some also have a video. Most structures "
            "also have a generic version, written with type parameters so it holds any type of object. The plan is in "
            "[PLAN.md](PLAN.md); new to the subject? Begin with [Start here](START-HERE.md).", "",
            "## Progress", "",
-           "**%d of %d done**, %d with code ready and no video yet, %d planned." % (done, total, wip, total - done - wip), "",
+           "**%d of %d done**, %d with only the code ready, %d planned. %d also have a narrated video." % (
+               done, total, wip, total - done - wip, sum((ROOT / c / catalogue.folder(c, s) / "docs/youtube.md").exists() for c, s, _, _, _ in rows)), "",
            "| Category | Done | Code ready | Planned | Total |", "| --- | ---: | ---: | ---: | ---: |"]
     for cat, name in catalogue.CATEGORIES:
         rs = [r for r in rows if r[0] == cat]

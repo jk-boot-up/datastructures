@@ -197,9 +197,13 @@ def structure(scene, img, d, cfg):
     import cairosvg
     draw.title(d, scene["title"])
     svg = re.sub(r"var\(--vk-[0-9a-f]{6}, (#[0-9a-f]{6})\)", r"\1", scene["svg"])
+    # The root's responsive style is for web pages; cairosvg reads height:auto as zero and draws nothing.
+    svg = svg.replace(' style="max-width:100%;height:auto"', "", 1)
     natural = int(re.search(r'width="(\d+)"', svg).group(1))
     png = cairosvg.svg2png(bytestring=svg.encode("utf-8"), output_width=min(1700, natural * 2))
     pic = Image.open(io.BytesIO(png)).convert("RGBA")
+    if pic.getchannel("A").getextrema()[1] == 0:
+        raise SystemExit("videokit: the picture for %r came out blank" % scene["title"])
     box_w, box_h = W - 220, 700 if scene.get("caption") else 780
     k = min(box_w / pic.width, box_h / pic.height, 1.0)   # rendered at 1700 wide: shrink only
     pic = pic.resize((int(pic.width * k), int(pic.height * k)), Image.LANCZOS)

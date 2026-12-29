@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 673 538" width="673" height="538" role="img"><rect x="-20" y="-20" width="673" height="538" rx="12" fill="#0f172a"/><line x1="88.1342" y1="149.803" x2="209.866" y2="78.1966" style="stroke:#34d399;stroke-width:4"/>
+<polygon points="209.866,78.1966 195.365,79.1853 201.956,90.3904" style="fill:#34d399"/>
+<rect x="132" y="101" width="34" height="26" rx="5" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="149" y="114" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#34d399">4</text>
+<line x1="88.1342" y1="178.197" x2="209.866" y2="249.803" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="209.866,249.803 201.956,237.61 195.365,248.815" style="fill:#94a3b8"/>
+<rect x="132" y="201" width="34" height="26" rx="5" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="149" y="214" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#fbbf24">9</text>
+<line x1="234" y1="92" x2="234" y2="236" style="stroke:#34d399;stroke-width:4"/>
+<polygon points="234,236 240.5,223 227.5,223" style="fill:#34d399"/>
+<rect x="217" y="151" width="34" height="26" rx="5" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="234" y="164" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#34d399">3</text>
+<line x1="262" y1="64" x2="406" y2="64" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="406,64 393,57.5 393,70.5" style="fill:#94a3b8"/>
+<rect x="317" y="51" width="34" height="26" rx="5" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="334" y="64" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#fbbf24">8</text>
+<line x1="253.799" y1="244.201" x2="414.201" y2="83.799" style="stroke:#34d399;stroke-width:4"/>
+<polygon points="414.201,83.799 400.412,88.3952 409.605,97.5876" style="fill:#34d399"/>
+<rect x="317" y="151" width="34" height="26" rx="5" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="334" y="164" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#34d399">2</text>
+<line x1="262" y1="264" x2="406" y2="264" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="406,264 393,257.5 393,270.5" style="fill:#94a3b8"/>
+<rect x="317" y="251" width="34" height="26" rx="5" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="334" y="264" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#fbbf24">7</text>
+<line x1="434" y1="92" x2="434" y2="236" style="stroke:#34d399;stroke-width:4"/>
+<polygon points="434,236 440.5,223 427.5,223" style="fill:#34d399"/>
+<rect x="417" y="151" width="34" height="26" rx="5" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="434" y="164" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#34d399">3</text>
+<circle cx="64" cy="164" r="28" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="64" y="164" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:18px;font-weight:400;fill:#e2e8f0">Home</text>
+<circle cx="234" cy="64" r="28" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="234" y="64" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:18px;font-weight:400;fill:#e2e8f0">Ash</text>
+<circle cx="234" cy="264" r="28" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="234" y="264" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:18px;font-weight:400;fill:#e2e8f0">Bay</text>
+<circle cx="434" cy="64" r="28" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="434" y="64" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:18px;font-weight:400;fill:#e2e8f0">Cove</text>
+<circle cx="434" cy="264" r="28" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="434" y="264" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:18px;font-weight:400;fill:#34d399">Dale</text>
+<text x="24" y="386" text-anchor="start" dominant-baseline="central" style="font-family:ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:18px;font-weight:700;fill:#94a3b8">best time so far, in minutes</text>
+<rect x="26" y="410" width="113" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="82.5" y="440" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:22px;font-weight:400;fill:#e2e8f0">Home 0</text>
+<rect x="143" y="410" width="113" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="199.5" y="440" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:22px;font-weight:400;fill:#e2e8f0">Ash 4</text>
+<rect x="260" y="410" width="113" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="316.5" y="440" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:22px;font-weight:400;fill:#e2e8f0">Bay 7</text>
+<rect x="377" y="410" width="113" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="433.5" y="440" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:22px;font-weight:400;fill:#e2e8f0">Cove 9</text>
+<rect x="494" y="410" width="113" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="550.5" y="440" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:22px;font-weight:400;fill:#e2e8f0">Dale 12</text></svg>

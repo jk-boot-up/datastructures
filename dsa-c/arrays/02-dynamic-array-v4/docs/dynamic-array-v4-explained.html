@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic Array, explained</title>
+<style>
+:root,[data-theme=light]{color-scheme:light;--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--card:#fff;--line:#d5dbe5;
+--accent:#6d28d9;--code:#f1f5f9;--link:#1d4ed8}
+[data-theme=dim]{color-scheme:dark;--bg:#1f2430;--fg:#d8dee9;--muted:#a3acbf;--card:#2a3140;--line:#3d4659;
+--accent:#b4a4f5;--code:#262c39;--link:#8cb4ff}
+[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--fg:#e2e8f0;--muted:#94a3b8;--card:#1e293b;--line:#334155;
+--accent:#a78bfa;--code:#020617;--link:#93c5fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:1.45rem;margin:1.8em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:1.4em 0 .4em}
+a{color:var(--link)}
+p,ul,ol{margin:.6em 0}
+li{margin:.25em 0}
+strong{color:var(--fg)}
+code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:.86rem}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0f172a}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+footer{max-width:920px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.85rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6em 1em;margin:1em 0}
+summary{cursor:pointer;font-weight:700}
+.themes{position:fixed;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);
+border-radius:999px;background:var(--card);font-size:.8rem;z-index:10}
+.themes button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit}
+.themes button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+@media print{.themes{display:none}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("md-theme")}catch(e){}
+if(t!=="light"&&t!=="dim"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();</script>
+</head>
+<body>
+<div class="themes" role="group" aria-label="Theme">
+<button type="button" data-t="light">Light</button><button type="button" data-t="dim">Dim</button><button type="button" data-t="dark">Dark</button>
+</div>
+<script>(function(){var bs=document.querySelectorAll(".themes button");
+function show(t){document.documentElement.setAttribute("data-theme",t);
+bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")})}
+show(document.documentElement.getAttribute("data-theme"));
+bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);
+try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
+<main>
+<h1 id="dynamic-array-explained">Dynamic Array, explained</h1>
+<p><strong>A playlist that never says it is full: when the array has no room left, everything moves to one twice as long.</strong></p>
+<p>This is the story of <a href="animation.html">the animation</a>, to read at your own speed. The boxes show what the demo prints.</p>
+<h2 id="how-long-should-it-be">How long should it be?</h2>
+<p><img alt="too short, or far too long" src="images/how-long-should-it-be.svg"></p>
+<p><em>too short, or far too long</em></p>
+<p>A music player keeps a playlist in an array. But an array has a fixed length, and nobody knows how many songs will be added. With four places, the fifth song has nowhere to go. With ten thousand places, nearly all of them stay empty. We want an array that grows when it has to.</p>
+<pre><code>a plain array of 4 songs is full after 4, and the fifth has nowhere to go
+room for 10,000 songs would nearly always be empty</code></pre>
+<h2 id="size-and-capacity">Size and capacity</h2>
+<p><img alt="four songs, and the array is full" src="images/size-and-capacity.svg"></p>
+<p><em>four songs, and the array is full</em></p>
+<p>A dynamic array has a plain array inside, and remembers two numbers. The size is how many songs there are. The capacity is how many would fit. The new playlist has a capacity of four. The first four each song with its length go straight into the next free place, one step for each.</p>
+<pre><code>a new playlist: size 0, capacity 4
+four songs: [Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Harbour (3:19)]
+size 4, capacity 4: full</code></pre>
+<h2 id="twice-the-room">Twice the room</h2>
+<p><img alt="four songs copied, one written" src="images/twice-the-room.svg"></p>
+<p><em>four songs copied, one written</em></p>
+<p>Now comes the fifth song, and there is no room. So a new array is made, twice as long, with eight places. The four songs are copied over one by one, the fifth is written behind them, and the old array is given back. That was five steps instead of one.</p>
+<pre><code>appending Lanterns: a new array of 8, 4 songs copied, 1 written</code></pre>
+<h2 id="why-twice-as-long">Why twice as long?</h2>
+<p><img alt="room for two more" src="images/why-twice-as-long.svg"></p>
+<p><em>room for two more</em></p>
+<p>The next song is easy again: there is room, and nothing is copied. Why twice as long, and not just one place longer? With one more place, every single song would mean copying the whole list again. By doubling, each copy buys as many free places as there were songs. The longer the list, the rarer the copying.</p>
+<pre><code>appending Fireflies: capacity still 8, so nothing is copied</code></pre>
+<h2 id="moving-a-song-to-the-front">Moving a song to the front</h2>
+<p><img alt="five songs move to make room" src="images/moving-a-song-to-the-front.svg"></p>
+<p><em>five songs move to make room</em></p>
+<p>Everything else works as in any array. To find Harbour, we look at one song after another, four in all. To move it to the front, it is taken out, and two songs close the gap. Then five songs make room at the front. Reading a song by its number is still one single step.</p>
+<pre><code>linear_search for Harbour: index 3, 4 comparisons
+delete_at 3: 2 shifts left
+insert_at 0: 5 shifts right
+[Harbour (3:19), Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Lanterns (3:21), Fireflies (3:08)]</code></pre>
+<h2 id="giving-room-back">Giving room back</h2>
+<p><img alt="a quarter full: half as long" src="images/giving-room-back.svg"></p>
+<p><em>a quarter full: half as long</em></p>
+<p>When songs are taken off, the array should not stay long for ever. When only a quarter of it is used, it is made half as long. Why not already at one half? Because then one song more and one song less could mean copying every time. And from an empty playlist, nothing can be taken: the program says so.</p>
+<pre><code>down to 2 songs in 8 places: only a quarter full, so the array halves to 4
+delete_at_end on an empty playlist: underflow</code></pre>
+<h2 id="songs-numbers-anything">Songs, numbers, anything</h2>
+<p><img alt="written once, used for any type" src="images/songs-numbers-anything.svg"></p>
+<p><em>written once, used for any type</em></p>
+<p>The array does not care what it holds. Here it keeps whole songs, and in the next moment plain numbers, the lengths in seconds. The growing and the copying are the same. The C language has no special feature for this. The structure works with pointers that may point at anything, and the program hands over small functions that know how to compare or print one element. The compiler cannot notice a wrong type, so here the programmer has to be careful.</p>
+<pre><code>the same array for lengths in seconds: [180, 215, 242]
+a song is 20 bytes and a length 4: the size is all the array knows about its elements</code></pre>
+<h2 id="one-call-for-each-song">One call for each song</h2>
+<p><img alt="one waiting call for each song" src="images/one-call-for-each-song.svg"></p>
+<p><em>one waiting call for each song</em></p>
+<p>Here the copying is written without a loop: copy one song, and then let the function call itself for the rest. For a playlist that is fine. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. A loop needs only one variable, so long lists are copied with loops.</p>
+<pre><code>copying one song per call works for a playlist; for 1,000,000 songs the call stack overflowed and the operating system stopped the process
+each waiting call keeps a frame, so copying n songs needs O(n) of call stack; a loop needs none</code></pre>
+<h2 id="adding-a-song">Adding a song</h2>
+<p><img alt="O(1), spread over many songs" src="images/adding-a-song.svg"></p>
+<p><em>O(1), spread over many songs</em></p>
+<p>What does it cost to add a song? The demo adds one thousand and twenty five. Nearly always it is one step. At worst it is one thousand and twenty five, when everything is copied. But that is so rare that the average is only three steps. So adding at the end is called O of one, amortised: a single one may be slow, but spread over all of them, each one is cheap.</p>
+<pre><code>append, 1,025 times: best 1, average 3.0, worst 1025 copies and writes
+the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised</code></pre>
+<h2 id="searching-and-space">Searching, and space</h2>
+<p><img alt="space O(n), at most about twice the songs" src="images/searching-and-space.svg"></p>
+<p><em>space O(n), at most about twice the songs</em></p>
+<p>Searching looks at one song at best, at half of them on average, and at all of them at worst: O of n. Adding or taking out at the front moves every song, and at the end none. For space, the array may have twice as many places as songs, just after it has grown. The copying function also needs one waiting call for each song. To sum up: a dynamic array is an ordinary array that moves to a longer one before it is too late. Every programming language has one, and it is the list that you will use most.</p>
+<pre><code>search: best 1, average 513.0, worst 1025 comparisons
+insert or delete at the beginning: every song shifts, O(n); at the end: none
+space: O(n), with 1025 songs in 2048 places just after doubling: the most waste there is while growing
+already in C: only the parts; malloc and realloc make room, and the rest is written by hand</code></pre>
+<h2 id="everything-the-demo-prints">Everything the demo prints</h2>
+<pre><code>A playlist with a fixed length
+  a plain array of 4 songs is full after 4, and the fifth has nowhere to go
+  room for 10,000 songs would nearly always be empty
+
+Songs are added
+  a new playlist: size 0, capacity 4
+  four songs: [Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Harbour (3:19)]
+  size 4, capacity 4: full
+
+The fifth song
+  appending Lanterns: a new array of 8, 4 songs copied, 1 written
+  appending Fireflies: capacity still 8, so nothing is copied
+
+Finding and moving songs
+  linear_search for Harbour: index 3, 4 comparisons
+  delete_at 3: 2 shifts left
+  insert_at 0: 5 shifts right
+  [Harbour (3:19), Sunrise (3:00), Rainfall (3:35), Midnight (4:02), Lanterns (3:21), Fireflies (3:08)]
+
+Songs are taken off
+  down to 2 songs in 8 places: only a quarter full, so the array halves to 4
+  delete_at_end on an empty playlist: underflow
+
+One dynamic array, any type
+  the same array for lengths in seconds: [180, 215, 242]
+  a song is 20 bytes and a length 4: the size is all the array knows about its elements
+
+How deep the calls go
+  copying one song per call works for a playlist; for 1,000,000 songs the call stack overflowed and the operating system stopped the process
+  each waiting call keeps a frame, so copying n songs needs O(n) of call stack; a loop needs none
+
+Good days and bad days
+  append, 1,025 times: best 1, average 3.0, worst 1025 copies and writes
+  the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised
+  search: best 1, average 513.0, worst 1025 comparisons
+  insert or delete at the beginning: every song shifts, O(n); at the end: none
+  space: O(n), with 1025 songs in 2048 places just after doubling: the most waste there is while growing
+  already in C: only the parts; malloc and realloc make room, and the rest is written by hand</code></pre>
+<p><a href="../README.html">Back to the project</a></p>
+</main>
+<footer>Generated from <code>dynamic-array-v4-explained.md</code>; edit the Markdown, not this file.</footer>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 960 262" width="960" height="262" role="img"><rect x="-20" y="-20" width="960" height="262" rx="12" fill="#0f172a"/><line x1="174" y1="94" x2="63" y2="124" style="stroke:#475569;stroke-width:2"/>
+<line x1="174" y1="94" x2="137" y2="124" style="stroke:#475569;stroke-width:2"/>
+<line x1="174" y1="94" x2="211" y2="124" style="stroke:#475569;stroke-width:2"/>
+<line x1="174" y1="94" x2="285" y2="124" style="stroke:#475569;stroke-width:2"/>
+<circle cx="63" cy="155" r="31" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="63" y="155" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#e2e8f0">Bay</text>
+<circle cx="137" cy="155" r="31" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="137" y="155" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#e2e8f0">Cove</text>
+<circle cx="211" cy="155" r="31" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="211" y="155" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#e2e8f0">Dale</text>
+<circle cx="285" cy="155" r="31" style="fill:#1e1b4b;stroke:#a78bfa;stroke-width:3"/>
+<text x="285" y="155" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#a78bfa">Elm</text>
+<circle cx="174" cy="63" r="31" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="174" y="63" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#34d399">Ash</text>
+<circle cx="465" cy="63" r="31" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="465" y="63" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#e2e8f0">Fern</text>
+<circle cx="645" cy="63" r="31" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="645" y="63" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#e2e8f0">Glen</text>
+<circle cx="825" cy="63" r="31" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="825" y="63" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#e2e8f0">Hill</text></svg>

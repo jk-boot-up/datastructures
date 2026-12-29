@@ -1,0 +1,154 @@
+# Doubly Linked List, explained
+
+**A photo viewer that goes forwards and backwards, because every photo knows both of its neighbours.**
+
+This is the story of [the animation](animation.html), to read at your own speed. The boxes show what the demo prints.
+
+## Only forwards
+
+![how do we go back?](images/only-forwards.svg)
+
+*how do we go back?*
+
+A photo viewer shows an album, one picture after another. If each photo only points at the next one, the next button is easy. But the previous button is not. The viewer would have to start again at the first photo, and walk until it stands one before the photo on the screen.
+
+```text
+beach, harbour, blurry, sunset: next is one step
+with next pointers only, previous means walking again from the first photo
+```
+
+## A pointer each way
+
+![next and previous: one step each](images/a-pointer-each-way.svg)
+
+*next and previous: one step each*
+
+So each photo gets a second pointer, to the one before it. This is a doubly linked list. The list also remembers both ends: the head is the first photo, and the tail is the last. Now next is one step, and previous is one step too. The whole album can be shown from either end.
+
+```text
+null <- beach <-> harbour <-> blurry <-> sunset -> null
+showing beach; next is harbour; previous is beach again: 1 step each
+from the last photo back: sunset, blurry, harbour, beach
+```
+
+## The bad photo goes
+
+![the two neighbours point at each other](images/the-bad-photo-goes.svg)
+
+*the two neighbours point at each other*
+
+One photo is blurry, and it is deleted. Harbour and sunset are its neighbours, and now they point at each other. Because the blurry photo knows both of them, nobody has to search for the one before it.
+
+```text
+harbour and sunset now point at each other: null <- beach <-> harbour <-> sunset -> null
+```
+
+## Taking the last one
+
+![one step at the end too](images/taking-the-last-one.svg)
+
+*one step at the end too*
+
+The last photo is taken away as well. In a list with one pointer, that means walking along the whole album. Here, the tail knows the photo before it, and it is done in one step.
+
+```text
+delete_at_end() = sunset: 1 step, because tail knows the node before it
+```
+
+## Photos added anywhere
+
+![four pointers for one photo in the middle](images/photos-added-anywhere.svg)
+
+*four pointers for one photo in the middle*
+
+A photo of the airport goes in front, and lunch goes in between. For a new photo in the middle, four pointers are set: two in the new photo, and one in each neighbour. That is the price of the second pointer. There is a little more to keep in order at each change.
+
+```text
+airport first, lunch at position 2: null <- airport <-> beach <-> lunch <-> harbour -> null
+search(lunch) = 2, search(blurry) = -1
+```
+
+## Newest first
+
+![every pair of pointers is swapped](images/newest-first.svg)
+
+*every pair of pointers is swapped*
+
+The visitor wants the newest photo first. Each photo swaps its two pointers, so that next becomes previous, and previous becomes next. Head and tail change places. No photo is moved or copied.
+
+```text
+newest first, with every pair of pointers swapped: null <- harbour <-> lunch <-> beach <-> airport -> null
+```
+
+## The last photo
+
+![head and tail at the same time](images/the-last-photo.svg)
+
+*head and tail at the same time*
+
+In the end one photo is left. It is the head and the tail at the same time, and both of its pointers are null. This is where many programs go wrong, so it is worth a test. When that one is gone too, the album is empty, and there is nothing more to delete.
+
+```text
+one photo is both head and tail: null <- airport -> null
+delete_at_end() on an empty album: underflow: the list is empty
+```
+
+## Fast at both ends
+
+![O(1) at both ends](images/fast-at-both-ends.svg)
+
+*O(1) at both ends*
+
+What does it cost? Adding or taking away at either end is one step, in the best, the average and the worst case: O of one. That is what the second pointer buys.
+
+```text
+insert or delete at either end: 1 step in the best, average and worst case
+```
+
+## Slow to search
+
+![O(n) to search](images/slow-to-search.svg)
+
+*O(n) to search*
+
+Searching is as slow as in any linked list: one step at best, five hundred on average among a thousand, and a thousand at worst. That is O of n. The space is two pointers for each photo instead of one. To sum up: a doubly linked list goes both ways, and is quick at both ends. It is used where things come and go at both sides, such as a browser's history.
+
+```text
+search, and delete by key, among 1,000: best 1, average 500.5, worst 1000 nodes
+space: two pointers for each element instead of one, O(n)
+already in C++: std::list
+```
+
+## Everything the demo prints
+
+```text
+A viewer that can only go forwards
+  beach, harbour, blurry, sunset: next is one step
+  with next pointers only, previous means walking again from the first photo
+
+A pointer each way
+  null <- beach <-> harbour <-> blurry <-> sunset -> null
+  showing beach; next is harbour; previous is beach again: 1 step each
+  from the last photo back: sunset, blurry, harbour, beach
+
+The bad photo goes
+  harbour and sunset now point at each other: null <- beach <-> harbour <-> sunset -> null
+  delete_at_end() = sunset: 1 step, because tail knows the node before it
+
+Photos added anywhere
+  airport first, lunch at position 2: null <- airport <-> beach <-> lunch <-> harbour -> null
+  search(lunch) = 2, search(blurry) = -1
+  newest first, with every pair of pointers swapped: null <- harbour <-> lunch <-> beach <-> airport -> null
+
+The last photo
+  one photo is both head and tail: null <- airport -> null
+  delete_at_end() on an empty album: underflow: the list is empty
+
+Good days and bad days
+  insert or delete at either end: 1 step in the best, average and worst case
+  search, and delete by key, among 1,000: best 1, average 500.5, worst 1000 nodes
+  space: two pointers for each element instead of one, O(n)
+  already in C++: std::list
+```
+
+[Back to the project](../README.md)

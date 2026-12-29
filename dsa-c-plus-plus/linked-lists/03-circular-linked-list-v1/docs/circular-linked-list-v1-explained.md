@@ -1,0 +1,143 @@
+# Circular Linked List, explained
+
+**Friends around a table take turns: the last one points back at the first, so the game never has to start again.**
+
+This is the story of [the animation](animation.html), to read at your own speed. The boxes show what the demo prints.
+
+## After the last player
+
+![a straight list ends, but the game goes on](images/after-the-last-player.svg)
+
+*a straight list ends, but the game goes on*
+
+Four friends play a card game: Ann, Ben, Cat and Dan. After Dan, it is Ann's turn again. A straight list ends at Dan, with a pointer to nothing. So at every turn the program must ask whether the list is at its end, and jump back to the start.
+
+```text
+Ann, Ben, Cat, Dan; and after Dan it is Ann's turn again
+a straight list ends at Dan: every turn needs a check for null, and a jump back to the start
+```
+
+## Joining the two ends
+
+![the last one points at the first](images/joining-the-two-ends.svg)
+
+*the last one points at the first*
+
+At a round table there is no end. So let the last node point back at the first. This is a circular linked list. There is no null in it anywhere. The list remembers the last node, because the first is just one step behind it. That way both ends are close at hand.
+
+```text
+a table for one points back at itself: Ann -> (back to Ann)
+Ann -> Ben -> Cat -> Dan -> (back to Ann)
+```
+
+## Taking turns
+
+![each turn moves one pointer](images/taking-turns.svg)
+
+*each turn moves one pointer*
+
+Now a turn is only one step along the circle. Six turns are Ann, Ben, Cat, Dan, and then Ann and Ben again. Nothing special happens after Dan, and there is nothing to check.
+
+```text
+six turns: Ann, Ben, Cat, Dan, Ann, Ben
+```
+
+## Eve joins
+
+![one more chair at the end of the round](images/eve-joins.svg)
+
+*one more chair at the end of the round*
+
+In the second round, Eve wants to play too, and will be the last of this round. Eve is placed between the last player and the first. Eve points at the first player, and Ben, who was last, points at Eve. Two pointers are set, and nobody has to move.
+
+```text
+two turns into the second round: Cat -> Dan -> Ann -> Ben -> (back to Cat)
+Eve joins and will play last: Cat -> Dan -> Ann -> Ben -> Eve -> (back to Cat)
+```
+
+## Ann leaves
+
+![Dan points past Ann](images/ann-leaves.svg)
+
+*Dan points past Ann*
+
+Ann has to go home. Dan sits before Ann, so Dan now points at Ben. The circle is closed again. To find the player before Ann, the list has to be walked, as in any singly linked list.
+
+```text
+Ann leaves: Cat -> Dan -> Ben -> Eve -> (back to Cat)
+```
+
+## Every third one is out
+
+![the winner is Eve](images/every-third-one-is-out.svg)
+
+*the winner is Eve*
+
+Here is an old counting game. Five players stand in a circle, and every third one is out, until a single one is left. With a circle this is very simple: go two steps on, take the next one out, and go on counting from there. Ben is out first, then Cat, Ann and Dan. Eve wins.
+
+```text
+five players, and every third one is out: Cat -> Dan -> Ben -> Eve -> Ann -> (back to Cat)
+out: Ben, Cat, Ann, Dan; the winner is Eve
+```
+
+## What is quick
+
+![O(1) for a turn](images/what-is-quick.svg)
+
+*O(1) for a turn*
+
+What does it cost? The next turn, a new player at either end, and taking the first one away are one step in every case: O of one. Only the last player is hard to take away. The whole circle must be walked to find the one before, which is O of n.
+
+```text
+next turn, insert at either end, delete at the beginning: 1 step in every case
+delete at the end: a whole lap to find the node before the last, O(n), every time
+```
+
+## What is slow
+
+![O(n) to search](images/what-is-slow.svg)
+
+*O(n) to search*
+
+Searching among one thousand players takes one step at best, five hundred on average, and a thousand at worst: O of n. The space is one pointer for each player. To sum up: when something goes round and round, let the data go round too. Computers use such circles to give each running program its turn.
+
+```text
+search, and delete by key, among 1,000: best 1, average 500.5, worst 1000 nodes
+space: one node and one pointer for each element, O(n)
+already in C++: nothing circular; a std::list goes back to begin() by hand
+```
+
+## Everything the demo prints
+
+```text
+After the last player
+  Ann, Ben, Cat, Dan; and after Dan it is Ann's turn again
+  a straight list ends at Dan: every turn needs a check for null, and a jump back to the start
+
+Joining the two ends
+  a table for one points back at itself: Ann -> (back to Ann)
+  Ann -> Ben -> Cat -> Dan -> (back to Ann)
+  six turns: Ann, Ben, Cat, Dan, Ann, Ben
+  each turn moves one pointer, and nothing special happens after Dan
+
+Joining and leaving the game
+  two turns into the second round: Cat -> Dan -> Ann -> Ben -> (back to Cat)
+  Eve joins and will play last: Cat -> Dan -> Ann -> Ben -> Eve -> (back to Cat)
+  Ann leaves: Cat -> Dan -> Ben -> Eve -> (back to Cat)
+  search(Dan) = 1: that many turns to wait; search(Ann) = -1
+
+Last one standing
+  five players, and every third one is out: Cat -> Dan -> Ben -> Eve -> Ann -> (back to Cat)
+  out: Ben, Cat, Ann, Dan; the winner is Eve
+  delete_at_end() = Eve, and now nobody is left
+  one more turn: underflow: the list is empty
+
+Good days and bad days
+  next turn, insert at either end, delete at the beginning: 1 step in every case
+  search, and delete by key, among 1,000: best 1, average 500.5, worst 1000 nodes
+  delete at the end: a whole lap to find the node before the last, O(n), every time
+  space: one node and one pointer for each element, O(n)
+  already in C++: nothing circular; a std::list goes back to begin() by hand
+```
+
+[Back to the project](../README.md)

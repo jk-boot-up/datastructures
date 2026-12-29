@@ -24,19 +24,20 @@ CHAPTERS
 00:55 The Everyday Idea
 01:27 The Words
 01:58 Seven separate variables
-02:22 Seven separate variables
-02:37 One array: int arr[10], n = 7
-03:04 One array: int arr[10], n = 7
-03:45 Access, update, search
-04:16 Access, update, search
-04:57 Insertion, deletion, overflow
-05:26 Insertion, deletion, overflow
-06:01 The bill
-06:30 The bill
-06:49 Time and Space Complexity
-07:22 Compared With Related Structures
-07:51 Common Mistakes
-08:20 Thanks for Watching
+02:20 One block of memory
+02:40 Straight to Thursday
+03:05 The hottest day
+03:22 One after another
+03:43 Half of it at a time
+04:14 Making room
+04:37 Closing a gap
+04:54 No room left
+05:18 Reading and searching
+05:52 Adding, taking out, and space
+06:27 Time and Space Complexity
+07:00 Compared With Related Structures
+07:29 Common Mistakes
+07:58 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-c/arrays/01-static-array-v1
@@ -54,19 +55,20 @@ YouTube shows these as chapters because there are at least three and the first i
 00:55 The Everyday Idea
 01:27 The Words
 01:58 Seven separate variables
-02:22 Seven separate variables
-02:37 One array: int arr[10], n = 7
-03:04 One array: int arr[10], n = 7
-03:45 Access, update, search
-04:16 Access, update, search
-04:57 Insertion, deletion, overflow
-05:26 Insertion, deletion, overflow
-06:01 The bill
-06:30 The bill
-06:49 Time and Space Complexity
-07:22 Compared With Related Structures
-07:51 Common Mistakes
-08:20 Thanks for Watching
+02:20 One block of memory
+02:40 Straight to Thursday
+03:05 The hottest day
+03:22 One after another
+03:43 Half of it at a time
+04:14 Making room
+04:37 Closing a gap
+04:54 No room left
+05:18 Reading and searching
+05:52 Adding, taking out, and space
+06:27 Time and Space Complexity
+07:00 Compared With Related Structures
+07:29 Common Mistakes
+07:58 Thanks for Watching
 ```
 
 ## Tags
@@ -94,4 +96,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-09:06.
+08:42.

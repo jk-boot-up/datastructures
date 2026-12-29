@@ -32,9 +32,10 @@ tests/expected-output.txt` (use `ulimit -s 8192` first for recursive projects), 
 
 ## Status
 
-The code and tests of all 156 projects are ready, in the Java, C++ and C courses together; documents and videos come
-later. [index.md](index.md) shows what each project has. The documents of
-the array projects follow the same story as their animations; their rendered videos are older and need a rebuild.
+The code, tests, narrated animations and documents of all 156 projects are ready, in the Java, C++ and C courses
+together. [index.md](index.md) shows what each project has. Seven array projects have a hand-written `ds.toml` with more
+documents and a video. The documents of all others are made by `tools/animkit/animkit.sh guides <slug>` at the top of the
+repository, from the comments in the code, the story of the animation and what the demo prints.
 
 Every project also has a narrated animation, `docs/animation.html`, with an audio switch and light, medium and dark
 themes. They are made for all three courses at once by `tools/animkit` at the top of the repository:

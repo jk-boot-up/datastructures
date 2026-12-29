@@ -41,8 +41,8 @@ Folders are `<category>/<number>-<slug>-v<version>`: v1 loops, v2 recursive, v3 
 | Project | State |
 | --- | --- |
 | static-array-v1 | rebuilt: one connected story, best/average/worst cases; waiting for the user's review |
-| the other arrays and linked lists that have documents | documents, animations and video scripts tell one connected story; their rendered videos are older and need a rebuild |
-| everything else | the code and tests of all 156 projects are ready, in the Java, C++ and C courses together: [index.md](index.md) shows what each project has. A project without documents only has a starter `ds.toml` that still has to be written |
+| the other arrays and linked lists that have documents | documents, animations and videos tell one connected story |
+| everything else | code, tests, narrated animation and documents are ready, in the Java, C++ and C courses together: [index.md](index.md) shows what each project has. The documents (README.md, the explained story and its pictures) are made by `tools/animkit/animkit.sh guides <slug>` at the top of the repository. For a video, first write a `ds.toml` from `tools/dskit/dskit/ds_template.toml` |
 
 Every project also has a narrated animation, `docs/animation.html`, with an audio switch and light, medium and dark
 themes. They are made for all three courses at once by `tools/animkit` at the top of the repository:

@@ -53,7 +53,7 @@ def chapters(pdir):
     import sys
     sys.path.insert(0, str(ROOT / "tools" / "videokit"))
     from videokit.script import split_cues
-    srt = (pdir / "video" / ("%s-explained.srt" % pdir.name)).read_text()
+    srt = (pdir / "video" / ("%s-explained.srt" % re.sub(r"^\d\d-", "", pdir.name))).read_text()
     starts = []
     for m in re.finditer(r"(\d\d):(\d\d):(\d\d),(\d\d\d) -->", srt):
         h, mi, s, ms = (int(x) for x in m.groups())
@@ -71,7 +71,7 @@ def chapters(pdir):
 
 
 def runtime(pdir):
-    mp4 = pdir / "video" / ("%s-explained.mp4" % pdir.name)
+    mp4 = pdir / "video" / ("%s-explained.mp4" % re.sub(r"^\d\d-", "", pdir.name))
     if not mp4.exists():
         return None
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(mp4)],

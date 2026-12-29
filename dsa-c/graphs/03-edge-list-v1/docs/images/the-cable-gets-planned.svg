@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 802 478" width="802" height="478" role="img"><rect x="-20" y="-20" width="802" height="478" rx="12" fill="#0f172a"/><line x1="92" y1="64" x2="226" y2="64" style="stroke:#94a3b8;stroke-width:2.5"/>
+<rect x="142" y="51" width="34" height="26" rx="5" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="159" y="64" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#fbbf24">5</text>
+<line x1="176.593" y1="235.782" x2="246.407" y2="322.218" style="stroke:#94a3b8;stroke-width:2.5"/>
+<rect x="194.5" y="266" width="34" height="26" rx="5" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="211.5" y="279" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#fbbf24">9</text>
+<line x1="239.019" y1="87.6549" x2="173.981" y2="190.345" style="stroke:#34d399;stroke-width:4"/>
+<rect x="189.5" y="126" width="34" height="26" rx="5" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="206.5" y="139" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#34d399">4</text>
+<line x1="187" y1="214" x2="336" y2="214" style="stroke:#94a3b8;stroke-width:2.5"/>
+<rect x="244.5" y="201" width="34" height="26" rx="5" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="261.5" y="214" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#fbbf24">8</text>
+<line x1="346.928" y1="236.193" x2="281.072" y2="321.807" style="stroke:#94a3b8;stroke-width:2.5"/>
+<rect x="297" y="266" width="34" height="26" rx="5" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="314" y="279" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#fbbf24">6</text>
+<line x1="78.9815" y1="87.6549" x2="144.019" y2="190.345" style="stroke:#34d399;stroke-width:4"/>
+<rect x="94.5" y="126" width="34" height="26" rx="5" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="111.5" y="139" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#34d399">3</text>
+<line x1="270.558" y1="86.5793" x2="347.442" y2="191.421" style="stroke:#94a3b8;stroke-width:2.5"/>
+<rect x="292" y="126" width="34" height="26" rx="5" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="309" y="139" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#fbbf24">7</text>
+<circle cx="64" cy="64" r="28" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="64" y="64" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:18px;font-weight:400;fill:#e2e8f0">Ash</text>
+<circle cx="254" cy="64" r="28" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="254" y="64" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:18px;font-weight:400;fill:#e2e8f0">Bay</text>
+<circle cx="159" cy="214" r="28" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="159" y="214" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:18px;font-weight:400;fill:#e2e8f0">Cove</text>
+<circle cx="364" cy="214" r="28" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="364" y="214" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:18px;font-weight:400;fill:#e2e8f0">Dale</text>
+<circle cx="264" cy="344" r="28" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="264" y="344" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:18px;font-weight:400;fill:#e2e8f0">Elm</text>
+<text x="543" y="36" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#94a3b8">from</text>
+<text x="621" y="36" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#94a3b8">to</text>
+<text x="699" y="36" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:15px;font-weight:400;fill:#94a3b8">km</text>
+<rect x="505" y="55" width="76" height="36" rx="3" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="543" y="73" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#34d399">Ash</text>
+<rect x="583" y="55" width="76" height="36" rx="3" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="621" y="73" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#34d399">Cove</text>
+<rect x="661" y="55" width="76" height="36" rx="3" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="699" y="73" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#34d399">3</text>
+<rect x="505" y="93" width="76" height="36" rx="3" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="543" y="111" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#34d399">Bay</text>
+<rect x="583" y="93" width="76" height="36" rx="3" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="621" y="111" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#34d399">Cove</text>
+<rect x="661" y="93" width="76" height="36" rx="3" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="699" y="111" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#34d399">4</text>
+<rect x="505" y="131" width="76" height="36" rx="3" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="543" y="149" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#e2e8f0">Ash</text>
+<rect x="583" y="131" width="76" height="36" rx="3" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="621" y="149" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#e2e8f0">Bay</text>
+<rect x="661" y="131" width="76" height="36" rx="3" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="699" y="149" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#e2e8f0">5</text>
+<rect x="505" y="169" width="76" height="36" rx="3" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="543" y="187" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#e2e8f0">Dale</text>
+<rect x="583" y="169" width="76" height="36" rx="3" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="621" y="187" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#e2e8f0">Elm</text>
+<rect x="661" y="169" width="76" height="36" rx="3" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="699" y="187" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#e2e8f0">6</text>
+<rect x="505" y="207" width="76" height="36" rx="3" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="543" y="225" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#e2e8f0">Bay</text>
+<rect x="583" y="207" width="76" height="36" rx="3" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="621" y="225" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#e2e8f0">Dale</text>
+<rect x="661" y="207" width="76" height="36" rx="3" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="699" y="225" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#e2e8f0">7</text>
+<rect x="505" y="245" width="76" height="36" rx="3" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="543" y="263" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#e2e8f0">Cove</text>
+<rect x="583" y="245" width="76" height="36" rx="3" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="621" y="263" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#e2e8f0">Dale</text>
+<rect x="661" y="245" width="76" height="36" rx="3" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="699" y="263" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#e2e8f0">8</text>
+<rect x="505" y="283" width="76" height="36" rx="3" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="543" y="301" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#e2e8f0">Cove</text>
+<rect x="583" y="283" width="76" height="36" rx="3" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="621" y="301" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#e2e8f0">Elm</text>
+<rect x="661" y="283" width="76" height="36" rx="3" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="699" y="301" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:16px;font-weight:400;fill:#e2e8f0">9</text></svg>

@@ -225,7 +225,7 @@ int binary_search(const StaticArray *a, int key) {
 <h2 id="how-to-recognise-it-in-code-you-did-not-write">How to recognise it in code you did not write</h2>
 <ul><li><code>int arr[MAX];</code> (or a block from <code>malloc</code>) with a separate count <code>n</code> of elements in use.</li><li>Loops <code>for (int i = n - 1; i &gt;= pos; i--) arr[i + 1] = arr[i];</code> (insertion) and the mirror loop (deletion).</li><li><code>low</code>, <code>high</code> and <code>mid</code> variables: binary search.</li></ul>
 <h2 id="where-you-have-already-met-this">Where you have already met this</h2>
-<ul><li><code>char *argv[]</code> in every C <code>main</code> function.</li><li>Pixels of an image, the squares of a chess board, the days of a month.</li><li>Inside C's <code>ArrayList</code>, <code>HashMap</code> and <code>ArrayDeque</code>, which all store their data in arrays.</li></ul>
+<ul><li><code>char *argv[]</code> in every C <code>main</code> function.</li><li>Pixels of an image, the squares of a chess board, the days of a month.</li><li>Inside strings: a C string is an array of <code>char</code> that ends with a zero.</li></ul>
 </main>
 <footer>Generated from <code>static-array-v1-explained.md</code>; edit the Markdown, not this file.</footer>
 </body>

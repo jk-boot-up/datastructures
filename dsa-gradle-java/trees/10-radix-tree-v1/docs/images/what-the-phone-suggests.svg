@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 334 410" width="334" height="410" role="img"><rect x="-20" y="-20" width="334" height="410" rx="12" fill="#0f172a"/><line x1="56.46" y1="252" x2="56.46" y2="292" style="stroke:#475569;stroke-width:2"/>
+<line x1="186.3" y1="252" x2="143.02" y2="292" style="stroke:#34d399;stroke-width:2"/>
+<line x1="186.3" y1="252" x2="229.58" y2="292" style="stroke:#34d399;stroke-width:2"/>
+<line x1="121.38" y1="164" x2="56.46" y2="204" style="stroke:#475569;stroke-width:2"/>
+<line x1="121.38" y1="164" x2="186.3" y2="204" style="stroke:#475569;stroke-width:2"/>
+<line x1="121.38" y1="76" x2="121.38" y2="116" style="stroke:#475569;stroke-width:2"/>
+<rect x="28" y="292" width="56.92" height="48" rx="7" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="56.46" y="316" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:22px;font-weight:400;fill:#e2e8f0">et*</text>
+<rect x="34.82" y="204" width="43.28" height="48" rx="7" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="56.46" y="228" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:22px;font-weight:400;fill:#e2e8f0">n*</text>
+<rect x="114.56" y="292" width="56.92" height="48" rx="7" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="143.02" y="316" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:22px;font-weight:400;fill:#34d399">al*</text>
+<rect x="194.3" y="292" width="70.56" height="48" rx="7" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="229.58" y="316" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:22px;font-weight:400;fill:#34d399">iew*</text>
+<rect x="168.3" y="204" width="36" height="48" rx="7" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="186.3" y="228" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:22px;font-weight:400;fill:#34d399">v</text>
+<rect x="79.28" y="116" width="84.2" height="48" rx="7" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="121.38" y="140" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:22px;font-weight:400;fill:#e2e8f0">inter</text>
+<rect x="103.38" y="28" width="36" height="48" rx="7" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="121.38" y="52" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:22px;font-weight:400;fill:#e2e8f0"> </text></svg>

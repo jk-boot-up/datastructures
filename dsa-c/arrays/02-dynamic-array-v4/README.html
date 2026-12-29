@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic Array in C</title>
+<style>
+:root,[data-theme=light]{color-scheme:light;--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--card:#fff;--line:#d5dbe5;
+--accent:#6d28d9;--code:#f1f5f9;--link:#1d4ed8}
+[data-theme=dim]{color-scheme:dark;--bg:#1f2430;--fg:#d8dee9;--muted:#a3acbf;--card:#2a3140;--line:#3d4659;
+--accent:#b4a4f5;--code:#262c39;--link:#8cb4ff}
+[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--fg:#e2e8f0;--muted:#94a3b8;--card:#1e293b;--line:#334155;
+--accent:#a78bfa;--code:#020617;--link:#93c5fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:1.45rem;margin:1.8em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:1.4em 0 .4em}
+a{color:var(--link)}
+p,ul,ol{margin:.6em 0}
+li{margin:.25em 0}
+strong{color:var(--fg)}
+code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;font-size:.86rem}
+blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0f172a}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+footer{max-width:920px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.85rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6em 1em;margin:1em 0}
+summary{cursor:pointer;font-weight:700}
+.themes{position:fixed;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);
+border-radius:999px;background:var(--card);font-size:.8rem;z-index:10}
+.themes button{border:0;background:none;color:var(--muted);padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit}
+.themes button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+@media print{.themes{display:none}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("md-theme")}catch(e){}
+if(t!=="light"&&t!=="dim"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();</script>
+</head>
+<body>
+<div class="themes" role="group" aria-label="Theme">
+<button type="button" data-t="light">Light</button><button type="button" data-t="dim">Dim</button><button type="button" data-t="dark">Dark</button>
+</div>
+<script>(function(){var bs=document.querySelectorAll(".themes button");
+function show(t){document.documentElement.setAttribute("data-theme",t);
+bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")})}
+show(document.documentElement.getAttribute("data-theme"));
+bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);
+try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
+<main>
+<h1 id="dynamic-array-in-c">Dynamic Array in C</h1>
+<p><strong>A playlist that never says it is full: when the array has no room left, everything moves to one twice as long.</strong></p>
+<p><img alt="Dynamic Array" src="docs/images/structure.svg"></p>
+<p>A dynamic array (a resizable array) of any element type, whose operations are written recursively.</p>
+<p>This is the dynamic-array-v1 project with the element type left open, the way C's standard library handles any type: element i starts at data + i x elem_size, elements are copied with memcpy, and comparisons go through a comparison function. It doubles when full and halves when a quarter full. Every loop is a recursion here: traversal, linear search, the shifts of insertion and deletion, and the copy inside a resize, one call per element, so a large resize can overflow the call stack. It combines dynamic-array-v3 with dynamic-array-v2.</p>
+<h2 id="the-example">The example</h2>
+<p>A music playlist that grows as songs are added. The demo follows this one example from beginning to end:</p>
+<table><thead><tr><th>What happens</th><th>What we see</th></tr></thead><tbody><tr><td>A playlist with a fixed length</td><td>a plain array of 4 songs is full after 4, and the fifth has nowhere to go</td></tr><tr><td>Songs are added</td><td>a new playlist: size 0, capacity 4</td></tr><tr><td>The fifth song</td><td>appending Lanterns: a new array of 8, 4 songs copied, 1 written</td></tr><tr><td>Finding and moving songs</td><td>linear_search for Harbour: index 3, 4 comparisons</td></tr><tr><td>Songs are taken off</td><td>down to 2 songs in 8 places: only a quarter full, so the array halves to 4</td></tr><tr><td>One dynamic array, any type</td><td>the same array for lengths in seconds: [180, 215, 242]</td></tr><tr><td>How deep the calls go</td><td>copying one song per call works for a playlist; for 1,000,000 songs the call stack overflowed and the operating system stopped the process</td></tr><tr><td>Good days and bad days</td><td>append, 1,025 times: best 1, average 3.0, worst 1025 copies and writes</td></tr></tbody></table>
+<ul><li><strong><a href="docs/dynamic-array-v4-explained.html">The story, step by step</a></strong>, with a picture for each step and what the demo prints</li><li><strong><a href="docs/animation.html">The animation</a></strong>, with a narration that can be switched off, and a light, a medium and a dark theme. Open it from a copy of the repository on your computer.</li></ul>
+<h2 id="run-it">Run it</h2>
+<pre><code>make run              # the demo
+make test             # the tests, which also check what the demo prints</code></pre>
+<h2 id="what-it-costs-best-average-and-worst-case">What it costs: best, average and worst case</h2>
+<table><thead><tr><th>Operation</th><th>What it does, and its cost in time and space</th></tr></thead><tbody><tr><td><code>resize</code></td><td>A new block of new_capacity elements, copied recursively; the old block freed. O(n) time and stack.</td></tr><tr><td><code>traverse</code></td><td>Traversal, recursively. O(n) time and stack.</td></tr><tr><td><code>linear_search</code></td><td>Linear search with a comparison function, recursively. O(n) time and stack.</td></tr></tbody></table>
+<p>The demo measures it, and prints:</p>
+<pre><code>each waiting call keeps a frame, so copying n songs needs O(n) of call stack; a loop needs none
+append, 1,025 times: best 1, average 3.0, worst 1025 copies and writes
+the worst one doubled the array; doubling is so rare that the average stays small: O(1) amortised
+search: best 1, average 513.0, worst 1025 comparisons
+insert or delete at the beginning: every song shifts, O(n); at the end: none
+space: O(n), with 1025 songs in 2048 places just after doubling: the most waste there is while growing</code></pre>
+<p>Operations here are written recursively. Every call that waits also takes a place on the call stack, and that is part of the space they need.</p>
+<h2 id="the-operations-in-code">The operations in code</h2>
+<h3 id="resize"><code>resize</code></h3>
+<pre><code>/** A new block of new_capacity elements, copied recursively; the old block freed. O(n) time and stack. */
+static Status resize(GenericDynamicArray *a, int new_capacity) {
+    unsigned char *new_data = malloc((size_t) (new_capacity &gt; 0 ? new_capacity : 1) * a-&gt;elem_size);
+    if (new_data == NULL) {
+        return STATUS_NO_MEMORY;
+    }
+    copy_from(a, new_data, 0);
+    free(a-&gt;data);
+    a-&gt;data = new_data;
+    a-&gt;capacity = new_capacity;
+    return STATUS_OK;
+}</code></pre>
+<p>From <a href="src/generic_dynamic_array.c">generic_dynamic_array.c</a>.</p>
+<h3 id="traverse"><code>traverse</code></h3>
+<pre><code>/** Traversal, recursively. O(n) time and stack. */
+void traverse(const GenericDynamicArray *a, PrintFn print) {
+    printf(&quot;[&quot;);
+    traverse_from(a, print, 0);
+    printf(&quot;]\n&quot;);
+}</code></pre>
+<p>From <a href="src/generic_dynamic_array.c">generic_dynamic_array.c</a>.</p>
+<h3 id="linear-search"><code>linear_search</code></h3>
+<pre><code>/** Linear search with a comparison function, recursively. O(n) time and stack. */
+int linear_search(const GenericDynamicArray *a, const void *key, CompareFn compare) {
+    return linear_search_from(a, key, compare, 0);
+}</code></pre>
+<p>From <a href="src/generic_dynamic_array.c">generic_dynamic_array.c</a>.</p>
+<h3 id="the-functions-they-use">The functions they use</h3>
+<pre><code>/** Runs work that may overflow the call stack, in a child process. */
+#define _POSIX_C_SOURCE 200809L    /* for fork and waitpid */
+#include &quot;child.h&quot;
+
+#include &lt;signal.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;unistd.h&gt;
+
+const char *run_in_child(void (*work)(void)) {
+    fflush(stdout);                 /* so the child does not print the parent&#x27;s buffered text again */
+    pid_t child = fork();
+    if (child == 0) {
+        work();
+        _exit(0);
+    }
+    int status;
+    waitpid(child, &amp;status, 0);
+    if (WIFSIGNALED(status)) {
+        int sig = WTERMSIG(status);
+        return sig == SIGSEGV || sig == SIGBUS
+             ? &quot;the call stack overflowed and the operating system stopped the process&quot;
+             : &quot;the process was stopped by a signal&quot;;
+    }
+    return &quot;finished&quot;;
+}</code></pre>
+<pre><code>const char *run_in_child(void (*work)(void)) {
+    fflush(stdout);                 /* so the child does not print the parent&#x27;s buffered text again */
+    pid_t child = fork();
+    if (child == 0) {
+        work();
+        _exit(0);
+    }
+    int status;
+    waitpid(child, &amp;status, 0);
+    if (WIFSIGNALED(status)) {
+        int sig = WTERMSIG(status);
+        return sig == SIGSEGV || sig == SIGBUS
+             ? &quot;the call stack overflowed and the operating system stopped the process&quot;
+             : &quot;the process was stopped by a signal&quot;;
+    }
+    return &quot;finished&quot;;
+}</code></pre>
+<pre><code>/** Comparison and print functions: the only code that knows what the elements really are. */
+#include &quot;elements.h&quot;
+
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int compare_song(const void *a, const void *b) {
+    const Song *x = a, *y = b;
+    int c = strcmp(x-&gt;title, y-&gt;title);
+    if (c != 0) {
+        return c;
+    }
+    return (x-&gt;seconds &gt; y-&gt;seconds) - (x-&gt;seconds &lt; y-&gt;seconds);
+}</code></pre>
+<pre><code>/** The generic dynamic array&#x27;s operations, written recursively: one call per element. */
+#include &quot;generic_dynamic_array.h&quot;
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+int create(GenericDynamicArray *a, size_t elem_size) {
+    a-&gt;data = malloc(INITIAL_CAPACITY * elem_size);
+    a-&gt;elem_size = elem_size;
+    a-&gt;size = 0;
+    a-&gt;capacity = INITIAL_CAPACITY;
+    return a-&gt;data != NULL;
+}</code></pre>
+<h2 id="the-files">The files</h2>
+<table><thead><tr><th>File</th><th>What is in it</th></tr></thead><tbody><tr><td><a href="src/child.c">child.c</a></td><td>Runs work that may overflow the call stack, in a child process.</td></tr><tr><td><a href="src/child.h">child.h</a></td><td>Runs work that may overflow the call stack, without losing the demo.</td></tr><tr><td><a href="src/costs.c">costs.c</a></td><td>Sums up costs the demo has measured.</td></tr><tr><td><a href="src/costs.h">costs.h</a></td><td>Sums up costs the demo has measured.</td></tr><tr><td><a href="src/demo.c">demo.c</a></td><td>Follows a music playlist from its first song to a long one: it grows, is searched, reordered and shortened.</td></tr><tr><td><a href="src/elements.c">elements.c</a></td><td>Comparison and print functions: the only code that knows what the elements really are.</td></tr><tr><td><a href="src/elements.h">elements.h</a></td><td>The element types of the demo, and the comparison and print functions for each.</td></tr><tr><td><a href="src/generic_dynamic_array.c">generic_dynamic_array.c</a></td><td>The generic dynamic array's operations, written recursively: one call per element.</td></tr><tr><td><a href="src/generic_dynamic_array.h">generic_dynamic_array.h</a></td><td>A dynamic array (a resizable array) of any element type, whose operations are written recursively.</td></tr><tr><td><a href="tests/check.c">check.c</a></td><td>The test harness's counters, and main: runs the tests and reports.</td></tr><tr><td><a href="tests/check.h">check.h</a></td><td>A tiny test harness:</td></tr><tr><td><a href="tests/expected-output.txt">expected-output.txt</a></td><td>What the demo has to print</td></tr><tr><td><a href="tests/test_generic_dynamic_array.c">test_generic_dynamic_array.c</a></td><td>The tests: every behaviour of the structure, and its edge cases</td></tr></tbody></table>
+<h2 id="the-same-structure-written-in-other-ways">The same structure, written in other ways</h2>
+<table><thead><tr><th>Project</th><th>How it is written</th></tr></thead><tbody><tr><td><a href="../02-dynamic-array-v1">02-dynamic-array-v1</a></td><td>with loops, for one type of element</td></tr><tr><td><a href="../02-dynamic-array-v2">02-dynamic-array-v2</a></td><td>recursively, for one type of element</td></tr><tr><td><a href="../02-dynamic-array-v3">02-dynamic-array-v3</a></td><td>with loops, for any type of element</td></tr><tr><td><strong>02-dynamic-array-v4</strong></td><td>recursively, for any type of element (this project)</td></tr></tbody></table>
+<hr>
+<p>Arrays. Before this: <a href="../../arrays/01-static-array-v1">Static Array</a> · Next: <a href="../../linked-lists/01-singly-linked-list-v1">Singly Linked List</a> · <a href="../../index.html">All projects</a></p>
+</main>
+<footer>Generated from <code>README.md</code>; edit the Markdown, not this file.</footer>
+</body>
+</html>

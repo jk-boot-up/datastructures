@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 478 468" width="478" height="468" role="img"><rect x="-20" y="-20" width="478" height="468" rx="12" fill="#0f172a"/><text x="24" y="36" text-anchor="start" dominant-baseline="central" style="font-family:ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:18px;font-weight:700;fill:#94a3b8">family</text>
+<rect x="26" y="60" width="61" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="56.5" y="90" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#e2e8f0">Ann</text>
+<rect x="91" y="60" width="61" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="121.5" y="90" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#e2e8f0">Ben</text>
+<rect x="156" y="60" width="61" height="60" rx="6" style="fill:#2a2110;stroke:#fbbf24;stroke-width:3"/>
+<text x="186.5" y="90" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#fbbf24">Eve</text>
+<rect x="221" y="60" width="61" height="60" rx="6" style="fill:#2a2110;stroke:#fbbf24;stroke-width:3"/>
+<text x="251.5" y="90" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#fbbf24">Cat</text>
+<text x="24" y="176" text-anchor="start" dominant-baseline="central" style="font-family:ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:18px;font-weight:700;fill:#94a3b8">friends</text>
+<rect x="26" y="200" width="61" height="60" rx="6" style="fill:#2a2110;stroke:#fbbf24;stroke-width:3"/>
+<text x="56.5" y="230" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#fbbf24">Eve</text>
+<rect x="91" y="200" width="61" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="121.5" y="230" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#e2e8f0">Gus</text>
+<rect x="156" y="200" width="61" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="186.5" y="230" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#e2e8f0">Fay</text>
+<rect x="221" y="200" width="61" height="60" rx="6" style="fill:#2a2110;stroke:#fbbf24;stroke-width:3"/>
+<text x="251.5" y="230" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#fbbf24">Cat</text>
+<text x="24" y="316" text-anchor="start" dominant-baseline="central" style="font-family:ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:18px;font-weight:700;fill:#94a3b8">union: on either list</text>
+<rect x="26" y="340" width="61" height="60" rx="6" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="56.5" y="370" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#34d399">Ann</text>
+<rect x="91" y="340" width="61" height="60" rx="6" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="121.5" y="370" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#34d399">Ben</text>
+<rect x="156" y="340" width="61" height="60" rx="6" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="186.5" y="370" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#34d399">Eve</text>
+<rect x="221" y="340" width="61" height="60" rx="6" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="251.5" y="370" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#34d399">Gus</text>
+<rect x="286" y="340" width="61" height="60" rx="6" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="316.5" y="370" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#34d399">Fay</text>
+<rect x="351" y="340" width="61" height="60" rx="6" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="381.5" y="370" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#34d399">Cat</text></svg>

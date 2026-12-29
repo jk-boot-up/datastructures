@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 980 432" width="980" height="432" role="img"><rect x="-20" y="-20" width="980" height="432" rx="12" fill="#0f172a"/><text x="24" y="36" text-anchor="start" dominant-baseline="central" style="font-family:ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:18px;font-weight:700;fill:#94a3b8">third</text>
+<rect x="24" y="100" width="118" height="56" rx="10" style="fill:#1e1b4b;stroke:#a78bfa;stroke-width:3"/>
+<text x="70" y="128" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#a78bfa">Monday</text>
+<line x1="116" y1="106" x2="116" y2="150" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="130" y1="128" x2="198" y2="128" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="198,128 185,121.5 185,134.5" style="fill:#94a3b8"/>
+<rect x="200" y="100" width="154" height="56" rx="10" style="fill:#1e1b4b;stroke:#a78bfa;stroke-width:3"/>
+<text x="264" y="128" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#a78bfa">Dear Ben,</text>
+<line x1="328" y1="106" x2="328" y2="150" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="342" y1="128" x2="410" y2="128" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="410,128 397,121.5 397,134.5" style="fill:#94a3b8"/>
+<rect x="412" y="100" width="190" height="56" rx="10" style="fill:#1e1b4b;stroke:#a78bfa;stroke-width:3"/>
+<text x="494" y="128" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#a78bfa">come to tea!</text>
+<line x1="576" y1="106" x2="576" y2="150" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="590" y1="128" x2="658" y2="128" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="658,128 645,121.5 645,134.5" style="fill:#94a3b8"/>
+<rect x="660" y="100" width="166" height="56" rx="10" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="730" y="128" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#34d399">Yours, Ann</text>
+<line x1="800" y1="106" x2="800" y2="150" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="814" y1="128" x2="860" y2="128" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="860,128 847,121.5 847,134.5" style="fill:#94a3b8"/>
+<text x="890" y="128" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:17px;font-weight:400;fill:#94a3b8">null</text>
+<text x="24" y="228" text-anchor="start" dominant-baseline="central" style="font-family:ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:18px;font-weight:700;fill:#94a3b8">second</text>
+<rect x="24" y="292" width="118" height="56" rx="10" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="70" y="320" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#e2e8f0">Monday</text>
+<line x1="116" y1="298" x2="116" y2="342" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="130" y1="320" x2="198" y2="320" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="198,320 185,313.5 185,326.5" style="fill:#94a3b8"/>
+<rect x="200" y="292" width="154" height="56" rx="10" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="264" y="320" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#e2e8f0">Dear Ben,</text>
+<line x1="328" y1="298" x2="328" y2="342" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="342" y1="320" x2="410" y2="320" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="410,320 397,313.5 397,326.5" style="fill:#94a3b8"/>
+<rect x="412" y="292" width="190" height="56" rx="10" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="494" y="320" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#e2e8f0">how are you?</text>
+<line x1="576" y1="298" x2="576" y2="342" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="590" y1="320" x2="658" y2="320" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="658,320 645,313.5 645,326.5" style="fill:#94a3b8"/>
+<rect x="660" y="292" width="166" height="56" rx="10" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="730" y="320" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#34d399">Yours, Ann</text>
+<line x1="800" y1="298" x2="800" y2="342" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="814" y1="320" x2="860" y2="320" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="860,320 847,313.5 847,326.5" style="fill:#94a3b8"/>
+<text x="890" y="320" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:17px;font-weight:400;fill:#94a3b8">null</text></svg>

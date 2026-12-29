@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 856 222" width="856" height="222" role="img"><rect x="-20" y="-20" width="856" height="222" rx="12" fill="#0f172a"/><rect x="26" y="24" width="60" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="56" y="54" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#e2e8f0">D</text>
+<rect x="90" y="24" width="60" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="120" y="54" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#e2e8f0">e</text>
+<rect x="154" y="24" width="60" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="184" y="54" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#e2e8f0">a</text>
+<rect x="218" y="24" width="60" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="248" y="54" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#e2e8f0">r</text>
+<rect x="282" y="24" width="60" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<rect x="346" y="24" width="60" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="376" y="54" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#e2e8f0">A</text>
+<rect x="410" y="24" width="60" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="440" y="54" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#e2e8f0">n</text>
+<rect x="474" y="24" width="60" height="60" rx="6" style="fill:#1e1b4b;stroke:#a78bfa;stroke-width:3"/>
+<text x="504" y="54" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#a78bfa">n</text>
+<rect x="538" y="24" width="60" height="60" rx="6" style="fill:none;stroke:#475569;stroke-width:1.5"/>
+<rect x="602" y="24" width="60" height="60" rx="6" style="fill:none;stroke:#475569;stroke-width:1.5"/>
+<rect x="666" y="24" width="60" height="60" rx="6" style="fill:none;stroke:#475569;stroke-width:1.5"/>
+<rect x="730" y="24" width="60" height="60" rx="6" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="760" y="54" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:24px;font-weight:400;fill:#e2e8f0">,</text>
+<line x1="568" y1="128" x2="568" y2="96" style="stroke:#fbbf24;stroke-width:2.5"/>
+<polygon points="568,96 561.5,109 574.5,109" style="fill:#fbbf24"/>
+<text x="568" y="144" text-anchor="middle" dominant-baseline="central" style="font-family:ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:17px;font-weight:700;fill:#fbbf24">cursor</text></svg>

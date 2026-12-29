@@ -13,7 +13,7 @@ def slide_clip(png, frames, fps, dst):
     timestamp past the audio's, which shows black at 0:00.
     """
     ffmpeg.run("-loop", 1, "-i", png, "-frames:v", frames, "-c:v", "libx264",
-               "-preset", "slow", "-crf", 18, "-pix_fmt", "yuv420p", "-r", fps,
+               "-preset", "veryfast", "-tune", "stillimage", "-crf", 18, "-pix_fmt", "yuv420p", "-r", fps,
                "-bf", 0, "-an", dst)
 
 

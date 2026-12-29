@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 824 204" width="824" height="204" role="img"><rect x="-20" y="-20" width="824" height="204" rx="12" fill="#0f172a"/><rect x="24" y="64" width="130" height="56" rx="10" style="fill:#2a2110;stroke:#fbbf24;stroke-width:3"/>
+<text x="76" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#fbbf24">harbour</text>
+<line x1="128" y1="70" x2="128" y2="114" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="142" y1="83" x2="210" y2="83" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="210,83 197,76.5 197,89.5" style="fill:#94a3b8"/>
+<line x1="212" y1="101" x2="156" y2="101" style="stroke:#38bdf8;stroke-width:2.5"/>
+<polygon points="156,101 169,107.5 169,94.5" style="fill:#38bdf8"/>
+<rect x="212" y="64" width="106" height="56" rx="10" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="252" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#e2e8f0">lunch</text>
+<line x1="292" y1="70" x2="292" y2="114" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="306" y1="83" x2="374" y2="83" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="374,83 361,76.5 361,89.5" style="fill:#94a3b8"/>
+<line x1="376" y1="101" x2="320" y2="101" style="stroke:#38bdf8;stroke-width:2.5"/>
+<polygon points="320,101 333,107.5 333,94.5" style="fill:#38bdf8"/>
+<rect x="376" y="64" width="106" height="56" rx="10" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="416" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#e2e8f0">beach</text>
+<line x1="456" y1="70" x2="456" y2="114" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="470" y1="83" x2="538" y2="83" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="538,83 525,76.5 525,89.5" style="fill:#94a3b8"/>
+<line x1="540" y1="101" x2="484" y2="101" style="stroke:#38bdf8;stroke-width:2.5"/>
+<polygon points="484,101 497,107.5 497,94.5" style="fill:#38bdf8"/>
+<rect x="540" y="64" width="130" height="56" rx="10" style="fill:#2a2110;stroke:#fbbf24;stroke-width:3"/>
+<text x="592" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#fbbf24">airport</text>
+<line x1="644" y1="70" x2="644" y2="114" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="658" y1="92" x2="704" y2="92" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="704,92 691,85.5 691,98.5" style="fill:#94a3b8"/>
+<text x="734" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:17px;font-weight:400;fill:#94a3b8">null</text>
+<line x1="89" y1="32" x2="89" y2="56" style="stroke:#fbbf24;stroke-width:2.5"/>
+<polygon points="89,56 95.5,43 82.5,43" style="fill:#fbbf24"/>
+<text x="89" y="24" text-anchor="middle" dominant-baseline="central" style="font-family:ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;font-weight:700;fill:#fbbf24">head</text>
+<line x1="605" y1="32" x2="605" y2="56" style="stroke:#fbbf24;stroke-width:2.5"/>
+<polygon points="605,56 611.5,43 598.5,43" style="fill:#fbbf24"/>
+<text x="605" y="24" text-anchor="middle" dominant-baseline="central" style="font-family:ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;font-weight:700;fill:#fbbf24">tail</text></svg>

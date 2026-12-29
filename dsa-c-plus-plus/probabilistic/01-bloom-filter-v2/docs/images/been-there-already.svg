@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 558 378" width="558" height="378" role="img"><rect x="-20" y="-20" width="558" height="378" rx="12" fill="#0f172a"/><line x1="89.044" y1="141.478" x2="218.956" y2="76.522" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="218.956,76.522 204.422,76.522 210.235,88.1495" style="fill:#94a3b8"/>
+<line x1="89.044" y1="166.522" x2="218.956" y2="231.478" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="218.956,231.478 210.235,219.85 204.422,231.478" style="fill:#94a3b8"/>
+<line x1="269.044" y1="76.522" x2="398.956" y2="141.478" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="398.956,141.478 390.235,129.85 384.422,141.478" style="fill:#94a3b8"/>
+<line x1="269.044" y1="231.478" x2="398.956" y2="166.522" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="398.956,166.522 384.422,166.522 390.235,178.15" style="fill:#94a3b8"/>
+<line x1="396" y1="154" x2="92" y2="154" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="92,154 105,160.5 105,147.5" style="fill:#94a3b8"/>
+<circle cx="64" cy="154" r="28" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="64" y="154" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:18px;font-weight:400;fill:#e2e8f0">news</text>
+<circle cx="244" cy="64" r="28" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="244" y="64" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:18px;font-weight:400;fill:#e2e8f0">cats</text>
+<circle cx="244" cy="244" r="28" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="244" y="244" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:18px;font-weight:400;fill:#e2e8f0">cake</text>
+<circle cx="424" cy="154" r="28" style="fill:#2a2110;stroke:#fbbf24;stroke-width:3"/>
+<text x="424" y="154" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:18px;font-weight:400;fill:#fbbf24">book</text></svg>

@@ -10,7 +10,7 @@
 | **Everyday picture** | Moving house one box at a time, each helper waiting for the next |
 | **Use it when** | Learning how each loop of a dynamic array becomes a recursion, with its base case; Small arrays, where the depth stays far below the call-stack limit |
 | **Avoid it when** | Any array that may grow large: a recursive resize of a few tens of thousands of elements can overflow the call stack. Use the loops of `dynamic-array-v1`; Performance-sensitive code: each call costs a frame, a jump and a return |
-| **Already in C** | Nothing: C's `ArrayList` grows with a loop (`Arrays.copyOf`) |
+| **Already in C** | Nothing: the C standard library has no dynamic array, only `realloc` to grow a block of memory |
 
 ## Costs
 

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 850 284" width="850" height="284" role="img"><rect x="-20" y="-20" width="850" height="284" rx="12" fill="#0f172a"/><rect x="24" y="64" width="106" height="56" rx="10" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="64" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#e2e8f0">Cat 9</text>
+<line x1="104" y1="70" x2="104" y2="114" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="118" y1="92" x2="186" y2="92" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="186,92 173,85.5 173,98.5" style="fill:#94a3b8"/>
+<rect x="188" y="64" width="106" height="56" rx="10" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="228" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#e2e8f0">Dan 6</text>
+<line x1="268" y1="70" x2="268" y2="114" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="282" y1="92" x2="350" y2="92" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="350,92 337,85.5 337,98.5" style="fill:#94a3b8"/>
+<rect x="352" y="64" width="106" height="56" rx="10" style="fill:#1e293b;stroke:#475569;stroke-width:2"/>
+<text x="392" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#e2e8f0">Ann 7</text>
+<line x1="432" y1="70" x2="432" y2="114" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="446" y1="92" x2="514" y2="92" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="514,92 501,85.5 501,98.5" style="fill:#94a3b8"/>
+<rect x="516" y="64" width="106" height="56" rx="10" style="fill:#2a2110;stroke:#fbbf24;stroke-width:3"/>
+<text x="556" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#fbbf24">Ben 4</text>
+<line x1="596" y1="70" x2="596" y2="114" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="610" y1="92" x2="678" y2="92" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="678,92 665,85.5 665,98.5" style="fill:#94a3b8"/>
+<rect x="680" y="64" width="106" height="56" rx="10" style="fill:#1e1b4b;stroke:#a78bfa;stroke-width:3"/>
+<text x="720" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#a78bfa">Eve 0</text>
+<line x1="760" y1="70" x2="760" y2="114" style="stroke:#475569;stroke-width:1.5"/>
+<path d="M 774 120 C 816 200, -6 200, 77 122" style="fill:none;stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="77,122 69.1041,134.203 82.0246,135.638" style="fill:#94a3b8"/>
+<line x1="77" y1="32" x2="77" y2="56" style="stroke:#fbbf24;stroke-width:2.5"/>
+<polygon points="77,56 83.5,43 70.5,43" style="fill:#fbbf24"/>
+<text x="77" y="24" text-anchor="middle" dominant-baseline="central" style="font-family:ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;font-weight:700;fill:#fbbf24">next turn</text></svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 902 204" width="902" height="204" role="img"><rect x="-20" y="-20" width="902" height="204" rx="12" fill="#0f172a"/><rect x="24" y="64" width="94" height="56" rx="10" style="fill:none;stroke:#475569;stroke-width:1.5"/>
+<text x="58" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#94a3b8">gate</text>
+<line x1="92" y1="70" x2="92" y2="114" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="106" y1="92" x2="174" y2="92" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="174,92 161,85.5 161,98.5" style="fill:#94a3b8"/>
+<rect x="176" y="64" width="92" height="56" rx="10" style="fill:none;stroke:#475569;stroke-width:1.5"/>
+<text x="209" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#94a3b8">oak</text>
+<line x1="242" y1="70" x2="242" y2="114" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="256" y1="92" x2="324" y2="92" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="324,92 311,85.5 311,98.5" style="fill:#94a3b8"/>
+<rect x="326" y="64" width="94" height="56" rx="10" style="fill:none;stroke:#475569;stroke-width:1.5"/>
+<text x="360" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#94a3b8">well</text>
+<line x1="394" y1="70" x2="394" y2="114" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="408" y1="92" x2="476" y2="92" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="476,92 463,85.5 463,98.5" style="fill:#94a3b8"/>
+<rect x="478" y="64" width="118" height="56" rx="10" style="fill:none;stroke:#475569;stroke-width:1.5"/>
+<text x="524" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#94a3b8">bridge</text>
+<line x1="570" y1="70" x2="570" y2="114" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="584" y1="92" x2="652" y2="92" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="652,92 639,85.5 639,98.5" style="fill:#94a3b8"/>
+<rect x="654" y="64" width="94" height="56" rx="10" style="fill:#10261f;stroke:#34d399;stroke-width:3"/>
+<text x="688" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:20px;font-weight:400;fill:#34d399">barn</text>
+<line x1="722" y1="70" x2="722" y2="114" style="stroke:#475569;stroke-width:1.5"/>
+<line x1="736" y1="92" x2="782" y2="92" style="stroke:#94a3b8;stroke-width:2.5"/>
+<polygon points="782,92 769,85.5 769,98.5" style="fill:#94a3b8"/>
+<text x="812" y="92" text-anchor="middle" dominant-baseline="central" style="font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:17px;font-weight:400;fill:#94a3b8">null</text>
+<line x1="71" y1="32" x2="71" y2="56" style="stroke:#fbbf24;stroke-width:2.5"/>
+<polygon points="71,56 77.5,43 64.5,43" style="fill:#fbbf24"/>
+<text x="71" y="24" text-anchor="middle" dominant-baseline="central" style="font-family:ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;font-weight:700;fill:#fbbf24">head</text></svg>

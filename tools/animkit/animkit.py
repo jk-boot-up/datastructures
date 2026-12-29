@@ -181,6 +181,10 @@ def main(argv):
         controls()
     elif cmd == "check":
         check()
+    elif cmd == "guides" and slugs:
+        import guides
+        for slug in [e[1] for e in catalogue.ENTRIES] if slugs == ["all"] else slugs:
+            guides.build(slug)
     elif cmd == "missing":
         have = {p.stem.replace("_", "-") for p in (Path(__file__).parent / "stories").glob("*.py")}
         print("\n".join(e[1] for e in catalogue.ENTRIES if e[1] not in have))

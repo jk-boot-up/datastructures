@@ -23,20 +23,21 @@ CHAPTERS
 00:00 Introduction
 00:48 The Everyday Idea
 01:26 The Words
-01:59 Recursion, for any element type
-02:31 Recursion, for any element type
-02:48 The same recursion, three types
-03:14 The same recursion, three types
-03:27 compareTo, recursively
-03:58 compareTo, recursively
-04:10 Insertion, deletion and reversal, recursively
-04:36 Insertion, deletion and reversal, recursively
-04:49 The limit of recursion
-05:16 The limit of recursion
-05:28 Time and Space Complexity
-05:58 The Four Static Arrays
-06:27 Common Mistakes
-06:51 Thanks for Watching
+01:59 Two arrays that must agree
+02:23 One array of whole readings
+02:47 The hottest day
+03:12 One after another
+03:33 Half of it at a time
+04:04 Making room
+04:26 Closing a gap
+04:44 No room left
+05:08 A million readings
+05:46 Reading and searching
+06:20 Adding, taking out, and space
+06:56 Time and Space Complexity
+07:27 The Four Static Arrays
+07:55 Common Mistakes
+08:19 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/arrays/01-static-array-v4
@@ -53,29 +54,30 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:48 The Everyday Idea
 01:26 The Words
-01:59 Recursion, for any element type
-02:31 Recursion, for any element type
-02:48 The same recursion, three types
-03:14 The same recursion, three types
-03:27 compareTo, recursively
-03:58 compareTo, recursively
-04:10 Insertion, deletion and reversal, recursively
-04:36 Insertion, deletion and reversal, recursively
-04:49 The limit of recursion
-05:16 The limit of recursion
-05:28 Time and Space Complexity
-05:58 The Four Static Arrays
-06:27 Common Mistakes
-06:51 Thanks for Watching
+01:59 Two arrays that must agree
+02:23 One array of whole readings
+02:47 The hottest day
+03:12 One after another
+03:33 Half of it at a time
+04:04 Making room
+04:26 Closing a gap
+04:44 No room left
+05:08 A million readings
+05:46 Reading and searching
+06:20 Adding, taking out, and space
+06:56 Time and Space Complexity
+07:27 The Four Static Arrays
+07:55 Common Mistakes
+08:19 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-java generics, recursion, recursive binary search, comparable, call stack, static array, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+java generics, recursion, recursive binary search, comparable, call stack, static array, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-210 characters, under YouTube's 500 limit.
+201 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +96,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-07:39.
+09:05.

@@ -62,34 +62,30 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Picture friends sitting round a table, playing a board game. When your turn ends, you pass the dice to your left. After the last person, the dice simply carry on to the first person again. A circle has no last seat. Nobody ever has to say, we have reached the end, go back to the start. That is a circular linked list.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. Circular: the last node's next pointer is the first node. Last is the only pointer the list keeps. The first node is last dot next. And a traversal is a do while loop, which stops when it is back at the start.</p>
-<h2 id="4-players-in-a-straight-line">4. Players in a straight line</h2>
-<p>First, the players in a straight line. Ann, Ben, Cat, Dan, and then null. After Dan, the line ends. A special case has to send the turn back to Ann. Every round needs that special case.</p>
-<h2 id="5-players-in-a-straight-line">5. Players in a straight line</h2>
-<p>Here is the straight line. Dan's next pointer is null. The turn has nowhere to go.</p>
-<h2 id="6-join-the-ends-last-next-is-the-first-node">6. Join the ends: last.next is the first node</h2>
-<p>Now join the ends. Dan's next pointer points back to Ann. The list keeps just one pointer, last, to Dan. The first player is last dot next: Ann. So both ends are one step away, and inserting at the end walks nowhere.</p>
-<h2 id="7-join-the-ends-last-next-is-the-first-node">7. Join the ends: last.next is the first node</h2>
-<p>Here is the circle. Last points at Dan. Dan points back to Ann.</p>
-<h2 id="8-turns-insertion-and-deletion">8. Turns, insertion and deletion</h2>
-<p>Now the textbook operations. Six turns take six steps, with no special case. Inserting at the beginning or at the end walks nowhere. At the end, it inserts at the beginning, and then moves last on. Deleting at the beginning changes one pointer. But deleting at the end must walk round to the node before last.</p>
-<h2 id="9-turns-insertion-and-deletion">9. Turns, insertion and deletion</h2>
-<p>Here is the insertion at the end. Fay goes in between Dan and the first player. Then last moves on to Fay. No walking at all.</p>
-<h2 id="10-waiting-for-null">10. Waiting for null</h2>
-<p>What if a loop waits for null? There is none. The loop went round and round, a thousand steps, until it was stopped. A circular list is traversed with a do while loop, which stops when it is back at the start. And a list of one node points to itself.</p>
-<h2 id="11-waiting-for-null">11. Waiting for null</h2>
-<p>Here is a circle of one. Zoe's node points to itself.</p>
-<h2 id="12-counting-out-and-the-bill">12. Counting out, and the bill</h2>
-<p>Finally, the counting-out game. Every third player leaves. Cat, then Ann, then Eve, then Ben. Dan wins. Each player out is one pointer change, and the counting simply goes round and round. The bill: no end to stop at, so every loop needs a starting point to come back to.</p>
-<h2 id="13-counting-out-and-the-bill">13. Counting out, and the bill</h2>
-<p>Here is the circle as the game ends. Four players out, in grey. Dan, in green, is left.</p>
-<h2 id="14-time-and-space-complexity">14. Time and Space Complexity</h2>
+<h2 id="4-after-the-last-player">4. After the last player</h2>
+<p>Four friends play a card game: Ann, Ben, Cat and Dan. After Dan, it is Ann's turn again. A straight list ends at Dan, with a pointer to nothing. So at every turn the program must ask whether the list is at its end, and jump back to the start.</p>
+<h2 id="5-joining-the-two-ends">5. Joining the two ends</h2>
+<p>At a round table there is no end. So let the last node point back at the first. This is a circular linked list. There is no null in it anywhere. The list remembers the last node, because the first is just one step behind it. That way both ends are close at hand.</p>
+<h2 id="6-taking-turns">6. Taking turns</h2>
+<p>Now a turn is only one step along the circle. Six turns are Ann, Ben, Cat, Dan, and then Ann and Ben again. Nothing special happens after Dan, and there is nothing to check.</p>
+<h2 id="7-eve-joins">7. Eve joins</h2>
+<p>Eve wants to play too, and will be the last of the round. Eve is placed between Dan, who was last, and Ann, who is first. Eve points at Ann, Dan points at Eve, and the list remembers Eve as its last node. That is three pointers, and nobody has to move.</p>
+<h2 id="8-fay-joins-and-ann-leaves">8. Fay joins, and Ann leaves</h2>
+<p>Fay sits down between Ben and Cat, and Ann has to go home. Eve sits before Ann, so Eve now points at Ben. The circle is closed again. Finding somebody means asking one player after another, one round at most.</p>
+<h2 id="9-every-third-one-is-out">9. Every third one is out</h2>
+<p>Here is an old counting game. Five players stand in a circle, and every third one is out, until a single one is left. With a circle this is very simple: go two steps on, take the next one out, and go on counting from there. Cat is out first, then Ann, Eve and Ben. Dan wins.</p>
+<h2 id="10-what-is-quick">10. What is quick</h2>
+<p>What does it cost? The next turn, a new player at either end, and taking the first one away are one step in every case: O of one. Only the last player is hard to take away. The whole circle must be walked to find the one before, which is O of n.</p>
+<h2 id="11-what-is-slow">11. What is slow</h2>
+<p>Searching among one thousand players takes one step at best, five hundred on average, and a thousand at worst: O of n. The space is one pointer for each player. To sum up: when something goes round and round, let the data go round too. Computers use such circles to give each running program its turn.</p>
+<h2 id="12-time-and-space-complexity">12. Time and Space Complexity</h2>
 <p>Here are the costs in time and space. Inserting at the beginning or the end is order one. Deleting at the beginning is order one. Deleting at the end is order n, because the node before last must be found. Search, display and count are order n. And the next turn is always one step.</p>
-<h2 id="15-compared-with-related-structures">15. Compared With Related Structures</h2>
+<h2 id="13-compared-with-related-structures">13. Compared With Related Structures</h2>
 <p>How does it compare? Inserting at the end is order one in a circular list, and order n in a singly list with only a head. Deleting at the end is order n here, and order one in a doubly linked list. After the last node, a circular list goes back to the first, where the others reach null.</p>
-<h2 id="16-common-mistakes">16. Common Mistakes</h2>
+<h2 id="14-common-mistakes">14. Common Mistakes</h2>
 <p>Four mistakes to watch for. Waiting for null, which never comes. A while loop that checks before its body, and so never starts. Forgetting that a single node points to itself. And deleting the last node without moving the last pointer.</p>
-<h2 id="17-thanks-for-watching">17. Thanks for Watching</h2>
-<p>That's the circular linked list. If you remember one sentence, make it this one. The last node points back to the first, so one pointer reaches both ends, and every loop stops back where it started. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Find where to sit to win the counting-out game with every second player out. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series. Thanks for watching.</p>
+<h2 id="15-thanks-for-watching">15. Thanks for Watching</h2>
+<p>That's the circular linked list. If you remember one sentence, make it this one. The last node points back to the first, so one pointer reaches both ends, and every loop stops back where it started. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Find where to sit to win the counting-out game with every second player out. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series.</p>
 </main>
 <footer>Generated from <code>narration.md</code>; edit the Markdown, not this file.</footer>
 </body>

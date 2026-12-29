@@ -62,34 +62,32 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Picture the players round the table. The dealer asks the player on the left: how many from you round to me? Each player asks the next, and waits. The player just before the dealer answers: one, just me. That is the base case. If everyone waited for a player with nobody to their left, the question would go round for ever.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. A lap goes from the first node round to the last. The base case is the last node, never null. Nodes are found recursively and linked in one step. And the Josephus formula finds the counting-out winner.</p>
-<h2 id="4-the-base-case-is-last-not-null">4. The base case is last, not null</h2>
-<p>First, the base case. Count of Ann is one, plus count of Ben. Count of Ben is one, plus count of Cat. And so on, to Dan. Dan is last, the end of the lap. So count of Dan is just one. In a circle there is no null. A recursion waiting for null would go round for ever.</p>
-<h2 id="5-the-base-case-is-last-not-null">5. The base case is last, not null</h2>
-<p>Here is the call stack. Four calls, one per player. On top, Dan: the last node.</p>
-<h2 id="6-one-lap-recursively">6. One lap, recursively</h2>
-<p>Display goes one lap, four calls deep, and stops at the last player. Inserting at the beginning and at the end needs no recursion at all: the last pointer reaches both.</p>
-<h2 id="7-one-lap-recursively">7. One lap, recursively</h2>
-<p>Here is the table now. Eve is first, Fay is last.</p>
-<h2 id="8-find-recursively-link-in-o-1">8. Find recursively, link in O(1)</h2>
-<p>Inside the circle, find first, then link. Search for Dan: five comparisons, five calls deep. Insert Gus at position three: the node before found two calls deep. Delete Cat: five comparisons. Delete at the end: the node before last found four calls deep.</p>
-<h2 id="9-find-recursively-link-in-o-1">9. Find recursively, link in O(1)</h2>
-<p>Here is the table now. Dan is last, and points back to Eve.</p>
-<h2 id="10-counting-out-by-a-recursive-formula">10. Counting out, by a recursive formula</h2>
-<p>The counting-out game has a recursive formula. With one player, the winner is at position zero. With n players, the winner is the winner for n minus one, moved on k places, round the circle. For five players, counting in threes, the formula says position three: Dan. The same winner, without building the circle.</p>
-<h2 id="11-counting-out-by-a-recursive-formula">11. Counting out, by a recursive formula</h2>
-<p>Here is the circle of five. The formula picks position three: Dan.</p>
-<h2 id="12-the-limit-of-recursion">12. The limit of recursion</h2>
-<p>And the limit. A million players join with no recursion. Counting them recursively needs a million frames, and the stack overflows. The loop version goes round with order one extra space.</p>
-<h2 id="13-the-limit-of-recursion">13. The limit of recursion</h2>
-<p>One call per player. Far too many.</p>
-<h2 id="14-time-and-space-complexity">14. Time and Space Complexity</h2>
+<h2 id="4-after-the-last-player">4. After the last player</h2>
+<p>Four friends play a card game: Ann, Ben, Cat and Dan. After Dan, it is Ann's turn again. A straight list ends at Dan, with a pointer to nothing. So at every turn the program must ask whether the list is at its end, and jump back to the start.</p>
+<h2 id="5-joining-the-two-ends">5. Joining the two ends</h2>
+<p>At a round table there is no end. So let the last node point back at the first. This is a circular linked list. There is no null in it anywhere. The list remembers the last node, because the first is just one step behind it. That way both ends are close at hand.</p>
+<h2 id="6-taking-turns">6. Taking turns</h2>
+<p>Now a turn is only one step along the circle. Six turns are Ann, Ben, Cat, Dan, and then Ann and Ben again. Nothing special happens after Dan, and there is nothing to check.</p>
+<h2 id="7-eve-joins">7. Eve joins</h2>
+<p>Eve wants to play too, and will be the last of the round. Eve is placed between Dan, who was last, and Ann, who is first. Eve points at Ann, Dan points at Eve, and the list remembers Eve as its last node. That is three pointers, and nobody has to move.</p>
+<h2 id="8-fay-joins-and-ann-leaves">8. Fay joins, and Ann leaves</h2>
+<p>Fay sits down between Ben and Cat, and Ann has to go home. Eve sits before Ann, so Eve now points at Ben. The circle is closed again. Finding somebody means asking one player after another, one round at most.</p>
+<h2 id="9-every-third-one-is-out">9. Every third one is out</h2>
+<p>Here is an old counting game. Five players stand in a circle, and every third one is out, until a single one is left. Who is it? A function that calls itself can answer without any list. With one player, it is the one in place zero. With one player more, the winner is three places further round the circle. Five calls, and the answer is place three. Counted from zero, that is the fourth player.</p>
+<h2 id="10-where-does-it-stop">10. Where does it stop?</h2>
+<p>A function that walks round the table by calling itself has a problem: there is no null to stop at. So it stops when it has reached the last node of the round. Without that check it would go round for ever. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped.</p>
+<h2 id="11-what-is-quick">11. What is quick</h2>
+<p>What does it cost? The next turn, a new player at either end, and taking the first one away are one step in every case: O of one. Only the last player is hard to take away. The whole circle must be walked to find the one before, which is O of n.</p>
+<h2 id="12-what-is-slow">12. What is slow</h2>
+<p>Searching among one thousand players takes one step at best, five hundred on average, and a thousand at worst: O of n. The space is one pointer for each player. The recursive walks also need one waiting call for each player. To sum up: when something goes round and round, let the data go round too. Computers use such circles to give each running program its turn.</p>
+<h2 id="13-time-and-space-complexity">13. Time and Space Complexity</h2>
 <p>Here are the costs. Both ends are order one, with no recursion. Display, count and search take order n time and stack. So does deleting at the end, and the Josephus formula. The loop versions take the same time, with order one space.</p>
-<h2 id="15-recursive-or-loop">15. Recursive or Loop?</h2>
+<h2 id="14-recursive-or-loop">14. Recursive or Loop?</h2>
 <p>Recursive or loop? The recursion stops at the last node; the loop is a do while that comes back to the start. The time is the same. On a million nodes, only the loop finishes.</p>
-<h2 id="16-common-mistakes">16. Common Mistakes</h2>
+<h2 id="15-common-mistakes">15. Common Mistakes</h2>
 <p>Four mistakes. A base case waiting for null. Starting the lap at the last node instead of the first. Recursing to reach an end, which the last pointer gives for free. And recursing round long circles.</p>
-<h2 id="17-thanks-for-watching">17. Thanks for Watching</h2>
-<p>That's the circular linked list, written recursively. If you remember one sentence, make it this one. In a circle there is no null, so every recursion stops at the last node. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Rewrite the Josephus formula as a loop. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series. Thanks for watching.</p>
+<h2 id="16-thanks-for-watching">16. Thanks for Watching</h2>
+<p>That's the circular linked list, written recursively. If you remember one sentence, make it this one. In a circle there is no null, so every recursion stops at the last node. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Rewrite the Josephus formula as a loop. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series.</p>
 </main>
 <footer>Generated from <code>narration.md</code>; edit the Markdown, not this file.</footer>
 </body>

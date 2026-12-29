@@ -23,20 +23,20 @@ CHAPTERS
 00:00 Introduction
 00:49 The Everyday Idea
 01:23 The Words
-01:52 One class, any element type
-02:19 One class, any element type
-02:33 Inside: an array of references
-03:04 Inside: an array of references
-03:19 Searching with equals and compareTo
-03:54 Searching with equals and compareTo
-04:16 Insertion, deletion, overflow
-04:47 Insertion, deletion, overflow
-05:02 One algorithm, many orders
-05:31 One algorithm, many orders
-05:46 Time and Space Complexity
-06:16 Compared With Related Structures
-06:49 Common Mistakes
-07:16 Thanks for Watching
+01:52 Two arrays that must agree
+02:17 One array of whole readings
+02:41 The hottest day
+03:06 One after another
+03:27 Half of it at a time
+03:58 Making room
+04:20 Closing a gap
+04:38 No room left
+05:02 Reading and searching
+05:36 Adding, taking out, and space
+06:12 Time and Space Complexity
+06:41 Compared With Related Structures
+07:15 Common Mistakes
+07:42 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/arrays/01-static-array-v3
@@ -53,29 +53,29 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:49 The Everyday Idea
 01:23 The Words
-01:52 One class, any element type
-02:19 One class, any element type
-02:33 Inside: an array of references
-03:04 Inside: an array of references
-03:19 Searching with equals and compareTo
-03:54 Searching with equals and compareTo
-04:16 Insertion, deletion, overflow
-04:47 Insertion, deletion, overflow
-05:02 One algorithm, many orders
-05:31 One algorithm, many orders
-05:46 Time and Space Complexity
-06:16 Compared With Related Structures
-06:49 Common Mistakes
-07:16 Thanks for Watching
+01:52 Two arrays that must agree
+02:17 One array of whole readings
+02:41 The hottest day
+03:06 One after another
+03:27 Half of it at a time
+03:58 Making room
+04:20 Closing a gap
+04:38 No room left
+05:02 Reading and searching
+05:36 Adding, taking out, and space
+06:12 Time and Space Complexity
+06:41 Compared With Related Structures
+07:15 Common Mistakes
+07:42 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-java generics, generic array, static array, comparable, equals vs ==, binary search, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+java generics, generic array, static array, comparable, equals vs ==, binary search, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-206 characters, under YouTube's 500 limit.
+197 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +94,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-08:01.
+08:24.

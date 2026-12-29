@@ -23,20 +23,21 @@ CHAPTERS
 00:00 Introduction
 00:52 The Everyday Idea
 01:31 The Words
-02:04 Thinking recursively
-02:37 Thinking recursively
-03:16 The call stack
-03:47 The call stack
-04:05 Searching recursively
-04:34 Searching recursively
-04:59 Insertion, deletion and reversal, recursively
-05:32 Insertion, deletion and reversal, recursively
-06:10 The limit of recursion
-06:50 The limit of recursion
-07:09 Time and Space Complexity
-07:44 Recursive or Iterative?
-08:19 Common Mistakes
-08:46 Thanks for Watching
+02:04 A week in one array
+02:26 The total, one day at a time
+02:56 The hottest day
+03:13 One after another
+03:34 Half of it at a time
+04:05 Making room
+04:28 Closing a gap
+04:45 No room left
+05:10 A million readings
+05:48 Reading and searching
+06:21 Adding, taking out, and space
+06:57 Time and Space Complexity
+07:33 Recursive or Iterative?
+08:08 Common Mistakes
+08:35 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-c/arrays/01-static-array-v2
@@ -53,20 +54,21 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:52 The Everyday Idea
 01:31 The Words
-02:04 Thinking recursively
-02:37 Thinking recursively
-03:16 The call stack
-03:47 The call stack
-04:05 Searching recursively
-04:34 Searching recursively
-04:59 Insertion, deletion and reversal, recursively
-05:32 Insertion, deletion and reversal, recursively
-06:10 The limit of recursion
-06:50 The limit of recursion
-07:09 Time and Space Complexity
-07:44 Recursive or Iterative?
-08:19 Common Mistakes
-08:46 Thanks for Watching
+02:04 A week in one array
+02:26 The total, one day at a time
+02:56 The hottest day
+03:13 One after another
+03:34 Half of it at a time
+04:05 Making room
+04:28 Closing a gap
+04:45 No room left
+05:10 A million readings
+05:48 Reading and searching
+06:21 Adding, taking out, and space
+06:57 Time and Space Complexity
+07:33 Recursive or Iterative?
+08:08 Common Mistakes
+08:35 Thanks for Watching
 ```
 
 ## Tags
@@ -94,4 +96,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-09:34.
+09:21.

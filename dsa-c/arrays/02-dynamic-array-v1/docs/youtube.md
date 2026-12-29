@@ -23,20 +23,18 @@ CHAPTERS
 00:00 Introduction
 00:49 The Everyday Idea
 01:22 Two Numbers To Keep Apart
-01:47 A playlist in a fixed array
-02:17 A playlist in a fixed array
-02:57 Size and capacity
-03:21 Size and capacity
-03:54 Full? Double it
-04:20 Full? Double it
-05:10 The middle, and the spare places
-05:33 The middle, and the spare places
-06:15 The bill
-06:51 The bill
-07:11 Time and Space Complexity
-07:47 Common Mistakes
-08:17 When To Use It
-08:51 Thanks for Watching
+01:47 How long should it be?
+02:12 Size and capacity
+02:36 Twice the room
+02:59 Why twice as long?
+03:27 Moving a song to the front
+03:52 Giving room back
+04:18 Adding a song
+04:51 Searching, and space
+05:27 Time and Space Complexity
+06:03 Common Mistakes
+06:33 When To Use It
+07:07 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-c/arrays/02-dynamic-array-v1
@@ -53,20 +51,18 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:49 The Everyday Idea
 01:22 Two Numbers To Keep Apart
-01:47 A playlist in a fixed array
-02:17 A playlist in a fixed array
-02:57 Size and capacity
-03:21 Size and capacity
-03:54 Full? Double it
-04:20 Full? Double it
-05:10 The middle, and the spare places
-05:33 The middle, and the spare places
-06:15 The bill
-06:51 The bill
-07:11 Time and Space Complexity
-07:47 Common Mistakes
-08:17 When To Use It
-08:51 Thanks for Watching
+01:47 How long should it be?
+02:12 Size and capacity
+02:36 Twice the room
+02:59 Why twice as long?
+03:27 Moving a song to the front
+03:52 Giving room back
+04:18 Adding a song
+04:51 Searching, and space
+05:27 Time and Space Complexity
+06:03 Common Mistakes
+06:33 When To Use It
+07:07 Thanks for Watching
 ```
 
 ## Tags
@@ -94,4 +90,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-09:34.
+07:47.

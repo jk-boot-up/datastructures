@@ -62,34 +62,36 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of guards on a train carrying any cargo. Each guard checks their own carriage, and if the crate is not there, asks the next guard along, forwards or backwards, and waits. Each guard only needs to know how to compare two crates.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. A node of T has previous, data, and next. Equals compares contents. Finding is recursive, linking is one step. And the depth is one frame per node walked.</p>
-<h2 id="4-recursion-along-prev-with-equals">4. Recursion along prev, with equals</h2>
-<p>First, recursion along the previous pointers. From the tail, each call compares its photo with the key, using equals. Mountain, no. Forest, no. Dog, equal. Display backward follows the same pointers, five calls deep.</p>
-<h2 id="5-recursion-along-prev-with-equals">5. Recursion along prev, with equals</h2>
-<p>Here are the three calls, from the tail backwards.</p>
-<h2 id="6-the-same-recursion-any-type">6. The same recursion, any type</h2>
-<p>The same recursion works for any type. Counting five sizes, and displaying five names: five calls deep each.</p>
-<h2 id="7-the-same-recursion-any-type">7. The same recursion, any type</h2>
-<p>Here are the names.</p>
-<h2 id="8-both-ends-without-recursion-the-middle-found-recursively">8. Both ends without recursion; the middle found recursively</h2>
-<p>Both ends need no recursion. In the middle, first find recursively, then link. Insert at position three finds its place two calls deep, then sets four pointers. Delete the cake finds it three calls deep, then changes two.</p>
-<h2 id="9-both-ends-without-recursion-the-middle-found-recursively">9. Both ends without recursion; the middle found recursively</h2>
-<p>Here is the album now.</p>
-<h2 id="10-reversal-recursively">10. Reversal, recursively</h2>
-<p>Reversal. Seven calls deep for seven photos. Each swaps its pointers and recurses on the old next. Then head and tail are swapped.</p>
-<h2 id="11-reversal-recursively">11. Reversal, recursively</h2>
-<p>Here is the reversed album.</p>
-<h2 id="12-the-limit-of-recursion">12. The limit of recursion</h2>
-<p>And the limit. Counting a million nodes recursively overflows the stack. Generics change what a node refers to. Recursion changes how much stack a walk needs.</p>
-<h2 id="13-the-limit-of-recursion">13. The limit of recursion</h2>
-<p>One call per node. Far too many.</p>
-<h2 id="14-time-and-space-complexity">14. Time and Space Complexity</h2>
+<h2 id="4-only-forwards">4. Only forwards</h2>
+<p>A photo viewer shows an album, one picture after another. If each photo only points at the next one, the next button is easy. But the previous button is not. The viewer would have to start again at the first photo, and walk until it stands one before the photo on the screen.</p>
+<h2 id="5-a-pointer-each-way">5. A pointer each way</h2>
+<p>So each photo gets a second pointer, to the one before it. This is a doubly linked list. The list also remembers both ends: the head is the first photo, and the tail is the last. Now next is one step, and previous is one step too. The whole album can be shown from either end.</p>
+<h2 id="6-the-bad-photo-goes">6. The bad photo goes</h2>
+<p>One photo is blurry, and it is deleted. Harbour and sunset are its neighbours, and now they point at each other. Because the blurry photo knows both of them, nobody has to search for the one before it.</p>
+<h2 id="7-taking-the-last-one">7. Taking the last one</h2>
+<p>The last photo is taken away as well. In a list with one pointer, that means walking along the whole album. Here, the tail knows the photo before it, and it is done in one step.</p>
+<h2 id="8-photos-added-anywhere">8. Photos added anywhere</h2>
+<p>A photo of the airport goes in front, and lunch goes in between. For a new photo in the middle, four pointers are set: two in the new photo, and one in each neighbour. That is the price of the second pointer. There is a little more to keep in order at each change.</p>
+<h2 id="9-newest-first">9. Newest first</h2>
+<p>The visitor wants the newest photo first. Each photo swaps its two pointers, so that next becomes previous, and previous becomes next. Head and tail change places. No photo is moved or copied.</p>
+<h2 id="10-the-last-photo">10. The last photo</h2>
+<p>In the end one photo is left. It is the head and the tail at the same time, and both of its pointers are null. This is where many programs go wrong, so it is worth a test. When that one is gone too, the album is empty, and there is nothing more to delete.</p>
+<h2 id="11-how-deep-the-calls-go">11. How deep the calls go</h2>
+<p>The walks along the album are written with functions that call themselves, one call for each photo. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. At the two ends there is no walk, and so no waiting calls at all.</p>
+<h2 id="12-one-list-any-type">12. One list, any type</h2>
+<p>The list does not know that it holds photos. The same list can hold their sizes, which are plain numbers. In Java, the type is written in angle brackets, and the compiler refuses to put anything else in.</p>
+<h2 id="13-fast-at-both-ends">13. Fast at both ends</h2>
+<p>What does it cost? Adding or taking away at either end is one step, in the best, the average and the worst case: O of one. That is what the second pointer buys.</p>
+<h2 id="14-slow-to-search">14. Slow to search</h2>
+<p>Searching is as slow as in any linked list: one step at best, five hundred on average among a thousand, and a thousand at worst. That is O of n. The space is two pointers for each photo instead of one. The recursive walks also need one waiting call for each photo. To sum up: a doubly linked list goes both ways, and is quick at both ends. It is used where things come and go at both sides, such as a browser's history.</p>
+<h2 id="15-time-and-space-complexity">15. Time and Space Complexity</h2>
 <p>Here are the costs. Both ends are order one, with no recursion. Walks take order n time and stack. In the middle, finding is order n and linking order one. The loop version takes the same time, with order one space.</p>
-<h2 id="15-the-four-doubly-linked-lists">15. The Four Doubly Linked Lists</h2>
+<h2 id="16-the-four-doubly-linked-lists">16. The Four Doubly Linked Lists</h2>
 <p>The four doubly linked lists. Strings with loops, strings with recursion, any type with loops, and any type with recursion. On a million nodes, only the loops finish.</p>
-<h2 id="16-common-mistakes">16. Common Mistakes</h2>
+<h2 id="17-common-mistakes">17. Common Mistakes</h2>
 <p>Four mistakes. Matching with double equals. Recursing on next after the swap in reverse. Recursing to reach an end. And recursing over long lists.</p>
-<h2 id="17-thanks-for-watching">17. Thanks for Watching</h2>
-<p>That's the generic, recursive doubly linked list. If you remember one sentence, make it this one. Recurse along either pointer, match with equals, and link in one step. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Find the last matching photo by recursing backwards from the tail. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series. Thanks for watching.</p>
+<h2 id="18-thanks-for-watching">18. Thanks for Watching</h2>
+<p>That's the generic, recursive doubly linked list. If you remember one sentence, make it this one. Recurse along either pointer, match with equals, and link in one step. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Find the last matching photo by recursing backwards from the tail. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series.</p>
 </main>
 <footer>Generated from <code>narration.md</code>; edit the Markdown, not this file.</footer>
 </body>

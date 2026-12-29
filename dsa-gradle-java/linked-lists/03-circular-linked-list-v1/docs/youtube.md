@@ -23,20 +23,18 @@ CHAPTERS
 00:00 Introduction
 00:47 The Everyday Idea
 01:16 The Words
-01:37 Players in a straight line
-01:56 Players in a straight line
-02:05 Join the ends: last.next is the first node
-02:27 Join the ends: last.next is the first node
-02:34 Turns, insertion and deletion
-03:03 Turns, insertion and deletion
-03:16 Waiting for null
-03:37 Waiting for null
-03:43 Counting out, and the bill
-04:09 Counting out, and the bill
-04:19 Time and Space Complexity
-04:46 Compared With Related Structures
-05:11 Common Mistakes
-05:32 Thanks for Watching
+01:37 After the last player
+01:59 Joining the two ends
+02:25 Taking turns
+02:42 Eve joins
+03:05 Fay joins, and Ann leaves
+03:25 Every third one is out
+03:52 What is quick
+04:15 What is slow
+04:41 Time and Space Complexity
+05:08 Compared With Related Structures
+05:32 Common Mistakes
+05:53 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/linked-lists/03-circular-linked-list-v1
@@ -53,29 +51,27 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:47 The Everyday Idea
 01:16 The Words
-01:37 Players in a straight line
-01:56 Players in a straight line
-02:05 Join the ends: last.next is the first node
-02:27 Join the ends: last.next is the first node
-02:34 Turns, insertion and deletion
-03:03 Turns, insertion and deletion
-03:16 Waiting for null
-03:37 Waiting for null
-03:43 Counting out, and the bill
-04:09 Counting out, and the bill
-04:19 Time and Space Complexity
-04:46 Compared With Related Structures
-05:11 Common Mistakes
-05:32 Thanks for Watching
+01:37 After the last player
+01:59 Joining the two ends
+02:25 Taking turns
+02:42 Eve joins
+03:05 Fay joins, and Ann leaves
+03:25 Every third one is out
+03:52 What is quick
+04:15 What is slow
+04:41 Time and Space Complexity
+05:08 Compared With Related Structures
+05:32 Common Mistakes
+05:53 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-circular linked list, linked list java, round robin, josephus problem, circular list buffer, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+circular linked list, linked list java, round robin, josephus problem, circular list buffer, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-214 characters, under YouTube's 500 limit.
+205 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +90,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-06:17.
+06:37.

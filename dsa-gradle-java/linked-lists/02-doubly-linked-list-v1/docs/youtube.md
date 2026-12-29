@@ -23,20 +23,19 @@ CHAPTERS
 00:00 Introduction
 00:50 The Everyday Idea
 01:16 The Words
-01:41 A viewer with next pointers only
-02:04 A viewer with next pointers only
-02:13 Pointers both ways, and both ends
-02:38 Pointers both ways, and both ends
-02:49 Insertion and deletion at both ends and in the middle
-03:18 Insertion and deletion at both ends and in the middle
-03:44 The pointer nobody set
-04:10 The pointer nobody set
-04:22 Reversal, and the bill
-04:48 Reversal, and the bill
-04:55 Time and Space Complexity
-05:26 Compared With Related Structures
-05:55 Common Mistakes
-06:19 Thanks for Watching
+01:41 Only forwards
+02:05 A pointer each way
+02:30 The bad photo goes
+02:47 Taking the last one
+03:03 Photos added anywhere
+03:25 Newest first
+03:44 The last photo
+04:05 Fast at both ends
+04:20 Slow to search
+04:52 Time and Space Complexity
+05:22 Compared With Related Structures
+05:51 Common Mistakes
+06:15 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/linked-lists/02-doubly-linked-list-v1
@@ -53,29 +52,28 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:50 The Everyday Idea
 01:16 The Words
-01:41 A viewer with next pointers only
-02:04 A viewer with next pointers only
-02:13 Pointers both ways, and both ends
-02:38 Pointers both ways, and both ends
-02:49 Insertion and deletion at both ends and in the middle
-03:18 Insertion and deletion at both ends and in the middle
-03:44 The pointer nobody set
-04:10 The pointer nobody set
-04:22 Reversal, and the bill
-04:48 Reversal, and the bill
-04:55 Time and Space Complexity
-05:26 Compared With Related Structures
-05:55 Common Mistakes
-06:19 Thanks for Watching
+01:41 Only forwards
+02:05 A pointer each way
+02:30 The bad photo goes
+02:47 Taking the last one
+03:03 Photos added anywhere
+03:25 Newest first
+03:44 The last photo
+04:05 Fast at both ends
+04:20 Slow to search
+04:52 Time and Space Complexity
+05:22 Compared With Related Structures
+05:51 Common Mistakes
+06:15 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-doubly linked list, linked list java, prev next pointers, java linkedlist, linked list remove, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+doubly linked list, linked list java, prev next pointers, java linkedlist, linked list remove, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-216 characters, under YouTube's 500 limit.
+207 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +92,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-07:02.
+06:57.

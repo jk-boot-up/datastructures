@@ -62,36 +62,32 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of a train. Every carriage is coupled to the one in front, and the one behind. A guard can walk forwards or backwards, one carriage at a time. To take a carriage out of the middle, you uncouple it from both neighbours, and couple the neighbours to each other. Nothing else moves. That is a doubly linked list.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words a textbook uses. A node holds its data, a previous pointer, and a next pointer. The previous pointer points to the node before, and is null at the head. The next pointer points to the node after, and is null at the tail. And the list keeps both ends: the head and the tail.</p>
-<h2 id="4-a-viewer-with-next-pointers-only">4. A viewer with next pointers only</h2>
-<p>First, a photo viewer with next pointers only. We are looking at the mountain, and press Previous. The viewer cannot step back. It must start again at the beach, and walk forward three steps to the forest. Deleting the photo on screen has the same problem.</p>
-<h2 id="5-a-viewer-with-next-pointers-only">5. A viewer with next pointers only</h2>
-<p>Here is the one-way album. Every arrow points forward. From the mountain, there is no arrow back.</p>
-<h2 id="6-pointers-both-ways-and-both-ends">6. Pointers both ways, and both ends</h2>
-<p>Now the doubly linked list. Each node holds a photo, a previous pointer, and a next pointer. The list keeps both ends: the head and the tail. Inserting at the end walks nowhere, because the tail is already there. And the album can be displayed forward from the head, or backward from the tail.</p>
-<h2 id="7-pointers-both-ways-and-both-ends">7. Pointers both ways, and both ends</h2>
-<p>Here is the album. Each pair of neighbours is linked both ways. Head points at the beach, and tail at the mountain.</p>
-<h2 id="8-insertion-and-deletion-at-both-ends-and-in-the-middle">8. Insertion and deletion at both ends and in the middle</h2>
-<p>Now the textbook operations. Inserting at the beginning or at the end sets three pointers, with no walking. Inserting at position three walks two steps, then sets four pointers. Deleting at the end goes straight through the tail. A singly linked list would have to walk the whole list. And deleting the cake points its two neighbours at each other.</p>
-<h2 id="9-insertion-and-deletion-at-both-ends-and-in-the-middle">9. Insertion and deletion at both ends and in the middle</h2>
-<p>Here is the insertion. The garden's previous points to the cake, and its next to the dog. Then the cake's next and the dog's previous point to the garden. Four pointers.</p>
-<h2 id="10-insertion-and-deletion-at-both-ends-and-in-the-middle">10. Insertion and deletion at both ends and in the middle</h2>
-<p>And the deletion. The beach's next and the garden's previous are pointed at each other. The cake is out, with two pointer changes.</p>
-<h2 id="11-the-pointer-nobody-set">11. The pointer nobody set</h2>
-<p>What if one pointer is forgotten? We insert the garden after the beach, setting only three of the four pointers. Walking forwards, there are six photos. Walking backwards, only five. The cake still points back to the beach, and skips the garden. Forwards and backwards now disagree.</p>
-<h2 id="12-the-pointer-nobody-set">12. The pointer nobody set</h2>
-<p>Here is the broken list. Forwards, beach, garden, cake. Backwards from the cake, the arrow goes straight to the beach, skipping the garden.</p>
-<h2 id="13-reversal-and-the-bill">13. Reversal, and the bill</h2>
-<p>Now reversal. Every node already points both ways. So each node's previous and next are simply swapped. Then the head and the tail are swapped. Twelve pointer changes, and no photo moves. And the bill: one more pointer in every node, and four pointers for every insertion in the middle.</p>
-<h2 id="14-reversal-and-the-bill">14. Reversal, and the bill</h2>
-<p>Here is the reversed album. Head now points at the mountain, and tail at the beach.</p>
-<h2 id="15-time-and-space-complexity">15. Time and Space Complexity</h2>
+<h2 id="4-only-forwards">4. Only forwards</h2>
+<p>A photo viewer shows an album, one picture after another. If each photo only points at the next one, the next button is easy. But the previous button is not. The viewer would have to start again at the first photo, and walk until it stands one before the photo on the screen.</p>
+<h2 id="5-a-pointer-each-way">5. A pointer each way</h2>
+<p>So each photo gets a second pointer, to the one before it. This is a doubly linked list. The list also remembers both ends: the head is the first photo, and the tail is the last. Now next is one step, and previous is one step too. The whole album can be shown from either end.</p>
+<h2 id="6-the-bad-photo-goes">6. The bad photo goes</h2>
+<p>One photo is blurry, and it is deleted. Harbour and sunset are its neighbours, and now they point at each other. Because the blurry photo knows both of them, nobody has to search for the one before it.</p>
+<h2 id="7-taking-the-last-one">7. Taking the last one</h2>
+<p>The last photo is taken away as well. In a list with one pointer, that means walking along the whole album. Here, the tail knows the photo before it, and it is done in one step.</p>
+<h2 id="8-photos-added-anywhere">8. Photos added anywhere</h2>
+<p>A photo of the airport goes in front, and lunch goes in between. For a new photo in the middle, four pointers are set: two in the new photo, and one in each neighbour. That is the price of the second pointer. There is a little more to keep in order at each change.</p>
+<h2 id="9-newest-first">9. Newest first</h2>
+<p>The visitor wants the newest photo first. Each photo swaps its two pointers, so that next becomes previous, and previous becomes next. Head and tail change places. No photo is moved or copied.</p>
+<h2 id="10-the-last-photo">10. The last photo</h2>
+<p>In the end one photo is left. It is the head and the tail at the same time, and both of its pointers are null. This is where many programs go wrong, so it is worth a test. When that one is gone too, the album is empty, and there is nothing more to delete.</p>
+<h2 id="11-fast-at-both-ends">11. Fast at both ends</h2>
+<p>What does it cost? Adding or taking away at either end is one step, in the best, the average and the worst case: O of one. That is what the second pointer buys.</p>
+<h2 id="12-slow-to-search">12. Slow to search</h2>
+<p>Searching is as slow as in any linked list: one step at best, five hundred on average among a thousand, and a thousand at worst. That is O of n. The space is two pointers for each photo instead of one. To sum up: a doubly linked list goes both ways, and is quick at both ends. It is used where things come and go at both sides, such as a browser's history.</p>
+<h2 id="13-time-and-space-complexity">13. Time and Space Complexity</h2>
 <p>Here are the costs in time and space. Insertion and deletion at the beginning or the end are order one. Deleting a node you already hold is order one. At a position, reaching it is order n, and linking is order one. Search, get, count, display and reverse are order n. And every operation uses order one extra space.</p>
-<h2 id="16-compared-with-related-structures">16. Compared With Related Structures</h2>
+<h2 id="14-compared-with-related-structures">14. Compared With Related Structures</h2>
 <p>How does it compare? Deleting at the end is order one in a doubly linked list, and order n in a singly linked list. So is deleting a node you already hold. A doubly linked list can walk backwards. The price is two pointers per node instead of one. And like every list, it cannot jump to a position the way an array can.</p>
-<h2 id="17-common-mistakes">17. Common Mistakes</h2>
+<h2 id="15-common-mistakes">15. Common Mistakes</h2>
 <p>Four mistakes to watch for. Forgetting one of the four pointers of an insertion. Not updating the head or the tail when working at the ends. Reversing every node, but not swapping the head and the tail. And, in reverse, following next after the swap, which now points backwards.</p>
-<h2 id="18-thanks-for-watching">18. Thanks for Watching</h2>
-<p>That's the doubly linked list. If you remember one sentence, make it this one. A second pointer in every node lets you walk both ways, and work at both ends in one step. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Move a node to the front in order one, the way an LRU cache does. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series. Thanks for watching.</p>
+<h2 id="16-thanks-for-watching">16. Thanks for Watching</h2>
+<p>That's the doubly linked list. If you remember one sentence, make it this one. A second pointer in every node lets you walk both ways, and work at both ends in one step. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Move a node to the front in order one, the way an LRU cache does. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series.</p>
 </main>
 <footer>Generated from <code>narration.md</code>; edit the Markdown, not this file.</footer>
 </body>

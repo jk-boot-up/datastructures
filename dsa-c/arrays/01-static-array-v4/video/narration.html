@@ -62,34 +62,36 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Picture a queue of seven helpers, each standing by one box. You hand the first helper a card, and a rule for comparing a box with the card. If the box does not match, the helper passes the card and the rule to the next helper, and waits. The boxes could hold anything. The rule is what knows how to compare them. When someone finds a match, or the queue runs out, the answer travels back to you.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. The element size is how many bytes one element takes. A comparison function returns negative, zero, or positive. The base case answers without calling again. The recursive case handles one element and calls itself on the rest. And the recursion depth, the number of frames at once, is the extra memory used.</p>
-<h2 id="4-recursion-for-any-element-type">4. Recursion, for any element type</h2>
-<p>First, recursion for any element type. The recursive search asks one question. Is this element equal to the key? If not, search the rest, and wait. Monday, no. Tuesday, no. Wednesday, no. Thursday, yes. A base case. Four calls, four frames on the stack.</p>
-<h2 id="5-recursion-for-any-element-type">5. Recursion, for any element type</h2>
-<p>Here is the call stack at the match. Three calls that did not match, waiting. And the fourth, which found Thursday.</p>
-<h2 id="6-the-same-recursion-three-types">6. The same recursion, three types</h2>
-<p>The same recursion works for every type. Traversal of the temperatures, the day names, and the readings. Each goes seven calls deep. The depth depends on how many elements there are, not on what they are.</p>
-<h2 id="7-the-same-recursion-three-types">7. The same recursion, three types</h2>
-<p>Here are two of the arrays. Numbers and names. Seven calls deep, in both.</p>
-<h2 id="8-comparison-functions-recursively">8. Comparison functions, recursively</h2>
-<p>Now comparison functions, recursively. Binary search on the sorted day names. Sunday, then Tuesday, then Thursday. Three calls deep. Find max goes down to the last element, and compares on the way back up. With the temperature comparison, Thursday wins. With the name comparison, Wednesday.</p>
-<h2 id="9-comparison-functions-recursively">9. Comparison functions, recursively</h2>
-<p>Here are the three calls. Each looks at the middle of its range, and calls itself on one half.</p>
-<h2 id="10-insertion-deletion-and-reversal-recursively">10. Insertion, deletion and reversal, recursively</h2>
-<p>Insertion and deletion, recursively. Inserting at index two shifts five readings, five calls deep. Deleting index zero shifts seven, seven calls deep. And reverse swaps the ends, then reverses the middle: three swaps, three calls deep.</p>
-<h2 id="11-insertion-deletion-and-reversal-recursively">11. Insertion, deletion and reversal, recursively</h2>
-<p>Here is the reversed array. Three calls swapped three pairs. The middle reading stayed where it was.</p>
-<h2 id="12-the-limit-of-recursion">12. The limit of recursion</h2>
-<p>And the limit. Binary search on a million integers is only twenty calls deep. Linear search needs one frame per element, and the call stack runs out. The operating system stops the program. So the demo ran it in a separate child process. Generics change what is stored. Recursion changes how much stack is used.</p>
-<h2 id="13-the-limit-of-recursion">13. The limit of recursion</h2>
-<p>Here are the two depths. Twenty frames for binary search. A million frames for linear search, far beyond what the stack can hold.</p>
-<h2 id="14-time-and-space-complexity">14. Time and Space Complexity</h2>
+<h2 id="4-two-arrays-that-must-agree">4. Two arrays that must agree</h2>
+<p>An array keeps many values side by side, in one block of memory. A weather station has a week of temperatures in one array, and the names of the days in another. That works, until somebody sorts one array and forgets the other. Then every day has the wrong temperature, and nothing warns us.</p>
+<h2 id="5-one-array-of-whole-readings">5. One array of whole readings</h2>
+<p>It is better to keep the day and the temperature together, as one reading. For that, the array must be able to hold any type, not only numbers. The C language has no special feature for this. The structure works with pointers that may point at anything, and the program hands over small functions that know how to compare or print one element. The compiler cannot notice a wrong type, so here the programmer has to be careful. Everything else about the array stays the same.</p>
+<h2 id="6-the-hottest-day">6. The hottest day</h2>
+<p>Which day was the hottest? Nobody knows in advance, so every reading is looked at once, and the hottest so far is remembered. That takes six comparisons for seven days, and the answer is Thursday. Only the way of comparing two readings belongs to the reading; the search is the same for every type.</p>
+<h2 id="7-one-after-another">7. One after another</h2>
+<p>Now we look for a day with twenty four degrees. In a week that is in no special order, there is only one way: look at Monday, then Tuesday, and go on until it is found. Here it takes five comparisons. This is called linear search.</p>
+<h2 id="8-half-of-it-at-a-time">8. Half of it at a time</h2>
+<p>If the readings are sorted from cold to hot, there is a faster way. Begin in the middle. Twenty two is too cold, so everything to the left is too cold as well, and half of the array is ruled out at once. The middle of the rest is twenty four, and we have it, after two comparisons. This is binary search. For a million readings, it needs only about twenty.</p>
+<h2 id="9-making-room">9. Making room</h2>
+<p>A reading was forgotten, and it belongs at place number two. But the readings stand shoulder to shoulder. So the last one moves one place to the right, then the one before it, and so on, until the place is free. Five readings move, for one that is added.</p>
+<h2 id="10-closing-a-gap">10. Closing a gap</h2>
+<p>The first reading was wrong, and is taken out. An array has no holes, so all seven readings behind it move one place to the left. The nearer to the front we add or take out, the more has to move.</p>
+<h2 id="11-no-room-left">11. No room left</h2>
+<p>Three more days come in, and all ten places are taken. The next reading has nowhere to go. The size of this array was chosen at the beginning, and it never changes. That is why it is called a static array. The program must say no, and it must not write past the end.</p>
+<h2 id="12-a-million-readings">12. A million readings</h2>
+<p>Every loop can be written as a function that calls itself. But is it wise? Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. Binary search is different. A million can be halved only about twenty times, so only twenty calls wait. Recursion is fine when the calls are few, and long arrays are walked with loops.</p>
+<h2 id="13-reading-and-searching">13. Reading and searching</h2>
+<p>Let us collect what everything costs. Reading or changing one place is one step, always. Linear search finds the first reading in one comparison, needs four on average, and seven at worst, one for each reading. So it grows with the array, and we write O of n. Binary search needs three at worst, and grows only with the logarithm, O of log n. But the array must be sorted.</p>
+<h2 id="14-adding-taking-out-and-space">14. Adding, taking out, and space</h2>
+<p>Adding at the end moves nothing, and adding at the front moves everything. On average, half of the readings move, so both adding and taking out are O of n. As for space, each comparison or shift needs one waiting call, so walking along the array costs memory too. To sum up: an array reaches any place in one step, because its elements stand side by side. The price is that they have to move together, and that the block never grows.</p>
+<h2 id="15-time-and-space-complexity">15. Time and Space Complexity</h2>
 <p>Here are the costs. Get and update are order one, and not recursive. Traversal, linear search and find max take order n time, and order n stack. Binary search takes order log n time and stack. Insertion and deletion at the front take order n time and stack. The loop versions take the same time, with order one extra space.</p>
-<h2 id="15-the-four-static-arrays">15. The Four Static Arrays</h2>
+<h2 id="16-the-four-static-arrays">16. The Four Static Arrays</h2>
 <p>How do the four static arrays compare? The int array with loops is the fastest, and the compiler checks its type. The recursive int array adds a stack frame per waiting call. The generic array with loops holds any type, without type checks. And this one does both. The void pointer changes what is stored. Recursion changes how much stack is used.</p>
-<h2 id="16-common-mistakes">16. Common Mistakes</h2>
+<h2 id="17-common-mistakes">17. Common Mistakes</h2>
 <p>Four mistakes to watch for. A recursion with no base case, or no progress towards it. Comparing strings or structs with double equals. Passing the wrong element size. And linear recursion on large data, which overflows the stack.</p>
-<h2 id="17-thanks-for-watching">17. Thanks for Watching</h2>
-<p>That's the generic, recursive static array in C. If you remember one sentence, make it this one. Compare through a function, handle one element, and let the call on the rest do the remainder, until a base case. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Write a recursive find min, and see how the comparison function decides the answer. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series. Thanks for watching.</p>
+<h2 id="18-thanks-for-watching">18. Thanks for Watching</h2>
+<p>That's the generic, recursive static array in C. If you remember one sentence, make it this one. Compare through a function, handle one element, and let the call on the rest do the remainder, until a base case. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Write a recursive find min, and see how the comparison function decides the answer. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series.</p>
 </main>
 <footer>Generated from <code>narration.md</code>; edit the Markdown, not this file.</footer>
 </body>

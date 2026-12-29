@@ -23,20 +23,21 @@ CHAPTERS
 00:00 Introduction
 00:45 The Everyday Idea
 01:19 The Words
-01:47 A list is a node followed by a smaller list
-02:20 A list is a node followed by a smaller list
-02:34 Forwards and backwards
-02:59 Forwards and backwards
-03:12 Search and insertion, recursively
-03:41 Search and insertion, recursively
-03:55 Deletion and reversal, recursively
-04:25 Deletion and reversal, recursively
-04:39 The limit of recursion
-05:03 The limit of recursion
-05:10 Time and Space Complexity
-05:35 Recursive or Loop?
-05:59 Common Mistakes
-06:20 Thanks for Watching
+01:47 A treasure hunt
+02:11 Each clue points at the next
+02:40 Walking along the list
+03:01 A new first clue
+03:19 A clue in between
+03:39 Where is the barn?
+03:55 A clue is taken away
+04:22 The hunt in reverse
+04:41 How deep the calls go
+05:11 Fast at the front
+05:30 Slow to search
+06:01 Time and Space Complexity
+06:27 Recursive or Loop?
+06:50 Common Mistakes
+07:11 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/linked-lists/01-singly-linked-list-v2
@@ -53,29 +54,30 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:45 The Everyday Idea
 01:19 The Words
-01:47 A list is a node followed by a smaller list
-02:20 A list is a node followed by a smaller list
-02:34 Forwards and backwards
-02:59 Forwards and backwards
-03:12 Search and insertion, recursively
-03:41 Search and insertion, recursively
-03:55 Deletion and reversal, recursively
-04:25 Deletion and reversal, recursively
-04:39 The limit of recursion
-05:03 The limit of recursion
-05:10 Time and Space Complexity
-05:35 Recursive or Loop?
-05:59 Common Mistakes
-06:20 Thanks for Watching
+01:47 A treasure hunt
+02:11 Each clue points at the next
+02:40 Walking along the list
+03:01 A new first clue
+03:19 A clue in between
+03:39 Where is the barn?
+03:55 A clue is taken away
+04:22 The hunt in reverse
+04:41 How deep the calls go
+05:11 Fast at the front
+05:30 Slow to search
+06:01 Time and Space Complexity
+06:27 Recursive or Loop?
+06:50 Common Mistakes
+07:11 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-recursive linked list, linked list recursion, reverse linked list recursively, singly linked list, call stack, stack overflow, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+recursive linked list, linked list recursion, reverse linked list recursively, singly linked list, call stack, stack overflow, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-248 characters, under YouTube's 500 limit.
+239 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +96,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-07:06.
+07:55.

@@ -23,20 +23,19 @@ CHAPTERS
 00:00 Introduction
 00:47 The Everyday Idea
 01:25 The Words
-01:53 A recursive copy
-02:24 A recursive copy
-02:39 Growing
-03:06 Growing
-03:19 The middle, recursively
-03:44 The middle, recursively
-03:57 Shrinking, recursively
-04:22 Shrinking, recursively
-04:34 The limit of recursion
-05:07 The limit of recursion
-05:18 Time and Space Complexity
-05:48 Recursive or Loop?
-06:09 Common Mistakes
-06:33 Thanks for Watching
+01:53 How long should it be?
+02:17 Size and capacity
+02:42 Twice the room
+03:04 Why twice as long?
+03:32 Moving a song to the front
+03:57 Giving room back
+04:24 One call for each song
+04:56 Adding a song
+05:29 Searching, and space
+06:11 Time and Space Complexity
+06:41 Recursive or Loop?
+07:01 Common Mistakes
+07:26 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-c/arrays/02-dynamic-array-v2
@@ -53,20 +52,19 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:47 The Everyday Idea
 01:25 The Words
-01:53 A recursive copy
-02:24 A recursive copy
-02:39 Growing
-03:06 Growing
-03:19 The middle, recursively
-03:44 The middle, recursively
-03:57 Shrinking, recursively
-04:22 Shrinking, recursively
-04:34 The limit of recursion
-05:07 The limit of recursion
-05:18 Time and Space Complexity
-05:48 Recursive or Loop?
-06:09 Common Mistakes
-06:33 Thanks for Watching
+01:53 How long should it be?
+02:17 Size and capacity
+02:42 Twice the room
+03:04 Why twice as long?
+03:32 Moving a song to the front
+03:57 Giving room back
+04:24 One call for each song
+04:56 Adding a song
+05:29 Searching, and space
+06:11 Time and Space Complexity
+06:41 Recursive or Loop?
+07:01 Common Mistakes
+07:26 Thanks for Watching
 ```
 
 ## Tags
@@ -94,4 +92,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-07:22.
+08:12.

@@ -23,20 +23,21 @@ CHAPTERS
 00:00 Introduction
 00:52 The Everyday Idea
 01:32 The Words
-02:04 Thinking recursively
-02:37 Thinking recursively
-03:15 The call stack
-03:46 The call stack
-04:04 Searching recursively
-04:33 Searching recursively
-04:59 Insertion, deletion and reversal, recursively
-05:32 Insertion, deletion and reversal, recursively
-06:10 The limit of recursion
-06:43 The limit of recursion
-07:02 Time and Space Complexity
-07:37 Recursive or Iterative?
-08:11 Common Mistakes
-08:38 Thanks for Watching
+02:04 A week in one array
+02:26 The total, one day at a time
+02:57 The hottest day
+03:14 One after another
+03:35 Half of it at a time
+04:06 Making room
+04:29 Closing a gap
+04:46 No room left
+05:10 A million readings
+05:48 Reading and searching
+06:22 Adding, taking out, and space
+06:58 Time and Space Complexity
+07:34 Recursive or Iterative?
+08:07 Common Mistakes
+08:35 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/arrays/01-static-array-v2
@@ -53,29 +54,30 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:52 The Everyday Idea
 01:32 The Words
-02:04 Thinking recursively
-02:37 Thinking recursively
-03:15 The call stack
-03:46 The call stack
-04:04 Searching recursively
-04:33 Searching recursively
-04:59 Insertion, deletion and reversal, recursively
-05:32 Insertion, deletion and reversal, recursively
-06:10 The limit of recursion
-06:43 The limit of recursion
-07:02 Time and Space Complexity
-07:37 Recursive or Iterative?
-08:11 Common Mistakes
-08:38 Thanks for Watching
+02:04 A week in one array
+02:26 The total, one day at a time
+02:57 The hottest day
+03:14 One after another
+03:35 Half of it at a time
+04:06 Making room
+04:29 Closing a gap
+04:46 No room left
+05:10 A million readings
+05:48 Reading and searching
+06:22 Adding, taking out, and space
+06:58 Time and Space Complexity
+07:34 Recursive or Iterative?
+08:07 Common Mistakes
+08:35 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-recursion, static array, recursive binary search, call stack, stack overflow, space complexity, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+recursion, static array, recursive binary search, call stack, stack overflow, space complexity, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-217 characters, under YouTube's 500 limit.
+208 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +96,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-09:27.
+09:21.

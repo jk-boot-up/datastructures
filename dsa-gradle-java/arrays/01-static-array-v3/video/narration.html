@@ -62,26 +62,26 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of the row of numbered lockers again. But now each locker holds a label, with an address, and the thing itself is kept somewhere else. The lockers do not care what the things are, so the same row works for books, or for bicycles. When the manager says, this row is for books only, nobody may store a bicycle's label there. That is a generic array: one design, any type, and a rule that is checked.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. T is the type parameter, filled in each time the class is used. Each place stores a reference, the address of an object. Equals asks whether two objects have the same contents. Compare to asks whether one is smaller, equal, or larger. And T extends comparable means: any type whose elements can be put in order.</p>
-<h2 id="4-one-class-any-element-type">4. One class, any element type</h2>
-<p>First, one class for any type. The same generic array holds the temperatures, as integers. It holds the day names, as strings. And it holds readings, a type of our own. The type is written in angle brackets, and the compiler checks it. Putting a word into the array of integers does not even compile.</p>
-<h2 id="5-one-class-any-element-type">5. One class, any element type</h2>
-<p>Here are the three arrays. The same class, the same code. Only the type in angle brackets changes. Integer, string, and reading.</p>
-<h2 id="6-inside-an-array-of-references">6. Inside: an array of references</h2>
-<p>What does the array really hold? Java cannot create an array of T directly, because T is forgotten when the program runs. So the class creates an array of comparable things, and casts it. Each place holds a reference: the address of an object stored elsewhere. Copying the array copies seven references, not seven objects. Both arrays point at the same objects.</p>
-<h2 id="7-inside-an-array-of-references">7. Inside: an array of references</h2>
-<p>Here is the picture. The array holds references, drawn as arrows. The objects themselves are elsewhere. Following the arrow is one more step than reading an int.</p>
-<h2 id="8-searching-with-equals-and-compareto">8. Searching with equals and compareTo</h2>
-<p>Now searching. With objects, double equals only asks: is this the very same object? A new string, Fri, made separately, is a different object, so double equals says false. So linear search uses the equals method, which compares the contents. Binary search needs order, so it uses compare to. It finds twenty four in three comparisons, and Thursday among the sorted day names in three as well.</p>
-<h2 id="9-searching-with-equals-and-compareto">9. Searching with equals and compareTo</h2>
-<p>Binary search on the sorted day names. The middle is Sunday. Thursday comes after it alphabetically, so go right. The middle of the right half is Tuesday. Thursday comes before it, so go left. And there is Thursday. Three comparisons.</p>
-<h2 id="10-insertion-deletion-overflow">10. Insertion, deletion, overflow</h2>
-<p>Insertion and deletion work exactly as before. Inserting a reading at index two shifts five references right. Deleting index zero shifts seven references left. Then one extra step: the freed place is set to null. Otherwise the array would keep the deleted object alive. And when all ten places are used, the next insertion is an overflow.</p>
-<h2 id="11-insertion-deletion-overflow">11. Insertion, deletion, overflow</h2>
-<p>Here is the array after the deletion. Seven references, in amber, shifted one place to the left. The place after them, which used to hold a copy of the last reference, is now null.</p>
-<h2 id="12-one-algorithm-many-orders">12. One algorithm, many orders</h2>
-<p>One algorithm, many orders. Find max is written once. For readings, it compares temperatures, and returns Thursday, twenty five degrees. For day names, it compares alphabetically, and returns Wednesday. Each type brings its own order. And there is no sum here, because adding needs numbers, and T can be any type.</p>
-<h2 id="13-one-algorithm-many-orders">13. One algorithm, many orders</h2>
-<p>Here is find max on the readings. Six comparisons, each asking a reading to compare itself with the largest so far. Thursday, at twenty five degrees, wins.</p>
+<h2 id="4-two-arrays-that-must-agree">4. Two arrays that must agree</h2>
+<p>An array keeps many values side by side, in one block of memory. A weather station has a week of temperatures in one array, and the names of the days in another. That works, until somebody sorts one array and forgets the other. Then every day has the wrong temperature, and nothing warns us.</p>
+<h2 id="5-one-array-of-whole-readings">5. One array of whole readings</h2>
+<p>It is better to keep the day and the temperature together, as one reading. For that, the array must be able to hold any type, not only numbers. In Java, the type is written in angle brackets, and the compiler refuses to put anything else in. Everything else about the array stays the same.</p>
+<h2 id="6-the-hottest-day">6. The hottest day</h2>
+<p>Which day was the hottest? Nobody knows in advance, so every reading is looked at once, and the hottest so far is remembered. That takes six comparisons for seven days, and the answer is Thursday. Only the way of comparing two readings belongs to the reading; the search is the same for every type.</p>
+<h2 id="7-one-after-another">7. One after another</h2>
+<p>Now we look for a day with twenty four degrees. In a week that is in no special order, there is only one way: look at Monday, then Tuesday, and go on until it is found. Here it takes five comparisons. This is called linear search.</p>
+<h2 id="8-half-of-it-at-a-time">8. Half of it at a time</h2>
+<p>If the readings are sorted from cold to hot, there is a faster way. Begin in the middle. Twenty two is too cold, so everything to the left is too cold as well, and half of the array is ruled out at once. The middle of the rest is twenty four, and we have it, after two comparisons. This is binary search. For a million readings, it needs only about twenty.</p>
+<h2 id="9-making-room">9. Making room</h2>
+<p>A reading was forgotten, and it belongs at place number two. But the readings stand shoulder to shoulder. So the last one moves one place to the right, then the one before it, and so on, until the place is free. Five readings move, for one that is added.</p>
+<h2 id="10-closing-a-gap">10. Closing a gap</h2>
+<p>The first reading was wrong, and is taken out. An array has no holes, so all seven readings behind it move one place to the left. The nearer to the front we add or take out, the more has to move.</p>
+<h2 id="11-no-room-left">11. No room left</h2>
+<p>Three more days come in, and all ten places are taken. The next reading has nowhere to go. The size of this array was chosen at the beginning, and it never changes. That is why it is called a static array. The program must say no, and it must not write past the end.</p>
+<h2 id="12-reading-and-searching">12. Reading and searching</h2>
+<p>Let us collect what everything costs. Reading or changing one place is one step, always. Linear search finds the first reading in one comparison, needs four on average, and seven at worst, one for each reading. So it grows with the array, and we write O of n. Binary search needs three at worst, and grows only with the logarithm, O of log n. But the array must be sorted.</p>
+<h2 id="13-adding-taking-out-and-space">13. Adding, taking out, and space</h2>
+<p>Adding at the end moves nothing, and adding at the front moves everything. On average, half of the readings move, so both adding and taking out are O of n. As for space, the array itself is all it needs, and the work on it takes only a few variables more. To sum up: an array reaches any place in one step, because its elements stand side by side. The price is that they have to move together, and that the block never grows.</p>
 <h2 id="14-time-and-space-complexity">14. Time and Space Complexity</h2>
 <p>Here are the costs in time and space. They are exactly the same as the int array. Access and update are order one. Traversal, linear search, maximum and reverse are order n. Binary search is order log n. Insertion and deletion are order n at the front. Generics change the element type, not the algorithm.</p>
 <h2 id="15-compared-with-related-structures">15. Compared With Related Structures</h2>
@@ -89,7 +89,7 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <h2 id="16-common-mistakes">16. Common Mistakes</h2>
 <p>Four mistakes to watch for. Comparing objects with double equals, which only checks for the very same object. Writing new T array, which does not compile. Leaving a reference in a freed place, which keeps the object alive. And using the class without a type in angle brackets, which switches the compiler's checks off.</p>
 <h2 id="17-thanks-for-watching">17. Thanks for Watching</h2>
-<p>That's the generic static array. If you remember one sentence, make it this one. Write the structure once with a type parameter, store references, and compare with equals and compare to. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Make readings order by day name, and see what find max returns. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series. Thanks for watching.</p>
+<p>That's the generic static array. If you remember one sentence, make it this one. Write the structure once with a type parameter, store references, and compare with equals and compare to. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Make readings order by day name, and see what find max returns. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series.</p>
 </main>
 <footer>Generated from <code>narration.md</code>; edit the Markdown, not this file.</footer>
 </body>

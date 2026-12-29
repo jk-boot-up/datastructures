@@ -62,38 +62,36 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of a queue of seven people. You want the total money in their pockets. You ask the first person. They ask the person behind them for the total from there to the end, and wait. That person asks the next, and waits too. The last person has nobody behind, so they answer at once. That is the base case. Then the answers travel back up, each person adding their own amount. While everyone waits, they are all standing in the queue. That is the call stack.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words a textbook uses. The base case is the smallest input, answered without calling again. The recursive case handles one element and calls the method for the rest. The call stack holds one frame for every call that is still waiting. The recursion depth is how many frames there are at once, and that is the extra memory used. If the depth is too great, the stack overflows.</p>
-<h2 id="4-thinking-recursively">4. Thinking recursively</h2>
-<p>First, how to think recursively. The sum of the week is the first temperature, plus the sum of the rest. And the sum of the rest is its first temperature, plus the sum of what is left. This keeps going until nothing is left. The sum of nothing is zero. That is the base case. The answer is one hundred and fifty four, and seven calls were waiting at the same time.</p>
-<h2 id="5-thinking-recursively">5. Thinking recursively</h2>
-<p>Here are the calls going down. Sum of zero is twenty one, plus sum of one. But it cannot add yet. It must wait for sum of one. Sum of one waits for sum of two, and so on.</p>
-<h2 id="6-thinking-recursively">6. Thinking recursively</h2>
-<p>At index seven there are no elements left. So sum of seven returns zero, without another call. That is the base case, and it is what stops the recursion. Now the answers travel back up, and each call adds its own element.</p>
-<h2 id="7-the-call-stack">7. The call stack</h2>
-<p>Where do the waiting calls live? On the call stack. Each call that has not finished keeps a frame, holding its own index. Traversal visits one element and calls itself for the rest. At the end, seven frames are on the stack at once. One frame per element. That is the cost of recursion: order n extra memory, where the loop used order one.</p>
-<h2 id="8-the-call-stack">8. The call stack</h2>
-<p>Here is the call stack. The first call is at the bottom. Each new call is pushed on top. Seven calls, seven frames. When the top one returns, it is popped, and the one below continues.</p>
-<h2 id="9-searching-recursively">9. Searching recursively</h2>
-<p>Now searching, recursively. Linear search asks: is the key here? If not, search the rest. Twenty four is found after five comparisons, five calls deep. Binary search asks: is the key in the left half or the right half? Then it searches only that half. On the sorted week, three comparisons, three calls deep.</p>
-<h2 id="10-searching-recursively">10. Searching recursively</h2>
-<p>Binary search for twenty four. The first call looks at the middle, twenty three. Too small, so it calls itself on the right half. The second call looks at twenty five. Too big, so it calls itself on the left part. The third call finds twenty four. Three calls deep.</p>
-<h2 id="11-insertion-deletion-and-reversal-recursively">11. Insertion, deletion and reversal, recursively</h2>
-<p>Insertion, deletion and reversal can also be recursive. To insert eighteen at index two, shift right calls itself from the last element down to index two. Five shifts, five calls deep. Deleting index zero shifts seven elements left, seven calls deep. And reverse swaps the two ends, then reverses what is between them. Three swaps, three calls deep.</p>
-<h2 id="12-insertion-deletion-and-reversal-recursively">12. Insertion, deletion and reversal, recursively</h2>
-<p>Here is the array after the insertion. Eighteen, in purple, is at index two. The five elements after it, in amber, were each moved by one call of shift right. Five calls, five frames.</p>
-<h2 id="13-insertion-deletion-and-reversal-recursively">13. Insertion, deletion and reversal, recursively</h2>
-<p>Here is reverse. The first call swaps the two ends. The second call swaps the next pair in. The third call swaps the pair next to the middle. The middle element has nothing to swap with. That is the base case.</p>
-<h2 id="14-the-limit-of-recursion">14. The limit of recursion</h2>
-<p>And the limit of recursion. Binary search on a million elements goes only twenty calls deep, because each call halves the range. Linear search on the same million needs one frame per element. The call stack runs out, and Java throws a stack overflow error. The loop version finishes, with order one extra memory. So, recurse when the depth is small, and use a loop for long linear passes.</p>
-<h2 id="15-the-limit-of-recursion">15. The limit of recursion</h2>
-<p>Here are the two depths side by side. Binary search, twenty frames. Linear search, a million frames, far more than the call stack can hold. The work is similar in style. The depth is what matters.</p>
-<h2 id="16-time-and-space-complexity">16. Time and Space Complexity</h2>
+<h2 id="4-a-week-in-one-array">4. A week in one array</h2>
+<p>An array keeps many values side by side, in one block of memory. This one holds a week of temperatures, from Monday to Sunday. It has ten places, and seven are in use. Any of them can be reached in a single step, because the computer calculates where it is.</p>
+<h2 id="5-the-total-one-day-at-a-time">5. The total, one day at a time</h2>
+<p>How can we add up the week without a loop? The total from Monday is Monday's temperature, plus the total from Tuesday. The total from Tuesday is Tuesday's temperature, plus the total from Wednesday. The function calls itself for a shorter and shorter week, until no days are left. This is called recursion. Each call waits for the answer of the next one.</p>
+<h2 id="6-the-hottest-day">6. The hottest day</h2>
+<p>Which day was the hottest? Nobody knows in advance, so every reading is looked at once, and the hottest so far is remembered. That takes six comparisons for seven days, and the answer is Thursday.</p>
+<h2 id="7-one-after-another">7. One after another</h2>
+<p>Now we look for a day with twenty four degrees. In a week that is in no special order, there is only one way: look at Monday, then Tuesday, and go on until it is found. Here it takes five comparisons. This is called linear search.</p>
+<h2 id="8-half-of-it-at-a-time">8. Half of it at a time</h2>
+<p>If the readings are sorted from cold to hot, there is a faster way. Begin in the middle. Twenty two is too cold, so everything to the left is too cold as well, and half of the array is ruled out at once. The middle of the rest is twenty four, and we have it, after two comparisons. This is binary search. For a million readings, it needs only about twenty.</p>
+<h2 id="9-making-room">9. Making room</h2>
+<p>A reading was forgotten, and it belongs at place number two. But the readings stand shoulder to shoulder. So the last one moves one place to the right, then the one before it, and so on, until the place is free. Five readings move, for one that is added.</p>
+<h2 id="10-closing-a-gap">10. Closing a gap</h2>
+<p>The first reading was wrong, and is taken out. An array has no holes, so all seven readings behind it move one place to the left. The nearer to the front we add or take out, the more has to move.</p>
+<h2 id="11-no-room-left">11. No room left</h2>
+<p>Three more days come in, and all ten places are taken. The next reading has nowhere to go. The size of this array was chosen at the beginning, and it never changes. That is why it is called a static array. The program must say no, and it must not write past the end.</p>
+<h2 id="12-a-million-readings">12. A million readings</h2>
+<p>Every loop can be written as a function that calls itself. But is it wise? Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. Binary search is different. A million can be halved only about twenty times, so only twenty calls wait. Recursion is fine when the calls are few, and long arrays are walked with loops.</p>
+<h2 id="13-reading-and-searching">13. Reading and searching</h2>
+<p>Let us collect what everything costs. Reading or changing one place is one step, always. Linear search finds the first reading in one comparison, needs four on average, and seven at worst, one for each reading. So it grows with the array, and we write O of n. Binary search needs three at worst, and grows only with the logarithm, O of log n. But the array must be sorted.</p>
+<h2 id="14-adding-taking-out-and-space">14. Adding, taking out, and space</h2>
+<p>Adding at the end moves nothing, and adding at the front moves everything. On average, half of the readings move, so both adding and taking out are O of n. As for space, each comparison or shift needs one waiting call, so walking along the array costs memory too. To sum up: an array reaches any place in one step, because its elements stand side by side. The price is that they have to move together, and that the block never grows.</p>
+<h2 id="15-time-and-space-complexity">15. Time and Space Complexity</h2>
 <p>Here are the costs. Access and update are order one, and are not recursive. Traversal, linear search, maximum and sum take order n time, and order n stack space, one frame per element. Binary search takes order log n time, and order log n stack space. Insertion and deletion shift up to n elements, with up to n frames. The loop versions take the same time, with order one extra space.</p>
-<h2 id="17-recursive-or-iterative">17. Recursive or Iterative?</h2>
+<h2 id="16-recursive-or-iterative">16. Recursive or Iterative?</h2>
 <p>Recursive or iterative? Both give the same answers, with the same number of steps. But recursion keeps a frame for every waiting call, and a loop does not. Binary search on a million elements needs only twenty frames, which is safe. Linear recursion on a million elements needs a million frames, and overflows. So recurse when the depth is logarithmic, and use a loop for long linear passes.</p>
-<h2 id="18-common-mistakes">18. Common Mistakes</h2>
+<h2 id="17-common-mistakes">17. Common Mistakes</h2>
 <p>Five mistakes to watch for. Forgetting the base case, so the recursion never stops. Calling again without making the problem smaller. A base case that an empty array never reaches. Shifting from the insertion position upwards, which overwrites the data. And linear recursion on large data, which overflows the stack.</p>
-<h2 id="19-thanks-for-watching">19. Thanks for Watching</h2>
-<p>That's the static array, written recursively. If you remember one sentence, make it this one. A recursive method handles one piece and calls itself for the rest, and every call still waiting costs a frame on the call stack. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Write a recursive method that checks whether the array is sorted, and find its base case. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series. Thanks for watching.</p>
+<h2 id="18-thanks-for-watching">18. Thanks for Watching</h2>
+<p>That's the static array, written recursively. If you remember one sentence, make it this one. A recursive method handles one piece and calls itself for the rest, and every call still waiting costs a frame on the call stack. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Write a recursive method that checks whether the array is sorted, and find its base case. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series.</p>
 </main>
 <footer>Generated from <code>narration.md</code>; edit the Markdown, not this file.</footer>
 </body>

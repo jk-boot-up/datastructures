@@ -23,20 +23,20 @@ CHAPTERS
 00:00 Introduction
 00:52 The Everyday Idea
 01:27 The Words
-01:51 The hunt in an array
-02:16 The hunt in an array
-02:33 Nodes and next pointers
-03:02 Nodes and next pointers
-03:20 Search, insertion and deletion
-03:57 Search, insertion and deletion
-04:31 Two pointers in the wrong order
-04:58 Two pointers in the wrong order
-05:14 Reversal, and the bill
-05:41 Reversal, and the bill
-05:56 Time and Space Complexity
-06:28 Compared With Related Structures
-06:57 Common Mistakes
-07:21 Thanks for Watching
+01:51 A treasure hunt
+02:15 Each clue points at the next
+02:44 Walking along the list
+03:01 A new first clue
+03:19 A clue in between
+03:39 Where is the barn?
+03:55 A clue is taken away
+04:22 The hunt in reverse
+04:40 Fast at the front
+05:00 Slow to search
+05:24 Time and Space Complexity
+05:56 Compared With Related Structures
+06:26 Common Mistakes
+06:50 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/linked-lists/01-singly-linked-list-v1
@@ -53,29 +53,29 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:52 The Everyday Idea
 01:27 The Words
-01:51 The hunt in an array
-02:16 The hunt in an array
-02:33 Nodes and next pointers
-03:02 Nodes and next pointers
-03:20 Search, insertion and deletion
-03:57 Search, insertion and deletion
-04:31 Two pointers in the wrong order
-04:58 Two pointers in the wrong order
-05:14 Reversal, and the bill
-05:41 Reversal, and the bill
-05:56 Time and Space Complexity
-06:28 Compared With Related Structures
-06:57 Common Mistakes
-07:21 Thanks for Watching
+01:51 A treasure hunt
+02:15 Each clue points at the next
+02:44 Walking along the list
+03:01 A new first clue
+03:19 A clue in between
+03:39 Where is the barn?
+03:55 A clue is taken away
+04:22 The hunt in reverse
+04:40 Fast at the front
+05:00 Slow to search
+05:24 Time and Space Complexity
+05:56 Compared With Related Structures
+06:26 Common Mistakes
+06:50 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-singly linked list, linked list java, node next pointer, linked list insert, linked list vs array, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+singly linked list, linked list java, node next pointer, linked list insert, linked list vs array, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-220 characters, under YouTube's 500 limit.
+211 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +94,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-08:05.
+07:32.

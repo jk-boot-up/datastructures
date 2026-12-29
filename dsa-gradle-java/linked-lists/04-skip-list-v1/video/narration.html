@@ -61,37 +61,35 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <h2 id="2-the-everyday-idea">2. The Everyday Idea</h2>
 <p>Think of a railway line with two kinds of train. The stopping train calls at every station. The express calls only at a few. To reach a small station near the end, you ride the express as far as it goes without overshooting. Then you change to the stopping train, for the last few stops. That is a skip list.</p>
 <h2 id="3-words-first">3. Words First</h2>
-<p>A few words, before we start. A level is one lane of arrows. Level one calls everywhere; higher levels skip. A station's height is how many levels it stands on. The head is a dummy start, on every level. And a coin toss decides how tall each new station is.</p>
-<h2 id="4-a-stopping-service-only">4. A stopping service only</h2>
-<p>First, a line with a stopping service only. Sixteen stations, in order, and every train calls at every one. To find Marden, at kilometre fifty seven, we start at the beginning, and follow one arrow at a time. Thirteen hops. A linked list has no middle to jump to.</p>
-<h2 id="5-a-stopping-service-only">5. A stopping service only</h2>
-<p>Here is the stopping line. One level, every station. The amber arrows are the search for Marden. It passes every station before it, one hop at a time. Thirteen hops.</p>
-<h2 id="6-express-lanes">6. Express lanes</h2>
-<p>Now we add express lanes. Every second station also stands on level two. Every fourth, on level three. And every eighth, on level four. Each station keeps one forward arrow for every level it stands on. And a head, at the start, stands on every level, so every search can begin at the top.</p>
-<h2 id="7-express-lanes">7. Express lanes</h2>
-<p>Here are the four levels. The bottom row is the stopping service, every station. Each row above skips more. The top row, level four, calls only at Hailey and Pinner. The column of H boxes on the left is the head, standing on every level.</p>
-<h2 id="8-ride-the-express-then-change">8. Ride the express, then change</h2>
-<p>Now we search for Marden again. Start at the top, on level four, and ride to Hailey. The next stop, Pinner, would go too far, so we drop to level three, and ride to Lydd. Then down, and down again, until the next station is Marden. Three hops, instead of thirteen.</p>
-<h2 id="9-ride-the-express-then-change">9. Ride the express, then change</h2>
-<p>Here is the search, in amber. Level four, from the head to Hailey. Level three, from Hailey to Lydd. Then down to level one, and one step onto Marden. Three hops. Ride the express as far as it goes, then change down.</p>
-<h2 id="10-ride-the-express-then-change">10. Ride the express, then change</h2>
-<p>Now remove Hailey. Hailey stood on four levels, so it is unlinked four times. On each level, the station before Hailey now points straight past it. Four arrows changed, and the express lanes are still in order.</p>
+<p>A few words, before we start. A level is one lane of pointers. Level one calls everywhere; higher levels skip. A station's height is how many levels it stands on. The head is a dummy start, on every level. And a coin toss decides how tall each new station is.</p>
+<h2 id="4-a-train-that-stops-everywhere">4. A train that stops everywhere</h2>
+<p>Here is a railway line with sixteen stations, in the order of their kilometres. The picture shows only the first letter of each name, from A for Ashford to P for Pinner. They are kept in a sorted linked list. To find the station at kilometre fifty seven, the train starts at the beginning and stops everywhere. It takes thirteen steps to reach Marden. A sorted array could be searched by halves, but a list has no middle to jump to.</p>
+<h2 id="5-express-lines-above-it">5. Express lines above it</h2>
+<p>So we build express lines above it. The slow line, level one, stops everywhere. On level two, a train stops at about half of the stations. On level three at about a quarter, and on level four at even fewer. This is a skip list. Each station has one pointer for each level that it stands on.</p>
+<h2 id="6-a-coin-decides">6. A coin decides</h2>
+<p>Who decides which stations get an express? A coin. Each new station is on the lowest line. Then a coin is tossed: heads, and it is on the next line as well; tails, and it is not. No planning is needed. With many stations, chance makes each level about half as long as the one below. Sixteen stations need only thirty pointers.</p>
+<h2 id="7-ride-the-express-then-change">7. Ride the express, then change</h2>
+<p>Now we look for kilometre fifty seven again. Take the top line, and ride as long as the next stop is not too far. Hailey is fine, but Pinner is past it. So change to the line below, and ride to Lydd. Go down again, and the next stop is Marden. Three steps instead of thirteen.</p>
+<h2 id="8-a-station-that-is-not-there">8. A station that is not there</h2>
+<p>And kilometre sixty? The way is the same, and it goes on from Marden to the next stop. That is Norley, at kilometre sixty two, which is already too far. On the lowest line nothing lies in between, so there is no such station. Four steps are enough to be sure.</p>
+<h2 id="9-a-station-opens">9. A station opens</h2>
+<p>A new station opens at kilometre fifty. On the way to its place, we remember where we changed lines. The coin puts Quarry on the lowest line only, so two pointers are set. No other station moves, and no other station changes its lines.</p>
+<h2 id="10-a-station-closes">10. A station closes</h2>
+<p>Hailey is closed, although it stands on all four lines. On each line, the station before it now points past it. That is four pointers. A tree would have to be put back in balance now, but a skip list leaves everything to chance, and needs no repair.</p>
 <h2 id="11-an-unlucky-coin">11. An unlucky coin</h2>
-<p>Now an unlucky coin. We build the same sixteen stations, with a coin that always lands tails. Every station gets height one. There is no express at all. Finding Marden takes thirteen hops again. A skip list is fast on average, not in every case.</p>
-<h2 id="12-an-unlucky-coin">12. An unlucky coin</h2>
-<p>Here is the unlucky line. Only the bottom row exists. Every search walks, one station at a time, just like the stopping service. The express lanes are a gift of the coin, not a promise.</p>
-<h2 id="13-the-bill-at-a-thousand-stations">13. The bill, at a thousand stations</h2>
-<p>And the bill, at a thousand stations. The fair coin builds eleven levels. A search takes nine point seven hops on average. The stopping service would take five hundred. The price is memory: about two arrows per station, instead of one. And the speed is an average, not a promise.</p>
-<h2 id="14-the-bill-at-a-thousand-stations">14. The bill, at a thousand stations</h2>
-<p>Here is where the arrows go. Every station has one. About half have a second. A quarter have a third. Add them up and you get about two arrows per station. That is the price of searching in ten hops instead of five hundred.</p>
-<h2 id="15-what-each-operation-costs">15. What Each Operation Costs</h2>
-<p>Let's put the costs side by side. A search takes about log two of n hops, on average. Log two of n just means how many times you can halve n: about ten for a thousand. Inserting is a search, plus two arrows per level. Removing is a search, plus one arrow per level. And the memory is about two arrows per value. Order log n, expected. Order n, with bad luck.</p>
-<h2 id="16-common-mistakes">16. Common Mistakes</h2>
-<p>Four mistakes to watch for. Not recording the last station before the target on every level, so the insert links in the wrong place. Setting the arrows in the wrong order, which loses the rest of a level. Using an unseeded coin in tests, so the counts change every run. And letting the height grow without a cap.</p>
-<h2 id="17-when-to-use-it">17. When To Use It</h2>
+<p>What if the coin always shows tails? Then there is only the slow line, and it takes thirteen steps to Marden again. This can happen, but with many stations it hardly ever does. And it depends only on the coin. No unlucky order of the stations can cause it.</p>
+<h2 id="12-what-a-search-costs">12. What a search costs</h2>
+<p>The demo looks for each of one thousand stations. It takes one step at best, about ten on average, and twenty four at worst. The plain list needs five hundred on average. So finding, adding and taking out are O of log n on average. The worst case is O of n, when the coin always shows tails.</p>
+<h2 id="13-the-memory-it-needs">13. The memory it needs</h2>
+<p>And the memory? One thousand stations have about two thousand pointers, two for each: O of n. To sum up: a skip list is a sorted linked list with express lines, and a coin decides who gets one. It is as fast as a balanced tree, and much easier to write.</p>
+<h2 id="14-what-each-operation-costs">14. What Each Operation Costs</h2>
+<p>Let's put the costs side by side. A search takes about log two of n steps, on average. Log two of n just means how many times you can halve n: about ten for a thousand. Inserting is a search, plus two pointers per level. Removing is a search, plus one pointer per level. And the memory is about two pointers per value. Order log n, expected. Order n, with bad luck.</p>
+<h2 id="15-common-mistakes">15. Common Mistakes</h2>
+<p>Four mistakes to watch for. Not recording the last station before the target on every level, so the insert links in the wrong place. Setting the pointers in the wrong order, which loses the rest of a level. Using an unseeded coin in tests, so the counts change every run. And letting the height grow without a cap.</p>
+<h2 id="16-when-to-use-it">16. When To Use It</h2>
 <p>So, when should you use a skip list? When you need ordered data, with fast search and change, and simple code. And when many threads change it at once, which is why Java's concurrent skip list map exists. Avoid it when you need a guaranteed worst case, or when the data never changes.</p>
-<h2 id="18-thanks-for-watching">18. Thanks for Watching</h2>
-<p>That's the skip list. If you remember one sentence, make it this one. Ride the express as far as it goes, then change down, and let coins decide where the express stops. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Trace the search for Kelby on the regular line, and count the hops. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series. Thanks for watching.</p>
+<h2 id="17-thanks-for-watching">17. Thanks for Watching</h2>
+<p>That's the skip list. If you remember one sentence, make it this one. Ride the express as far as it goes, then change down, and let coins decide where the express stops. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Trace the search for Kelby on the regular line, and count the steps. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series.</p>
 </main>
 <footer>Generated from <code>narration.md</code>; edit the Markdown, not this file.</footer>
 </body>

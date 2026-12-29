@@ -23,20 +23,21 @@ CHAPTERS
 00:00 Introduction
 00:43 The Everyday Idea
 01:08 The Words
-01:29 One class, any element type
-01:53 One class, any element type
-02:04 Node<T>: data is a reference
-02:26 Node<T>: data is a reference
-02:36 Search and deletion with equals
-03:02 Search and deletion with equals
-03:15 Deleting at both ends
-03:39 Deleting at both ends
-03:46 The same algorithm for every type
-04:09 The same algorithm for every type
-04:17 Time and Space Complexity
-04:41 Compared With Related Structures
-05:06 Common Mistakes
-05:27 Thanks for Watching
+01:29 A treasure hunt
+01:54 Each clue points at the next
+02:27 Walking along the list
+02:44 A new first clue
+03:02 A clue in between
+03:22 Where is the barn?
+03:38 A clue is taken away
+04:05 The hunt in reverse
+04:24 One list, any type
+04:44 Fast at the front
+05:03 Slow to search
+05:28 Time and Space Complexity
+05:52 Compared With Related Structures
+06:18 Common Mistakes
+06:38 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/linked-lists/01-singly-linked-list-v3
@@ -53,29 +54,30 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:43 The Everyday Idea
 01:08 The Words
-01:29 One class, any element type
-01:53 One class, any element type
-02:04 Node<T>: data is a reference
-02:26 Node<T>: data is a reference
-02:36 Search and deletion with equals
-03:02 Search and deletion with equals
-03:15 Deleting at both ends
-03:39 Deleting at both ends
-03:46 The same algorithm for every type
-04:09 The same algorithm for every type
-04:17 Time and Space Complexity
-04:41 Compared With Related Structures
-05:06 Common Mistakes
-05:27 Thanks for Watching
+01:29 A treasure hunt
+01:54 Each clue points at the next
+02:27 Walking along the list
+02:44 A new first clue
+03:02 A clue in between
+03:22 Where is the barn?
+03:38 A clue is taken away
+04:05 The hunt in reverse
+04:24 One list, any type
+04:44 Fast at the front
+05:03 Slow to search
+05:28 Time and Space Complexity
+05:52 Compared With Related Structures
+06:18 Common Mistakes
+06:38 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-generic linked list, java generics, Node<T>, singly linked list, equals vs ==, linked list java, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+generic linked list, java generics, Node<T>, singly linked list, equals vs ==, linked list java, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-218 characters, under YouTube's 500 limit.
+209 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +96,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-06:12.
+07:21.

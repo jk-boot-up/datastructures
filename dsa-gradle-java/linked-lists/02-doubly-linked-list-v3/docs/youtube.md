@@ -23,20 +23,20 @@ CHAPTERS
 00:00 Introduction
 00:37 The Everyday Idea
 00:55 The Words
-01:13 One class, any element type
-01:33 One class, any element type
-01:40 Node<T>: prev, a reference to the data, next
-01:57 Node<T>: prev, a reference to the data, next
-02:04 Both ends, and equals in the middle
-02:23 Both ends, and equals in the middle
-02:26 Deleting at the ends through head and tail
-02:40 Deleting at the ends through head and tail
-02:44 The same algorithm for every type
-03:03 The same algorithm for every type
-03:07 Time and Space Complexity
-03:30 Compared With Related Structures
-03:53 Common Mistakes
-04:08 Thanks for Watching
+01:13 Only forwards
+01:36 A pointer each way
+02:02 The bad photo goes
+02:18 Taking the last one
+02:35 Photos added anywhere
+02:57 Newest first
+03:15 The last photo
+03:37 One list, any type
+03:54 Fast at both ends
+04:09 Slow to search
+04:41 Time and Space Complexity
+05:05 Compared With Related Structures
+05:27 Common Mistakes
+05:43 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/linked-lists/02-doubly-linked-list-v3
@@ -53,29 +53,29 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:37 The Everyday Idea
 00:55 The Words
-01:13 One class, any element type
-01:33 One class, any element type
-01:40 Node<T>: prev, a reference to the data, next
-01:57 Node<T>: prev, a reference to the data, next
-02:04 Both ends, and equals in the middle
-02:23 Both ends, and equals in the middle
-02:26 Deleting at the ends through head and tail
-02:40 Deleting at the ends through head and tail
-02:44 The same algorithm for every type
-03:03 The same algorithm for every type
-03:07 Time and Space Complexity
-03:30 Compared With Related Structures
-03:53 Common Mistakes
-04:08 Thanks for Watching
+01:13 Only forwards
+01:36 A pointer each way
+02:02 The bad photo goes
+02:18 Taking the last one
+02:35 Photos added anywhere
+02:57 Newest first
+03:15 The last photo
+03:37 One list, any type
+03:54 Fast at both ends
+04:09 Slow to search
+04:41 Time and Space Complexity
+05:05 Compared With Related Structures
+05:27 Common Mistakes
+05:43 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-generic doubly linked list, java generics, LinkedList<E>, doubly linked list, Node<T>, equals, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+generic doubly linked list, java generics, LinkedList<E>, doubly linked list, Node<T>, equals, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-216 characters, under YouTube's 500 limit.
+207 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +94,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-04:51.
+06:23.

@@ -23,20 +23,19 @@ CHAPTERS
 00:00 Introduction
 00:47 The Everyday Idea
 01:25 The Words
-01:52 A recursive copy
-02:24 A recursive copy
-02:39 Growing
-03:07 Growing
-03:19 The middle, recursively
-03:44 The middle, recursively
-03:57 Shrinking, recursively
-04:22 Shrinking, recursively
-04:34 The limit of recursion
-05:03 The limit of recursion
-05:14 Time and Space Complexity
-05:44 Recursive or Loop?
-06:05 Common Mistakes
-06:29 Thanks for Watching
+01:52 How long should it be?
+02:18 Size and capacity
+02:42 Twice the room
+03:04 Why twice as long?
+03:33 Moving a song to the front
+03:57 Giving room back
+04:24 One call for each song
+04:56 Adding a song
+05:30 Searching, and space
+06:12 Time and Space Complexity
+06:41 Recursive or Loop?
+07:02 Common Mistakes
+07:27 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/arrays/02-dynamic-array-v2
@@ -53,29 +52,28 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:47 The Everyday Idea
 01:25 The Words
-01:52 A recursive copy
-02:24 A recursive copy
-02:39 Growing
-03:07 Growing
-03:19 The middle, recursively
-03:44 The middle, recursively
-03:57 Shrinking, recursively
-04:22 Shrinking, recursively
-04:34 The limit of recursion
-05:03 The limit of recursion
-05:14 Time and Space Complexity
-05:44 Recursive or Loop?
-06:05 Common Mistakes
-06:29 Thanks for Watching
+01:52 How long should it be?
+02:18 Size and capacity
+02:42 Twice the room
+03:04 Why twice as long?
+03:33 Moving a song to the front
+03:57 Giving room back
+04:24 One call for each song
+04:56 Adding a song
+05:30 Searching, and space
+06:12 Time and Space Complexity
+06:41 Recursive or Loop?
+07:02 Common Mistakes
+07:27 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-dynamic array, recursion, resize, call stack, stack overflow, amortized, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+dynamic array, recursion, resize, call stack, stack overflow, amortized, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-194 characters, under YouTube's 500 limit.
+185 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +92,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-07:18.
+08:13.

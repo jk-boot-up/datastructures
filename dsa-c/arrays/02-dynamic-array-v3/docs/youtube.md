@@ -23,20 +23,19 @@ CHAPTERS
 00:00 Introduction
 00:41 The Everyday Idea
 01:09 The Words
-01:36 One array type, any element type
-01:56 One array type, any element type
-02:06 Full? Double it, copying bytes
-02:27 Full? Double it, copying bytes
-02:38 The middle, and comparison functions
-03:06 The middle, and comparison functions
-03:16 Deleting, and giving memory back
-03:31 Deleting, and giving memory back
-03:38 The bill
-04:00 The bill
-04:10 Time and Space Complexity
-04:34 Compared With Related Structures
-04:54 Common Mistakes
-05:14 Thanks for Watching
+01:36 How long should it be?
+02:01 Size and capacity
+02:27 Twice the room
+02:49 Why twice as long?
+03:18 Moving a song to the front
+03:42 Giving room back
+04:09 Songs, numbers, anything
+04:46 Adding a song
+05:19 Searching, and space
+05:55 Time and Space Complexity
+06:19 Compared With Related Structures
+06:38 Common Mistakes
+06:59 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-c/arrays/02-dynamic-array-v3
@@ -53,20 +52,19 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:41 The Everyday Idea
 01:09 The Words
-01:36 One array type, any element type
-01:56 One array type, any element type
-02:06 Full? Double it, copying bytes
-02:27 Full? Double it, copying bytes
-02:38 The middle, and comparison functions
-03:06 The middle, and comparison functions
-03:16 Deleting, and giving memory back
-03:31 Deleting, and giving memory back
-03:38 The bill
-04:00 The bill
-04:10 Time and Space Complexity
-04:34 Compared With Related Structures
-04:54 Common Mistakes
-05:14 Thanks for Watching
+01:36 How long should it be?
+02:01 Size and capacity
+02:27 Twice the room
+02:49 Why twice as long?
+03:18 Moving a song to the front
+03:42 Giving room back
+04:09 Songs, numbers, anything
+04:46 Adding a song
+05:19 Searching, and space
+05:55 Time and Space Complexity
+06:19 Compared With Related Structures
+06:38 Common Mistakes
+06:59 Thanks for Watching
 ```
 
 ## Tags
@@ -94,4 +92,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-05:58.
+07:41.

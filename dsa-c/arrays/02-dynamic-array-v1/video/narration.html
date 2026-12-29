@@ -62,42 +62,30 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of a family moving house. They buy a house with a few spare bedrooms. Each new child takes a spare room, and nothing else changes. When every room is full, they move to a house twice the size, carrying everything across in one big move. Moving is hard work. But the new house is so much bigger that they will not move again for a long time. That is a dynamic array.</p>
 <h2 id="3-two-numbers-to-keep-apart">3. Two Numbers To Keep Apart</h2>
 <p>Two numbers, and it is important to keep them apart. The size is how many songs are stored. The capacity is how many places the array inside has, used or not. The difference is the spare room. And a resize means a new, bigger array, with every element copied across.</p>
-<h2 id="4-a-playlist-in-a-fixed-array">4. A playlist in a fixed array</h2>
-<p>First, the playlist in a fixed array of four places. Four songs fill it. A fifth song would be written past the end of the array. C does not stop you. The obvious fix is a new array, one place bigger, for every song. But each time, every song already there must be copied across. For a thousand songs, that is almost half a million copies.</p>
-<h2 id="5-a-playlist-in-a-fixed-array">5. A playlist in a fixed array</h2>
-<p>Here is the full array. Four places, numbered zero to three, and four songs. The fifth song would need index four, which does not exist. So the program stops.</p>
-<h2 id="6-a-playlist-in-a-fixed-array">6. A playlist in a fixed array</h2>
-<p>Growing by one place each time means copying everything, every time. The fifth song copies four. The sixth copies five. The seventh copies six. The copies grow with the array, and a thousand songs cost four hundred and ninety nine thousand, four hundred and ninety four of them.</p>
-<h2 id="7-size-and-capacity">7. Size and capacity</h2>
-<p>Now the dynamic array. Inside, it keeps an ordinary array, with room to spare. It remembers two numbers. The capacity: how many places it has. And the size: how many are in use. With three songs, the capacity is four and the size is three.</p>
-<h2 id="8-size-and-capacity">8. Size and capacity</h2>
-<p>Here it is. Four places inside, and three songs. The dashed place is spare. It is not part of the array yet. The size, three, points at it: that is where the next song will go.</p>
-<h2 id="9-size-and-capacity">9. Size and capacity</h2>
-<p>Adding Sunrise writes it into index three, and the size becomes four. One step. No copying. But now the size equals the capacity. There are no spare places left.</p>
-<h2 id="10-full-double-it">10. Full? Double it</h2>
-<p>Now the fifth song, with the array full. The dynamic array makes a new array, twice as big: eight places. It copies the four songs across, and then writes the new one. The next three songs cost one step each. The ninth song finds it full again, and it doubles to sixteen, copying eight.</p>
-<h2 id="11-full-double-it">11. Full? Double it</h2>
-<p>Here is the resize. The old array of four, and the new array of eight. The four songs are copied across, in purple. Paper Moon goes into index four. And now there are three spare places, so the next three songs cost one step each.</p>
-<h2 id="12-full-double-it">12. Full? Double it</h2>
-<p>Why is doubling so much cheaper? Because each resize buys as much room as everything copied so far. Four copies buy four free appends. Eight copies buy eight. For a thousand songs, the copies add up to one thousand and twenty. About one per song. Growing by one place cost almost five hundred times as much.</p>
-<h2 id="13-the-middle-and-the-spare-places">13. The middle, and the spare places</h2>
-<p>Now the middle of the array. Inserting an intro at the front shifts all nine songs one place to the right. Deleting index five shifts the four songs after it one place to the left. Now the capacity is sixteen, and the size is nine. Seven spare places.</p>
-<h2 id="14-the-middle-and-the-spare-places">14. The middle, and the spare places</h2>
-<p>To put the intro in index zero, every song must shift one place to the right, starting from the last. Nine shifts. The dynamic array made adding at the end cheap, but the front is still expensive.</p>
-<h2 id="15-the-middle-and-the-spare-places">15. The middle, and the spare places</h2>
-<p>After deleting one song, nine remain, in an array of sixteen places. The seven dashed places are spare. Asking for index nine is refused, because the array only holds nine songs, numbered zero to eight. Capacity is room. Size is what is stored.</p>
-<h2 id="16-the-bill">16. The bill</h2>
-<p>And the bill. Doubling leaves room to spare. At five hundred and thirteen songs, the array has one thousand and twenty four places. Five hundred and eleven are empty. And most appends take one step, but the one that resizes copies everything. At five hundred and twelve songs, one append copies all five hundred and twelve. Deleting gives memory back. When only a quarter of the places are in use, the capacity is halved.</p>
-<h2 id="17-the-bill">17. The bill</h2>
-<p>Here is the memory cost, drawn small. Five songs, just after a resize to eight places: three are spare. At five hundred and thirteen songs, it is five hundred and eleven. Doubling trades memory for speed.</p>
-<h2 id="18-time-and-space-complexity">18. Time and Space Complexity</h2>
+<h2 id="4-how-long-should-it-be">4. How long should it be?</h2>
+<p>A music player keeps a playlist in an array. But an array has a fixed length, and nobody knows how many songs will be added. With four places, the fifth song has nowhere to go. With ten thousand places, nearly all of them stay empty. We want an array that grows when it has to.</p>
+<h2 id="5-size-and-capacity">5. Size and capacity</h2>
+<p>A dynamic array has a plain array inside, and remembers two numbers. The size is how many songs there are. The capacity is how many would fit. The new playlist has a capacity of four. The first four songs go straight into the next free place, one step for each.</p>
+<h2 id="6-twice-the-room">6. Twice the room</h2>
+<p>Now comes the fifth song, and there is no room. So a new array is made, twice as long, with eight places. The four songs are copied over one by one, the fifth is written behind them, and the old array is given back. That was five steps instead of one.</p>
+<h2 id="7-why-twice-as-long">7. Why twice as long?</h2>
+<p>The next song is easy again: there is room, and nothing is copied. Why twice as long, and not just one place longer? With one more place, every single song would mean copying the whole list again. By doubling, each copy buys as many free places as there were songs. The longer the list, the rarer the copying.</p>
+<h2 id="8-moving-a-song-to-the-front">8. Moving a song to the front</h2>
+<p>Everything else works as in any array. To find Harbour, we look at one song after another, four in all. To move it to the front, it is taken out, and two songs close the gap. Then five songs make room at the front. Reading a song by its number is still one single step.</p>
+<h2 id="9-giving-room-back">9. Giving room back</h2>
+<p>When songs are taken off, the array should not stay long for ever. When only a quarter of it is used, it is made half as long. Why not already at one half? Because then one song more and one song less could mean copying every time. And from an empty playlist, nothing can be taken: the program says so.</p>
+<h2 id="10-adding-a-song">10. Adding a song</h2>
+<p>What does it cost to add a song? The demo adds one thousand and twenty five. Nearly always it is one step. At worst it is one thousand and twenty five, when everything is copied. But that is so rare that the average is only three steps. So adding at the end is called O of one, amortised: a single one may be slow, but spread over all of them, each one is cheap.</p>
+<h2 id="11-searching-and-space">11. Searching, and space</h2>
+<p>Searching looks at one song at best, at half of them on average, and at all of them at worst: O of n. Adding or taking out at the front moves every song, and at the end none. For space, the array may have twice as many places as songs, just after it has grown. To sum up: a dynamic array is an ordinary array that moves to a longer one before it is too late. Every programming language has one, and it is the list that you will use most.</p>
+<h2 id="12-time-and-space-complexity">12. Time and Space Complexity</h2>
 <p>Here are the costs in time and space. Append is order one amortised. That means one step on average, counting the rare resize, which costs order n. Get and update are order one. Insert and delete at a position are order n at the front, because of the shifts, and order one at the end. Linear search is order n. Every operation uses order one extra space, except a resize, which needs a whole new array.</p>
-<h2 id="19-common-mistakes">19. Common Mistakes</h2>
+<h2 id="13-common-mistakes">13. Common Mistakes</h2>
 <p>Four mistakes to watch for. Growing by a fixed amount, such as one place: the copies pile up. Always grow by a factor. Treating the capacity as the size: spare places are not elements. Forgetting to clear a deleted place, so its memory is never freed. And deleting from the front in a loop, which shifts every other element each time.</p>
-<h2 id="20-when-to-use-it">20. When To Use It</h2>
+<h2 id="14-when-to-use-it">14. When To Use It</h2>
 <p>So, when should you use a dynamic array? Almost always, as your default choice. It is fast to read by position, cheap to add to at the end, and compact. Avoid it when you work at the front or the middle a lot, or when no single append may ever pause. And you have used it already. Java's array list is exactly this. In C, you write it yourself, with malloc, or realloc.</p>
-<h2 id="21-thanks-for-watching">21. Thanks for Watching</h2>
-<p>That's the dynamic array. If you remember one sentence, make it this one. When the array is full, double it, and adding stays one step on average. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Change the growth to one and a half times, and count the copies for a thousand songs. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series. Thanks for watching.</p>
+<h2 id="15-thanks-for-watching">15. Thanks for Watching</h2>
+<p>That's the dynamic array. If you remember one sentence, make it this one. When the array is full, double it, and adding stays one step on average. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Change the growth to one and a half times, and count the copies for a thousand songs. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series.</p>
 </main>
 <footer>Generated from <code>narration.md</code>; edit the Markdown, not this file.</footer>
 </body>

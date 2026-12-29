@@ -23,20 +23,19 @@ CHAPTERS
 00:00 Introduction
 00:43 The Everyday Idea
 01:11 The Words
-01:31 The base case is last, not null
-01:59 The base case is last, not null
-02:08 One lap, recursively
-02:22 One lap, recursively
-02:28 Find recursively, link in O(1)
-02:54 Find recursively, link in O(1)
-03:01 Counting out, by a recursive formula
-03:28 Counting out, by a recursive formula
-03:35 The limit of recursion
-03:52 The limit of recursion
-03:56 Time and Space Complexity
-04:18 Recursive or Loop?
-04:35 Common Mistakes
-04:54 Thanks for Watching
+01:31 After the last player
+01:53 Joining the two ends
+02:18 Taking turns
+02:36 Eve joins
+02:59 Fay joins, and Ann leaves
+03:19 Every third one is out
+03:56 Where does it stop?
+04:28 What is quick
+04:50 What is slow
+05:22 Time and Space Complexity
+05:44 Recursive or Loop?
+06:00 Common Mistakes
+06:20 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/linked-lists/03-circular-linked-list-v2
@@ -53,29 +52,28 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:43 The Everyday Idea
 01:11 The Words
-01:31 The base case is last, not null
-01:59 The base case is last, not null
-02:08 One lap, recursively
-02:22 One lap, recursively
-02:28 Find recursively, link in O(1)
-02:54 Find recursively, link in O(1)
-03:01 Counting out, by a recursive formula
-03:28 Counting out, by a recursive formula
-03:35 The limit of recursion
-03:52 The limit of recursion
-03:56 Time and Space Complexity
-04:18 Recursive or Loop?
-04:35 Common Mistakes
-04:54 Thanks for Watching
+01:31 After the last player
+01:53 Joining the two ends
+02:18 Taking turns
+02:36 Eve joins
+02:59 Fay joins, and Ann leaves
+03:19 Every third one is out
+03:56 Where does it stop?
+04:28 What is quick
+04:50 What is slow
+05:22 Time and Space Complexity
+05:44 Recursive or Loop?
+06:00 Common Mistakes
+06:20 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-circular linked list, recursion, josephus problem, base case, call stack, stack overflow, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+circular linked list, recursion, josephus problem, base case, call stack, stack overflow, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-211 characters, under YouTube's 500 limit.
+202 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +92,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-05:36.
+06:59.

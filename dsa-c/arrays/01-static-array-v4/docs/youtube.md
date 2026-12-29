@@ -23,20 +23,21 @@ CHAPTERS
 00:00 Introduction
 00:50 The Everyday Idea
 01:24 The Words
-01:53 Recursion, for any element type
-02:21 Recursion, for any element type
-02:31 The same recursion, three types
-02:48 The same recursion, three types
-02:57 Comparison functions, recursively
-03:24 Comparison functions, recursively
-03:33 Insertion, deletion and reversal, recursively
-03:55 Insertion, deletion and reversal, recursively
-04:05 The limit of recursion
-04:34 The limit of recursion
-04:46 Time and Space Complexity
-05:16 The Four Static Arrays
-05:46 Common Mistakes
-06:08 Thanks for Watching
+01:53 Two arrays that must agree
+02:17 One array of whole readings
+02:56 The hottest day
+03:21 One after another
+03:42 Half of it at a time
+04:13 Making room
+04:36 Closing a gap
+04:53 No room left
+05:17 A million readings
+05:55 Reading and searching
+06:29 Adding, taking out, and space
+07:05 Time and Space Complexity
+07:35 The Four Static Arrays
+08:06 Common Mistakes
+08:27 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-c/arrays/01-static-array-v4
@@ -53,20 +54,21 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:50 The Everyday Idea
 01:24 The Words
-01:53 Recursion, for any element type
-02:21 Recursion, for any element type
-02:31 The same recursion, three types
-02:48 The same recursion, three types
-02:57 Comparison functions, recursively
-03:24 Comparison functions, recursively
-03:33 Insertion, deletion and reversal, recursively
-03:55 Insertion, deletion and reversal, recursively
-04:05 The limit of recursion
-04:34 The limit of recursion
-04:46 Time and Space Complexity
-05:16 The Four Static Arrays
-05:46 Common Mistakes
-06:08 Thanks for Watching
+01:53 Two arrays that must agree
+02:17 One array of whole readings
+02:56 The hottest day
+03:21 One after another
+03:42 Half of it at a time
+04:13 Making room
+04:36 Closing a gap
+04:53 No room left
+05:17 A million readings
+05:55 Reading and searching
+06:29 Adding, taking out, and space
+07:05 Time and Space Complexity
+07:35 The Four Static Arrays
+08:06 Common Mistakes
+08:27 Thanks for Watching
 ```
 
 ## Tags
@@ -94,4 +96,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-06:55.
+09:12.

@@ -23,20 +23,19 @@ CHAPTERS
 00:00 Introduction
 00:43 The Everyday Idea
 01:12 The Words
-01:39 One class, any element type
-02:08 One class, any element type
-02:19 Full? Double it, copying references
-02:45 Full? Double it, copying references
-03:00 The middle, and equals
-03:29 The middle, and equals
-03:43 Deleting clears references
-04:06 Deleting clears references
-04:17 The bill
-04:43 The bill
-04:58 Time and Space Complexity
-05:23 Compared With Related Structures
-05:49 Common Mistakes
-06:10 Thanks for Watching
+01:39 How long should it be?
+02:04 Size and capacity
+02:29 Twice the room
+02:53 Why twice as long?
+03:21 Moving a song to the front
+03:46 Giving room back
+04:12 Songs, numbers, anything
+04:35 Adding a song
+05:08 Searching, and space
+05:44 Time and Space Complexity
+06:09 Compared With Related Structures
+06:34 Common Mistakes
+06:56 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/arrays/02-dynamic-array-v3
@@ -53,29 +52,28 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:43 The Everyday Idea
 01:12 The Words
-01:39 One class, any element type
-02:08 One class, any element type
-02:19 Full? Double it, copying references
-02:45 Full? Double it, copying references
-03:00 The middle, and equals
-03:29 The middle, and equals
-03:43 Deleting clears references
-04:06 Deleting clears references
-04:17 The bill
-04:43 The bill
-04:58 Time and Space Complexity
-05:23 Compared With Related Structures
-05:49 Common Mistakes
-06:10 Thanks for Watching
+01:39 How long should it be?
+02:04 Size and capacity
+02:29 Twice the room
+02:53 Why twice as long?
+03:21 Moving a song to the front
+03:46 Giving room back
+04:12 Songs, numbers, anything
+04:35 Adding a song
+05:08 Searching, and space
+05:44 Time and Space Complexity
+06:09 Compared With Related Structures
+06:34 Common Mistakes
+06:56 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-java generics, dynamic array, arraylist, resizable array, equals, amortized, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+java generics, dynamic array, arraylist, resizable array, equals, amortized, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-198 characters, under YouTube's 500 limit.
+189 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +92,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-06:53.
+07:36.

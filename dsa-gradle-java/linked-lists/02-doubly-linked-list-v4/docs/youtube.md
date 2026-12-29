@@ -23,20 +23,21 @@ CHAPTERS
 00:00 Introduction
 00:41 The Everyday Idea
 01:00 The Words
-01:18 Recursion along prev, with equals
-01:40 Recursion along prev, with equals
-01:45 The same recursion, any type
-01:56 The same recursion, any type
-01:58 Both ends without recursion; the middle found recursively
-02:19 Both ends without recursion; the middle found recursively
-02:22 Reversal, recursively
-02:36 Reversal, recursively
-02:39 The limit of recursion
-02:54 The limit of recursion
-02:58 Time and Space Complexity
-03:19 The Four Doubly Linked Lists
-03:34 Common Mistakes
-03:50 Thanks for Watching
+01:18 Only forwards
+01:42 A pointer each way
+02:07 The bad photo goes
+02:24 Taking the last one
+02:40 Photos added anywhere
+03:03 Newest first
+03:21 The last photo
+03:42 How deep the calls go
+04:10 One list, any type
+04:27 Fast at both ends
+04:42 Slow to search
+05:19 Time and Space Complexity
+05:40 The Four Doubly Linked Lists
+05:56 Common Mistakes
+06:11 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/linked-lists/02-doubly-linked-list-v4
@@ -53,29 +54,30 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:41 The Everyday Idea
 01:00 The Words
-01:18 Recursion along prev, with equals
-01:40 Recursion along prev, with equals
-01:45 The same recursion, any type
-01:56 The same recursion, any type
-01:58 Both ends without recursion; the middle found recursively
-02:19 Both ends without recursion; the middle found recursively
-02:22 Reversal, recursively
-02:36 Reversal, recursively
-02:39 The limit of recursion
-02:54 The limit of recursion
-02:58 Time and Space Complexity
-03:19 The Four Doubly Linked Lists
-03:34 Common Mistakes
-03:50 Thanks for Watching
+01:18 Only forwards
+01:42 A pointer each way
+02:07 The bad photo goes
+02:24 Taking the last one
+02:40 Photos added anywhere
+03:03 Newest first
+03:21 The last photo
+03:42 How deep the calls go
+04:10 One list, any type
+04:27 Fast at both ends
+04:42 Slow to search
+05:19 Time and Space Complexity
+05:40 The Four Doubly Linked Lists
+05:56 Common Mistakes
+06:11 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-generic doubly linked list, recursion, java generics, Node<T>, call stack, stack overflow, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+generic doubly linked list, recursion, java generics, Node<T>, call stack, stack overflow, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-212 characters, under YouTube's 500 limit.
+203 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +96,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-04:33.
+06:53.

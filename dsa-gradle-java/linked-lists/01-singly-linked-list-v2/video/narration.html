@@ -62,34 +62,36 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Think of a treasure hunt run by a team of finders, one for each clue. You ask the first finder how many clues are left. They say: one, plus however many the next finder counts. And they wait. The next finder says the same, and waits. After the last clue there is nobody, and the answer is zero. That is the base case. Then the answers come back, each finder adding one.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. A list is either empty, or a node followed by a smaller list. The base case is the empty list, or the node you are looking for. The recursive case handles this node, and calls itself on the next. A method that changes the list returns the new first node. And the depth is one frame per node visited.</p>
-<h2 id="4-a-list-is-a-node-followed-by-a-smaller-list">4. A list is a node followed by a smaller list</h2>
-<p>First, the recursive view of a list. A list is either empty, or a node followed by a smaller list. So the count of a list is one, plus the count of the rest. And the count of the empty list is zero. That is the base case. The oak tree asks the old well, which asks the red gate, and so on, until the empty list answers zero. Six calls wait at once.</p>
-<h2 id="5-a-list-is-a-node-followed-by-a-smaller-list">5. A list is a node followed by a smaller list</h2>
-<p>Here is the call stack. One frame per clue, each waiting for the count of the rest. On top, the empty list answers zero, and the answers flow back down.</p>
-<h2 id="6-forwards-and-backwards">6. Forwards and backwards</h2>
-<p>Now display, forwards and backwards. Display prints this clue, then the rest. Display reverse prints the rest first, and this clue afterwards, on the way back. So the chest comes out first, and the oak tree last. Just two lines swapped, and the call stack does the reversing.</p>
-<h2 id="7-forwards-and-backwards">7. Forwards and backwards</h2>
-<p>Here is the order of printing. The calls go down from the oak tree to the chest. The printing happens on the way back, so the chest is first.</p>
-<h2 id="8-search-and-insertion-recursively">8. Search and insertion, recursively</h2>
-<p>Search and insertion, recursively. Search asks: is it this clue? If not, search the rest. The fountain is found at depth five. Insert at end goes all the way down, to the empty list after the chest. That empty list is replaced by the new node, and each call on the way back stores the result in its next pointer.</p>
-<h2 id="9-search-and-insertion-recursively">9. Search and insertion, recursively</h2>
-<p>Here is the insertion at the end. The recursion reached the empty list after the chest. The base case returned the new node, the island, and the chest stored it as its next.</p>
-<h2 id="10-deletion-and-reversal-recursively">10. Deletion and reversal, recursively</h2>
-<p>Deletion and reversal. Delete by key needs no previous pointer. The call holding the red gate returns the node after it, instead of itself. The call before stores that, and the red gate is skipped. Reverse reverses the rest of the list first. Then it hangs this node on the end. The chest comes back up as the new head.</p>
-<h2 id="11-deletion-and-reversal-recursively">11. Deletion and reversal, recursively</h2>
-<p>Here is one step of reverse. The rest of the list, from the fountain on, is already reversed. The fountain is pointed back at the bridge, and the bridge's next becomes null.</p>
-<h2 id="12-the-limit-of-recursion">12. The limit of recursion</h2>
-<p>And the limit. We build a million nodes, inserting at the beginning, with no recursion at all. Then we count them recursively. One frame per node. The call stack runs out, and Java throws a stack overflow error. The loop version counts them with order one extra space.</p>
-<h2 id="13-the-limit-of-recursion">13. The limit of recursion</h2>
-<p>One count call per node, all waiting. A million is far too many.</p>
-<h2 id="14-time-and-space-complexity">14. Time and Space Complexity</h2>
+<h2 id="4-a-treasure-hunt">4. A treasure hunt</h2>
+<p>Somebody prepares a treasure hunt. The clues are hidden at the oak, at the bridge and in the barn. The route is written down in an array, and then a new first clue is wanted. All three clues have to move one place. With a thousand clues, all one thousand would move, for a single new one.</p>
+<h2 id="5-each-clue-points-at-the-next">5. Each clue points at the next</h2>
+<p>In a real treasure hunt it is much easier. Each clue only says where the next one is. A linked list works in the same way. Each element is a node, which holds a value and a pointer to the next node. The last one points at nothing, which is called null. The list itself only remembers the first node, the head.</p>
+<h2 id="6-walking-along-the-list">6. Walking along the list</h2>
+<p>How many clues are there? This is written with a function that calls itself. The number of clues from here is one, plus the number of clues from the next node on. When there is no next node, the answer is zero, and the waiting calls add up their ones.</p>
+<h2 id="7-a-new-first-clue">7. A new first clue</h2>
+<p>Now the gate becomes the first clue. The gate points at the oak, and the head points at the gate. Two pointers are set, and nothing moves. It would be just as quick in a list of a million clues.</p>
+<h2 id="8-a-clue-in-between">8. A clue in between</h2>
+<p>The well goes in between the oak and the bridge. First we walk to the oak. Then the well points at the bridge, and the oak points at the well. The change itself is quick again. What takes time is the walk to the right place.</p>
+<h2 id="9-where-is-the-barn">9. Where is the barn?</h2>
+<p>To find the barn, we start at the head and look at one node after another. It is the fifth. If a place is not in the list at all, we only know it after every node has been looked at.</p>
+<h2 id="10-a-clue-is-taken-away">10. A clue is taken away</h2>
+<p>The bridge is closed, so its clue must go. The well simply points past it, at the barn. The bridge is not on the route any more, and its memory is given back. To take the first clue away, the head moves on. The last one is harder: we must walk to the node before it, because a node does not know who points at it.</p>
+<h2 id="11-the-hunt-in-reverse">11. The hunt in reverse</h2>
+<p>Next year the hunt runs the other way. No node moves. We walk along the list once, and turn each pointer round, so that it points at the node before. At the end, the old last node is the new head.</p>
+<h2 id="12-how-deep-the-calls-go">12. How deep the calls go</h2>
+<p>A function that calls itself for each node is short and easy to read. Each call that waits needs a little memory, on a part of the memory called the call stack. That part is not large. With a million elements it is full, and the program is stopped. A loop needs one pointer, however long the list is. So real programs walk long lists with loops.</p>
+<h2 id="13-fast-at-the-front">13. Fast at the front</h2>
+<p>What does it all cost? Adding or taking away at the front is one step, in the best, the average and the worst case. That is O of one. At the end, the whole list must be walked every time, which is O of n.</p>
+<h2 id="14-slow-to-search">14. Slow to search</h2>
+<p>Searching among one thousand nodes takes one step at best, about five hundred on average, and a thousand at worst: O of n. For space, each element needs one more pointer. The functions that call themselves also need one waiting call for each node. To sum up: a linked list is quick to change, and slow to look things up in. An array is the other way round.</p>
+<h2 id="15-time-and-space-complexity">15. Time and Space Complexity</h2>
 <p>Here are the costs. Insertion and deletion at the beginning are order one, and not recursive. Count, display and search are order n time, and order n stack. So are insertion and deletion at the end, and reverse. The loop version takes the same time, with order one extra space.</p>
-<h2 id="15-recursive-or-loop">15. Recursive or Loop?</h2>
+<h2 id="16-recursive-or-loop">16. Recursive or Loop?</h2>
 <p>Recursive or loop? Every operation takes the same time either way. Recursion adds one frame per node. Some operations are simpler recursively: display in reverse, delete by key, and reverse. But on a million nodes, only the loop finishes.</p>
-<h2 id="16-common-mistakes">16. Common Mistakes</h2>
+<h2 id="17-common-mistakes">17. Common Mistakes</h2>
 <p>Four mistakes to watch for. Calling the recursive method without storing the node it returns. Forgetting the base case for the empty list. In reverse, forgetting to set the next pointer to null, which makes a cycle. And recursing over a long list.</p>
-<h2 id="17-thanks-for-watching">17. Thanks for Watching</h2>
-<p>That's the singly linked list, written recursively. If you remember one sentence, make it this one. A list is empty, or a node followed by a smaller list, and every recursive operation follows that shape. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Write a recursive insert that keeps the list in alphabetical order. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series. Thanks for watching.</p>
+<h2 id="18-thanks-for-watching">18. Thanks for Watching</h2>
+<p>That's the singly linked list, written recursively. If you remember one sentence, make it this one. A list is empty, or a node followed by a smaller list, and every recursive operation follows that shape. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Write a recursive insert that keeps the list in alphabetical order. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series.</p>
 </main>
 <footer>Generated from <code>narration.md</code>; edit the Markdown, not this file.</footer>
 </body>

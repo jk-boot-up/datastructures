@@ -23,20 +23,20 @@ CHAPTERS
 00:00 Introduction
 00:46 The Everyday Idea
 01:18 The Words
-01:45 One array type, any element type
-02:13 One array type, any element type
-02:24 Inside: bytes and an element size
-02:52 Inside: bytes and an element size
-03:03 Searching with comparison functions
-03:36 Searching with comparison functions
-03:47 Insertion, deletion, overflow
-04:11 Insertion, deletion, overflow
-04:23 One algorithm, many orders
-04:49 One algorithm, many orders
-04:58 Time and Space Complexity
-05:26 Compared With Related Structures
-05:50 Common Mistakes
-06:14 Thanks for Watching
+01:45 Two arrays that must agree
+02:09 One array of whole readings
+02:47 The hottest day
+03:12 One after another
+03:34 Half of it at a time
+04:05 Making room
+04:27 Closing a gap
+04:44 No room left
+05:09 Reading and searching
+05:43 Adding, taking out, and space
+06:18 Time and Space Complexity
+06:46 Compared With Related Structures
+07:10 Common Mistakes
+07:34 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-c/arrays/01-static-array-v3
@@ -53,20 +53,20 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:46 The Everyday Idea
 01:18 The Words
-01:45 One array type, any element type
-02:13 One array type, any element type
-02:24 Inside: bytes and an element size
-02:52 Inside: bytes and an element size
-03:03 Searching with comparison functions
-03:36 Searching with comparison functions
-03:47 Insertion, deletion, overflow
-04:11 Insertion, deletion, overflow
-04:23 One algorithm, many orders
-04:49 One algorithm, many orders
-04:58 Time and Space Complexity
-05:26 Compared With Related Structures
-05:50 Common Mistakes
-06:14 Thanks for Watching
+01:45 Two arrays that must agree
+02:09 One array of whole readings
+02:47 The hottest day
+03:12 One after another
+03:34 Half of it at a time
+04:05 Making room
+04:27 Closing a gap
+04:44 No room left
+05:09 Reading and searching
+05:43 Adding, taking out, and space
+06:18 Time and Space Complexity
+06:46 Compared With Related Structures
+07:10 Common Mistakes
+07:34 Thanks for Watching
 ```
 
 ## Tags
@@ -94,4 +94,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-07:01.
+08:19.

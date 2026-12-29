@@ -23,20 +23,20 @@ CHAPTERS
 00:00 Introduction
 00:44 The Everyday Idea
 01:17 The Words
-01:39 A recursive copy of references
-02:08 A recursive copy of references
-02:18 Growing, and any type
-02:38 Growing, and any type
-02:43 The middle, and equals, recursively
-03:09 The middle, and equals, recursively
-03:18 Shrinking, recursively
-03:34 Shrinking, recursively
-03:41 The limit of recursion
-04:06 The limit of recursion
-04:12 Time and Space Complexity
-04:38 The Four Dynamic Arrays
-05:00 Common Mistakes
-05:18 Thanks for Watching
+01:39 How long should it be?
+02:04 Size and capacity
+02:30 Twice the room
+02:53 Why twice as long?
+03:21 Moving a song to the front
+03:45 Giving room back
+04:12 Songs, numbers, anything
+04:35 One call for each song
+05:07 Adding a song
+05:40 Searching, and space
+06:22 Time and Space Complexity
+06:47 The Four Dynamic Arrays
+07:09 Common Mistakes
+07:28 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/arrays/02-dynamic-array-v4
@@ -53,29 +53,29 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:44 The Everyday Idea
 01:17 The Words
-01:39 A recursive copy of references
-02:08 A recursive copy of references
-02:18 Growing, and any type
-02:38 Growing, and any type
-02:43 The middle, and equals, recursively
-03:09 The middle, and equals, recursively
-03:18 Shrinking, recursively
-03:34 Shrinking, recursively
-03:41 The limit of recursion
-04:06 The limit of recursion
-04:12 Time and Space Complexity
-04:38 The Four Dynamic Arrays
-05:00 Common Mistakes
-05:18 Thanks for Watching
+01:39 How long should it be?
+02:04 Size and capacity
+02:30 Twice the room
+02:53 Why twice as long?
+03:21 Moving a song to the front
+03:45 Giving room back
+04:12 Songs, numbers, anything
+04:35 One call for each song
+05:07 Adding a song
+05:40 Searching, and space
+06:22 Time and Space Complexity
+06:47 The Four Dynamic Arrays
+07:09 Common Mistakes
+07:28 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-java generics, dynamic array, recursion, arraylist, call stack, stack overflow, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+java generics, dynamic array, recursion, arraylist, call stack, stack overflow, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-201 characters, under YouTube's 500 limit.
+192 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +94,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-06:04.
+08:12.

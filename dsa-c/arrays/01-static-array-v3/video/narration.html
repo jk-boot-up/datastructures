@@ -62,26 +62,26 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <p>Picture a row of identical lockers, and a caretaker who is told only one thing: every box here is twelve centimetres wide. The caretaker finds locker three at once, three times twelve centimetres along. And can move boxes along, without knowing what is inside. To compare two boxes, the caretaker needs a helper who knows the contents. That helper is the comparison function.</p>
 <h2 id="3-the-words">3. The Words</h2>
 <p>The words. Void pointer: a pointer to memory of unknown type. Element size: how many bytes one element takes. Mem copy: copies bytes without knowing what they mean. A comparison function returns negative, zero, or positive. And type safety is what the void pointer gives up.</p>
-<h2 id="4-one-array-type-any-element-type">4. One array type, any element type</h2>
-<p>First, one array type, for any element type. The same functions hold the temperatures, as integers. They hold the day names. And they hold readings, a struct of our own. But there is a catch. The compiler cannot check the type any more. Passing a day name to the array of temperatures would compile without a warning.</p>
-<h2 id="5-one-array-type-any-element-type">5. One array type, any element type</h2>
-<p>Here are two of the arrays. The same functions, the same loops. Only the element size and the helper functions differ.</p>
-<h2 id="6-inside-bytes-and-an-element-size">6. Inside: bytes and an element size</h2>
-<p>What does the array really hold? Bytes, and an element size. Four bytes for an integer, eight for a pointer to text, twelve for a reading. Element three of the readings starts three times twelve bytes from the beginning: byte thirty six. And copying the array of names copies the pointers, so both arrays point at the same text.</p>
-<h2 id="7-inside-bytes-and-an-element-size">7. Inside: bytes and an element size</h2>
-<p>Here are the readings. Each takes twelve bytes. Element three starts at byte thirty six: one calculation, as for any array.</p>
-<h2 id="8-searching-with-comparison-functions">8. Searching with comparison functions</h2>
-<p>Now searching. The array cannot compare elements itself, so every search is given a comparison function. For the day names, the function uses string compare, which compares the letters. So a day name typed by the user is found. Double equals would compare the addresses, and say they are different. Binary search uses the same function to decide which half to keep: three comparisons.</p>
-<h2 id="9-searching-with-comparison-functions">9. Searching with comparison functions</h2>
-<p>Binary search on the sorted names. Sunday, then Tuesday, then Thursday. Three calls to the comparison function.</p>
-<h2 id="10-insertion-deletion-overflow">10. Insertion, deletion, overflow</h2>
-<p>Insertion and deletion work as before, with whole elements. Inserting a reading at index two shifts five readings, twelve bytes each. Deleting index zero copies the reading out, and shifts seven. And when all ten places are used, the next insertion is an overflow.</p>
-<h2 id="11-insertion-deletion-overflow">11. Insertion, deletion, overflow</h2>
-<p>Here is the array after the insertion. The new reading, in purple, at index two. Five readings, in amber, each moved one place right.</p>
-<h2 id="12-one-algorithm-many-orders">12. One algorithm, many orders</h2>
-<p>One algorithm, many orders. Find max is written once. Given the comparison of temperatures, it returns Thursday. Given the comparison of names, it returns Wednesday. The order lives in the function you pass in. And that is exactly how the standard library's quick sort and binary search work.</p>
-<h2 id="13-one-algorithm-many-orders">13. One algorithm, many orders</h2>
-<p>Here is find max with the temperature comparison. Thursday, at twenty five degrees.</p>
+<h2 id="4-two-arrays-that-must-agree">4. Two arrays that must agree</h2>
+<p>An array keeps many values side by side, in one block of memory. A weather station has a week of temperatures in one array, and the names of the days in another. That works, until somebody sorts one array and forgets the other. Then every day has the wrong temperature, and nothing warns us.</p>
+<h2 id="5-one-array-of-whole-readings">5. One array of whole readings</h2>
+<p>It is better to keep the day and the temperature together, as one reading. For that, the array must be able to hold any type, not only numbers. The C language has no special feature for this. The structure works with pointers that may point at anything, and the program hands over small functions that know how to compare or print one element. The compiler cannot notice a wrong type, so here the programmer has to be careful. Everything else about the array stays the same.</p>
+<h2 id="6-the-hottest-day">6. The hottest day</h2>
+<p>Which day was the hottest? Nobody knows in advance, so every reading is looked at once, and the hottest so far is remembered. That takes six comparisons for seven days, and the answer is Thursday. Only the way of comparing two readings belongs to the reading; the search is the same for every type.</p>
+<h2 id="7-one-after-another">7. One after another</h2>
+<p>Now we look for a day with twenty four degrees. In a week that is in no special order, there is only one way: look at Monday, then Tuesday, and go on until it is found. Here it takes five comparisons. This is called linear search.</p>
+<h2 id="8-half-of-it-at-a-time">8. Half of it at a time</h2>
+<p>If the readings are sorted from cold to hot, there is a faster way. Begin in the middle. Twenty two is too cold, so everything to the left is too cold as well, and half of the array is ruled out at once. The middle of the rest is twenty four, and we have it, after two comparisons. This is binary search. For a million readings, it needs only about twenty.</p>
+<h2 id="9-making-room">9. Making room</h2>
+<p>A reading was forgotten, and it belongs at place number two. But the readings stand shoulder to shoulder. So the last one moves one place to the right, then the one before it, and so on, until the place is free. Five readings move, for one that is added.</p>
+<h2 id="10-closing-a-gap">10. Closing a gap</h2>
+<p>The first reading was wrong, and is taken out. An array has no holes, so all seven readings behind it move one place to the left. The nearer to the front we add or take out, the more has to move.</p>
+<h2 id="11-no-room-left">11. No room left</h2>
+<p>Three more days come in, and all ten places are taken. The next reading has nowhere to go. The size of this array was chosen at the beginning, and it never changes. That is why it is called a static array. The program must say no, and it must not write past the end.</p>
+<h2 id="12-reading-and-searching">12. Reading and searching</h2>
+<p>Let us collect what everything costs. Reading or changing one place is one step, always. Linear search finds the first reading in one comparison, needs four on average, and seven at worst, one for each reading. So it grows with the array, and we write O of n. Binary search needs three at worst, and grows only with the logarithm, O of log n. But the array must be sorted.</p>
+<h2 id="13-adding-taking-out-and-space">13. Adding, taking out, and space</h2>
+<p>Adding at the end moves nothing, and adding at the front moves everything. On average, half of the readings move, so both adding and taking out are O of n. As for space, the array itself is all it needs, and the work on it takes only a few variables more. To sum up: an array reaches any place in one step, because its elements stand side by side. The price is that they have to move together, and that the block never grows.</p>
 <h2 id="14-time-and-space-complexity">14. Time and Space Complexity</h2>
 <p>Here are the costs. They are the same as the int array. Access and update are order one. Traversal, linear search, maximum and reverse are order n. Binary search is order log n. Insertion and deletion at the front are order n. Each comparison is now a function call, which costs a little time.</p>
 <h2 id="15-compared-with-related-structures">15. Compared With Related Structures</h2>
@@ -89,7 +89,7 @@ try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <h2 id="16-common-mistakes">16. Common Mistakes</h2>
 <p>Four mistakes to watch for. Passing the wrong element size, such as the size of a pointer instead of the struct. In an array of pointers, forgetting to dereference once in the comparison. Returning x minus y, which can overflow. And comparing strings with double equals.</p>
 <h2 id="17-thanks-for-watching">17. Thanks for Watching</h2>
-<p>That's the generic static array in C. If you remember one sentence, make it this one. Bytes, an element size, and a comparison function let one array hold any type, at the price of type safety. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Sort the readings with the standard library's quick sort, and search them with its binary search. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series. Thanks for watching.</p>
+<p>That's the generic static array in C. If you remember one sentence, make it this one. Bytes, an element size, and a comparison function let one array hold any type, at the price of type safety. The full source code, written notes, pictures, and an animated walkthrough are all in the repository. Here is one exercise to try. Sort the readings with the standard library's quick sort, and search them with its binary search. If this helped, a like really does help other people find it. And subscribe, if you'd like the rest of the series.</p>
 </main>
 <footer>Generated from <code>narration.md</code>; edit the Markdown, not this file.</footer>
 </body>

@@ -23,20 +23,20 @@ CHAPTERS
 00:00 Introduction
 00:44 The Everyday Idea
 01:11 The Words
-01:30 The same recursion in both directions
-01:58 The same recursion in both directions
-02:09 Both ends need no recursion
-02:29 Both ends need no recursion
-02:37 Find recursively, link in O(1)
-03:04 Find recursively, link in O(1)
-03:11 Reversal, recursively
-03:30 Reversal, recursively
-03:33 The limit of recursion
-03:51 The limit of recursion
-03:56 Time and Space Complexity
-04:24 Recursive or Loop?
-04:41 Common Mistakes
-05:01 Thanks for Watching
+01:30 Only forwards
+01:54 A pointer each way
+02:19 The bad photo goes
+02:36 Taking the last one
+02:52 Photos added anywhere
+03:14 Newest first
+03:33 The last photo
+03:54 How deep the calls go
+04:22 Fast at both ends
+04:37 Slow to search
+05:14 Time and Space Complexity
+05:43 Recursive or Loop?
+05:59 Common Mistakes
+06:20 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/linked-lists/02-doubly-linked-list-v2
@@ -53,29 +53,29 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:44 The Everyday Idea
 01:11 The Words
-01:30 The same recursion in both directions
-01:58 The same recursion in both directions
-02:09 Both ends need no recursion
-02:29 Both ends need no recursion
-02:37 Find recursively, link in O(1)
-03:04 Find recursively, link in O(1)
-03:11 Reversal, recursively
-03:30 Reversal, recursively
-03:33 The limit of recursion
-03:51 The limit of recursion
-03:56 Time and Space Complexity
-04:24 Recursive or Loop?
-04:41 Common Mistakes
-05:01 Thanks for Watching
+01:30 Only forwards
+01:54 A pointer each way
+02:19 The bad photo goes
+02:36 Taking the last one
+02:52 Photos added anywhere
+03:14 Newest first
+03:33 The last photo
+03:54 How deep the calls go
+04:22 Fast at both ends
+04:37 Slow to search
+05:14 Time and Space Complexity
+05:43 Recursive or Loop?
+05:59 Common Mistakes
+06:20 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-doubly linked list, recursion, recursive linked list, reverse doubly linked list, call stack, stack overflow, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+doubly linked list, recursion, recursive linked list, reverse doubly linked list, call stack, stack overflow, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-231 characters, under YouTube's 500 limit.
+222 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +94,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-05:46.
+07:03.

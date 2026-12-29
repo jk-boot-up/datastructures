@@ -23,20 +23,22 @@ CHAPTERS
 00:00 Introduction
 00:44 The Everyday Idea
 01:11 The Words
-01:34 Recursion over Node<T>, with equals
-01:59 Recursion over Node<T>, with equals
-02:09 The same recursion, any type
-02:29 The same recursion, any type
-02:38 Insertion, recursively
-02:59 Insertion, recursively
-03:09 Deletion and reversal, recursively
-03:31 Deletion and reversal, recursively
-03:39 The limit of recursion
-03:58 The limit of recursion
-04:02 Time and Space Complexity
-04:25 The Four Singly Linked Lists
-04:44 Common Mistakes
-04:58 Thanks for Watching
+01:34 A treasure hunt
+01:59 Each clue points at the next
+02:32 Walking along the list
+02:53 A new first clue
+03:11 A clue in between
+03:31 Where is the barn?
+03:47 A clue is taken away
+04:15 The hunt in reverse
+04:33 How deep the calls go
+05:03 One list, any type
+05:24 Fast at the front
+05:43 Slow to search
+06:14 Time and Space Complexity
+06:37 The Four Singly Linked Lists
+06:56 Common Mistakes
+07:10 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/linked-lists/01-singly-linked-list-v4
@@ -53,29 +55,31 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:44 The Everyday Idea
 01:11 The Words
-01:34 Recursion over Node<T>, with equals
-01:59 Recursion over Node<T>, with equals
-02:09 The same recursion, any type
-02:29 The same recursion, any type
-02:38 Insertion, recursively
-02:59 Insertion, recursively
-03:09 Deletion and reversal, recursively
-03:31 Deletion and reversal, recursively
-03:39 The limit of recursion
-03:58 The limit of recursion
-04:02 Time and Space Complexity
-04:25 The Four Singly Linked Lists
-04:44 Common Mistakes
-04:58 Thanks for Watching
+01:34 A treasure hunt
+01:59 Each clue points at the next
+02:32 Walking along the list
+02:53 A new first clue
+03:11 A clue in between
+03:31 Where is the barn?
+03:47 A clue is taken away
+04:15 The hunt in reverse
+04:33 How deep the calls go
+05:03 One list, any type
+05:24 Fast at the front
+05:43 Slow to search
+06:14 Time and Space Complexity
+06:37 The Four Singly Linked Lists
+06:56 Common Mistakes
+07:10 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-generic linked list, recursive linked list, java generics, recursion, Node<T>, call stack, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+generic linked list, recursive linked list, java generics, recursion, Node<T>, call stack, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-212 characters, under YouTube's 500 limit.
+203 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +98,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-05:42.
+07:52.

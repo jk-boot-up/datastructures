@@ -23,20 +23,18 @@ CHAPTERS
 00:00 Introduction
 00:49 The Everyday Idea
 01:22 Two Numbers To Keep Apart
-01:47 A playlist in a fixed array
-02:16 A playlist in a fixed array
-02:56 Size and capacity
-03:20 Size and capacity
-03:52 Full? Double it
-04:18 Full? Double it
-05:09 The middle, and the spare places
-05:32 The middle, and the spare places
-06:13 The bill
-06:50 The bill
-07:09 Time and Space Complexity
-07:45 Common Mistakes
-08:15 When To Use It
-08:48 Thanks for Watching
+01:47 How long should it be?
+02:12 Size and capacity
+02:36 Twice the room
+02:59 Why twice as long?
+03:27 Moving a song to the front
+03:51 Giving room back
+04:18 Adding a song
+04:51 Searching, and space
+05:28 Time and Space Complexity
+06:04 Common Mistakes
+06:33 When To Use It
+07:06 Thanks for Watching
 
 SOURCE CODE, WRITTEN NOTES AND AN INTERACTIVE ANIMATION
 https://github.com/jk-boot-up/datastructures/tree/main/dsa-gradle-java/arrays/02-dynamic-array-v1
@@ -53,29 +51,27 @@ YouTube shows these as chapters because there are at least three and the first i
 00:00 Introduction
 00:49 The Everyday Idea
 01:22 Two Numbers To Keep Apart
-01:47 A playlist in a fixed array
-02:16 A playlist in a fixed array
-02:56 Size and capacity
-03:20 Size and capacity
-03:52 Full? Double it
-04:18 Full? Double it
-05:09 The middle, and the spare places
-05:32 The middle, and the spare places
-06:13 The bill
-06:50 The bill
-07:09 Time and Space Complexity
-07:45 Common Mistakes
-08:15 When To Use It
-08:48 Thanks for Watching
+01:47 How long should it be?
+02:12 Size and capacity
+02:36 Twice the room
+02:59 Why twice as long?
+03:27 Moving a song to the front
+03:51 Giving room back
+04:18 Adding a song
+04:51 Searching, and space
+05:28 Time and Space Complexity
+06:04 Common Mistakes
+06:33 When To Use It
+07:06 Thanks for Watching
 ```
 
 ## Tags
 
 ```
-dynamic array, arraylist, resizable array, amortized, capacity vs size, data structures, java data structures, java, java 25, algorithms, computer science, programming tutorial, beginner, big o
+dynamic array, arraylist, resizable array, amortized, capacity vs size, data structures, java data structures, java, algorithms, computer science, programming tutorial, beginner, big o
 ```
 
-193 characters, under YouTube's 500 limit.
+184 characters, under YouTube's 500 limit.
 
 ## Thumbnail
 
@@ -94,4 +90,4 @@ Upload `docs/thumbnail.png` (1280×720) under **Details → Thumbnail → Upload
 
 ## Runtime
 
-09:31.
+07:46.

@@ -56,7 +56,7 @@ bs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t);
 try{localStorage.setItem("md-theme",b.dataset.t)}catch(e){}})})})();</script>
 <main>
 <h1 id="data-structures-in-java-plan">Data Structures in Java — Plan</h1>
-<p>A teaching course: every classic data structure as its own small Java 25 / Gradle project, built from scratch, explained for beginners, with a narrated video and an interactive animation. It follows the same specification as the design-patterns course in <code>jk-boot-up/java-design-patterns/gradle-java</code>, adapted from patterns to data structures, and everything lives inside this folder.</p>
+<p>A teaching course: every classic data structure as its own small Java 25 / Gradle project, built from scratch, explained for beginners, with a narrated video and an interactive animation. Everything lives inside this folder.</p>
 <p>Progress is tracked in [<code>index.md</code>](index.md) ([<code>index.html</code>](index.html)), which is regenerated every time a project is built.</p>
 <h2 id="1-what-each-project-contains">1. What each project contains</h2>
 <p>Every data structure is one self-contained Gradle project in its own folder, <code>&lt;category&gt;/&lt;number&gt;-&lt;slug&gt;/</code>, as in <code>arrays/01-static-array-v1/</code>. The number is the structure's place in the learning order of its category, and the suffix is the version. None of them depends on another, and none uses code that exists elsewhere in the repository: every implementation is written fresh.</p>

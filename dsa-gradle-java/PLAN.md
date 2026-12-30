@@ -2,9 +2,7 @@
 
 A teaching course: every classic data structure as its own small Java 25 / Gradle
 project, built from scratch, explained for beginners, with a narrated video and an
-interactive animation. It follows the same specification as the design-patterns
-course in `jk-boot-up/java-design-patterns/gradle-java`, adapted from patterns to data
-structures, and everything lives inside this folder.
+interactive animation. Everything lives inside this folder.
 
 Progress is tracked in [`index.md`](index.md) ([`index.html`](index.html)), which is
 regenerated every time a project is built.

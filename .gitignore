@@ -1,67 +1,10 @@
-# Repository-wide ignores.
-#
-# The rule here is that anything a build or a render can regenerate stays out
-# of git: the scripts are committed, their output is not. Patterns are written
-# to match at any depth rather than being listed project by project, so a new
-# project under dsa-misc-java-gradle/ or dsa-java-maven/ is covered the moment it
-# is created.
+# The courses live in their own repositories. What is left of them on this computer is local: rendered narration and videos.
+/dsa-*/
+/datastructures-in-java/
 
-# ---------------------------------------------------------------- media
-# Explainer videos and every intermediate the video pipelines produce. These
-# run to tens of megabytes each; the scenes/slides/build scripts are what is
-# worth keeping.
-*.mp4
-*.m4a
-*.mov
-*.mkv
-*.webm
-*.wav
-*.aiff
-*.aif
-*.mp3
-*.srt
-*.vtt
-
-# The folders those artefacts live in, including a video's poster frame and
-# its generated description text, which are not covered by the patterns above.
-videos/
-# This project keeps its video scripts in videos/; its own .gitignore
-# excludes the rendered output.
-!/dsa-misc-java-gradle/linked-lists/singly-linked-list/videos/
-demo-videos/
-video/build/
-video/poster.png
-video/*.txt
-
-# Scratch working area for the video builds.
-/vidbuild/
-.vidtmp_frame.png
-
-# ---------------------------------------------------------------- build output
-build/
-.gradle/
-target/
-out/
-bin/
-*.class
-*.jar
-*.war
-*.ear
-!**/gradle/wrapper/gradle-wrapper.jar
-
-# ---------------------------------------------------------------- tooling
-.idea/
-*.iml
-.vscode/
-.classpath
-.project
-.settings/
-/.claude/
-
-# ---------------------------------------------------------------- os
 .DS_Store
-Thumbs.db
-
-# ---------------------------------------------------------------- python
+.idea/
+.claude/
+/target/
+/vidbuild/
 __pycache__/
-*.pyc

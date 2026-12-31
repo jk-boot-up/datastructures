@@ -1,6 +1,0 @@
-plugins {
-    // Downloads JDK 25 for the toolchain on a machine that does not have it.
-    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
-}
-
-rootProject.name = 'binary-search-tree-v1'

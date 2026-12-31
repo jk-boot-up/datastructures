@@ -1,11 +1,13 @@
-Repo with code related to datastructures
+# Data structures
 
-**The website: <https://jk-boot-up.github.io/datastructures/>**, with every animation to watch and listen to.
-Its front page is made by `python3 tools/sitekit/site.py`; run it again after a change to an `index.md` or a README.
+The code moved: every language has its own repository now, with its full history.
 
+| Course | Code | Website |
+| --- | --- | --- |
+| Java | [datastructures-java](https://github.com/jk-boot-up/datastructures-java) | <https://jk-boot-up.github.io/datastructures-java/> |
+| C++ | [datastructures-cpp](https://github.com/jk-boot-up/datastructures-cpp) | <https://jk-boot-up.github.io/datastructures-cpp/> |
+| C | [datastructures-c](https://github.com/jk-boot-up/datastructures-c) | <https://jk-boot-up.github.io/datastructures-c/> |
 
-What every project has to be: [SPEC.md](SPEC.md)
+The older Java projects are in [`older/`](https://github.com/jk-boot-up/datastructures-java/tree/main/older) of the Java repository.
 
-- [Java course](dsa-gradle-java/index.md)
-- [C++ course](dsa-c-plus-plus/index.md)
-- [C course](dsa-c/index.md)
+This repository keeps the front page <https://jk-boot-up.github.io/datastructures/>, and `404.html` sends old links to the new websites.
